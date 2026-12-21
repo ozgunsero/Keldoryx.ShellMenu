@@ -3,7 +3,7 @@
     <Company>Şero Teknoloji</Company>
     <Product>Keldoryx Shell Menu</Product>
     <Copyright>© Şero Teknoloji / Keldoryx</Copyright>
-    <Version>0.10.0</Version>
+    <Version>0.50.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
