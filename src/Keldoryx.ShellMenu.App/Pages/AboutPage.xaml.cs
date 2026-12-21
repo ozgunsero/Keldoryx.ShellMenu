@@ -25,7 +25,7 @@ public partial class AboutPage : PageBase
     {
         ["Silmeye Zorla"] = "delete", ["Güvenli Silme"] = "securedelete", ["Dosyayı Kim Kilitliyor?"] = "locks",
         ["Kopyala / Taşı"] = "favorites", ["Arşiv"] = "archive", ["Toplu Dönüştürme"] = "convert",
-        ["Dosya Böl / Birleştir"] = "split", ["Toplu Yeniden Adlandırma"] = "rename", ["Klasör Boyutu Analizi"] = "size",
+        ["Dosya Böl / Birleştir"] = "split", ["Toplu Yeniden Adlandırma"] = "rename", ["Dosya Tarihleri"] = "dates", ["Klasör Boyutu Analizi"] = "size",
         ["Klasör Simgesi"] = "icon", ["Klasör Rengi ve Açıklaması"] = "colors", ["Akıllı Yol Kopyalama"] = "path",
         ["İçeriği Panoya Kopyala"] = "clipboard", ["Hash"] = "hash", ["Yetkiler"] = "acl", ["Öznitelikler"] = "attrs",
         ["Bağlantılar"] = "links", ["Terminal ve Araçlar"] = "tools", ["Günlük ve Geri Al"] = "log",

@@ -16,7 +16,10 @@ public static class ModuleIcons
 
     /// <summary>Küçük boyutlar (≤ 32 px) için 32 px görsel, büyükler için 64 px görsel.</summary>
     public static ImageSource? For(string key, bool large = false)
-        => Cache.GetOrAdd(large ? key : key + "-32", Load);
+    {
+        if (key == "dates") key = "size"; // Dosya Tarihleri, Klasör Boyutu ikonunu paylaşır.
+        return Cache.GetOrAdd(large ? key : key + "-32", Load);
+    }
 
     private static ImageSource? Load(string name)
     {
