@@ -7,8 +7,8 @@ LANGUAGE LANG_TURKISH, SUBLANG_DEFAULT
 IDI_KELDORYX ICON "..\\..\\packaging\\Assets\\keldoryx.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 1,0,0,0
- PRODUCTVERSION 1,0,0,0
+ FILEVERSION 1,1,1,0
+ PRODUCTVERSION 1,1,1,0
  FILEFLAGSMASK 0x3fL
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_DLL
@@ -19,12 +19,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Şero Teknoloji"
             VALUE "FileDescription", "Keldoryx Shell Menu - Explorer komutu"
-            VALUE "FileVersion", "1.0.0.0"
+            VALUE "FileVersion", "1.1.1.0"
             VALUE "InternalName", "Keldoryx.ShellMenu.ShellExt"
             VALUE "LegalCopyright", "© Şero Teknoloji / Keldoryx"
             VALUE "OriginalFilename", "Keldoryx.ShellMenu.ShellExt.dll"
             VALUE "ProductName", "Keldoryx Shell Menu"
-            VALUE "ProductVersion", "1.0.0.0"
+            VALUE "ProductVersion", "1.1.1.0"
         END
     END
     BLOCK "VarFileInfo"
