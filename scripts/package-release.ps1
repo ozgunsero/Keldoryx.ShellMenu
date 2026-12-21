@@ -61,6 +61,12 @@ if (-not $NoSparse) {
         Where-Object { $_.Subject -eq $publisher -and $_.HasPrivateKey -and $_.NotAfter -gt (Get-Date) } | Select-Object -First 1
     try {
         if (-not $cert) { throw "imzalama sertifikası ($publisher) yok" }
+        # Uygulama yalnızca koda gömülü parmak izine güven ekler (KeldoryxCertificate.Thumbprint).
+        $pinned = [regex]::Match((Get-Content (Join-Path $root 'src\Keldoryx.ShellMenu.Core\Registration\CertificateTrust.cs') -Raw),
+            'Thumbprint\s*=\s*"([0-9A-Fa-f]{40})"').Groups[1].Value
+        if ($cert.Thumbprint -ne $pinned) {
+            throw "imzalama sertifikası ($($cert.Thumbprint)) koddaki parmak iziyle ($pinned) eşleşmiyor; KeldoryxCertificate.Thumbprint'i güncelleyin"
+        }
         $pkgDir = Join-Path $outDir 'sparse'
         Remove-Item $pkgDir -Recurse -Force -ErrorAction SilentlyContinue
         New-Item -ItemType Directory -Force (Join-Path $pkgDir 'Assets') | Out-Null
@@ -74,9 +80,12 @@ if (-not $NoSparse) {
         & (Get-SdkTool 'signtool.exe') sign /fd SHA256 /sha1 $cert.Thumbprint /s My $msix | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "signtool başarısız ($LASTEXITCODE)" }
         Remove-Item $pkgDir -Recurse -Force
-        Write-Host "Sparse paket imzalandı: $(Split-Path $msix -Leaf)"
+        # Yalnızca açık sertifika (özel anahtarsız): --register bunu UAC ile TrustedPeople'a ekler.
+        [IO.File]::WriteAllBytes((Join-Path $stage 'Keldoryx.ShellMenu.Dev.cer'),
+            $cert.Export([Security.Cryptography.X509Certificates.X509ContentType]::Cert))
+        Write-Host "Sparse paket imzalandı: $(Split-Path $msix -Leaf) (+ Keldoryx.ShellMenu.Dev.cer)"
     } catch {
-        Remove-Item (Join-Path $stage 'Keldoryx.ShellMenu.Sparse.msix') -ErrorAction SilentlyContinue
+        Remove-Item (Join-Path $stage 'Keldoryx.ShellMenu.Sparse.msix'), (Join-Path $stage 'Keldoryx.ShellMenu.Dev.cer') -ErrorAction SilentlyContinue
         Write-Warning "Sparse paket atlandı ($($_.Exception.Message)). Menü klasik modda kaydolur."
     }
 }

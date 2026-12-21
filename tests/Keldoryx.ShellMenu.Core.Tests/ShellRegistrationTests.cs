@@ -24,6 +24,8 @@ public sealed class ShellRegistrationTests : IDisposable
     public void Dispose()
     {
         Registry.CurrentUser.DeleteSubKeyTree(_base, throwOnMissingSubKey: false);
+        try { Registry.CurrentUser.DeleteSubKey(@"Software\KeldoryxTests", throwOnMissingSubKey: false); }
+        catch (InvalidOperationException) { }   // başka bir test hâlâ kullanıyor (boş değil)
         _dir.Dispose();
     }
 
@@ -155,5 +157,84 @@ public sealed class ShellRegistrationTests : IDisposable
         {
             FreeLibrary(module);
         }
+    }
+    private sealed class FakeTrust(bool grant) : ICertificateTrust
+    {
+        public bool Trusted { get; private set; }
+        public List<string> Calls { get; } = [];
+        public bool IsTrusted() => Trusted;
+        public bool EnsureTrusted(string installDir) { Calls.Add("ensure"); if (grant) Trusted = true; return Trusted; }
+        public void Untrust() { Calls.Add("untrust"); Trusted = false; }
+    }
+
+    private ShellRegistration WithTrust(FakeTrust trust)
+        => new(Registry.CurrentUser, _base + @"\Classes", _base + @"\State", _sparse, trust);
+
+    [Fact]
+    public void Sparse_TrustGranted_AddsPackageAfterTrust()
+    {
+        _dir.File(ShellRegistration.SparsePackageFile, "msix");
+        var trust = new FakeTrust(grant: true);
+
+        var result = WithTrust(trust).Register(_dir.Path);
+
+        Assert.Equal(RegistrationMode.Sparse, result.Mode);
+        Assert.Equal(["ensure"], trust.Calls);
+        Assert.Contains($"add {ShellRegistration.SparsePackageFile}", _sparse.Calls);
+    }
+
+    [Fact]
+    public void Sparse_TrustDeclined_FallsBackToClassicWithoutTryingPackage()
+    {
+        _dir.File(ShellRegistration.SparsePackageFile, "msix");
+
+        var result = WithTrust(new FakeTrust(grant: false)).Register(_dir.Path);
+
+        Assert.Equal(RegistrationMode.Classic, result.Mode);
+        Assert.Contains("güvenilir değil", result.SparseError);
+        Assert.DoesNotContain(_sparse.Calls, c => c.StartsWith("add"));
+        foreach (var t in ShellRegistration.VerbTargets)
+            Assert.NotNull(Value($@"Classes\{t}\shell\{ShellRegistration.VerbName}", "ExplorerCommandHandler"));
+    }
+
+    [Fact]
+    public void Trust_NotRequestedWithoutPackage()
+    {
+        var trust = new FakeTrust(grant: true);
+        WithTrust(trust).Register(_dir.Path);
+        Assert.Empty(trust.Calls);   // msix yok: UAC sorulmaz
+    }
+
+    [Fact]
+    public void Unregister_RemovesTrustOnlyWhenAsked()
+    {
+        _dir.File(ShellRegistration.SparsePackageFile, "msix");
+        var trust = new FakeTrust(grant: true);
+        var reg = WithTrust(trust);
+        reg.Register(_dir.Path);
+
+        reg.Unregister(_dir.Path, releaseInstallDir: false);
+        Assert.DoesNotContain("untrust", trust.Calls);
+
+        reg.Unregister(_dir.Path, releaseInstallDir: false, removeTrust: true);
+        Assert.Contains("untrust", trust.Calls);
+    }
+
+    [Fact]
+    public void CertificateValidate_RejectsForeignOrMissingCertificate()
+    {
+        Assert.NotNull(KeldoryxCertificate.Validate(Path.Combine(_dir.Path, "yok.cer"), out _));
+
+        using var key = System.Security.Cryptography.RSA.Create(2048);
+        var req = new System.Security.Cryptography.X509Certificates.CertificateRequest(
+            "CN=Sero Teknoloji Keldoryx Dev", key, System.Security.Cryptography.HashAlgorithmName.SHA256,
+            System.Security.Cryptography.RSASignaturePadding.Pkcs1);
+        using var foreign = req.CreateSelfSigned(DateTimeOffset.Now, DateTimeOffset.Now.AddDays(1));
+        var cer = Path.Combine(_dir.Path, "sahte.cer");
+        File.WriteAllBytes(cer, foreign.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Cert));
+
+        // Aynı konu adı ama farklı anahtar/parmak izi: reddedilmeli.
+        Assert.Contains("reddedildi", KeldoryxCertificate.Validate(cer, out var loaded));
+        Assert.Null(loaded);
     }
 }

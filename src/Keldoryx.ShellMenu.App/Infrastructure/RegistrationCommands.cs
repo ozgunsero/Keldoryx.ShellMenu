@@ -7,7 +7,10 @@ namespace Keldoryx.ShellMenu.App.Infrastructure;
 /// <summary>
 /// Kurulum paketinin çağırdığı pencere açmayan komutlar:
 /// <c>--register [--classic]</c> menüyü bu kurulum klasörüne kaydeder,
-/// <c>--unregister [--release]</c> kaydı kaldırır (--release: klasörün silinebilmesi için kilitli DLL'i taşır).
+/// <c>--unregister [--release]</c> kaydı kaldırır (--release: klasörün silinebilmesi için kilitli DLL'i taşır
+/// ve imza sertifikasına verilen güveni geri alır).
+/// Sparse paket varsa ve sertifika güvenilir değilse --register bir kez yönetici onayı (UAC) ister;
+/// reddedilirse menü klasik moda kaydolur.
 /// Sonuç %LOCALAPPDATA%\Keldoryx\ShellMenu\logs\registration.log dosyasına yazılır.
 /// Çıkış kodu: 0 başarılı, 1 hata.
 /// </summary>
@@ -26,7 +29,8 @@ public static class RegistrationCommands
         {
             if (Has("--unregister"))
             {
-                ShellRegistration.Default.Unregister(installDir, releaseInstallDir: Has("--release"));
+                // --release yalnızca kaldırıcıdan gelir: imza sertifikasına verilen güven de geri alınır.
+                ShellRegistration.Default.Unregister(installDir, releaseInstallDir: Has("--release"), removeTrust: Has("--release"));
                 Log($"Kayıt kaldırıldı: {installDir}");
                 return 0;
             }

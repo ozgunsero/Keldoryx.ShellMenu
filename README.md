@@ -115,9 +115,10 @@ pwsh scripts/build-setup.ps1 -Upload    # Setup.exe'yi mevcut v<sürüm> release
 ```
 
 - **Kurulum yeri ve yetki:** Kurulum kullanıcıya özeldir: `%LOCALAPPDATA%\Programs\Keldoryx\ShellMenu`. Yönetici izni gerekmez. Güncelleyici de bu klasöre yönetici izni olmadan yazabilir.
-- **Kurulumdan sonra:** `Keldoryx.ShellMenu.App.exe --register` menüyü kaydeder. Paket içinde imzalı sparse paket (`Keldoryx.ShellMenu.Sparse.msix`) varsa ve imzası bu makinede güvenilirse girdi Windows 11'in yeni menüsünde üst seviyede görünür. Yoksa klasik menüye ("Daha fazla seçenek göster") kaydolur.
-- **Kaldırmadan önce:** `--unregister --release` kaydı siler. Explorer'ın kilitli tuttuğu DLL'i kurulum klasöründen çıkarır; böylece klasör tamamen silinir.
+- **Kurulumdan sonra:** `Keldoryx.ShellMenu.App.exe --register` menüyü kaydeder. Paket içinde imzalı sparse paket (`Keldoryx.ShellMenu.Sparse.msix`) ve açık imza sertifikası (`Keldoryx.ShellMenu.Dev.cer`) vardır. Sertifika bu bilgisayarda güvenilir değilse bir kez yönetici onayı (UAC) istenir ve sertifika `LocalMachine\TrustedPeople` deposuna eklenir; girdi Windows 11'in yeni menüsünde üst seviyede görünür. Onay verilmezse menü klasik menüye ("Daha fazla seçenek göster") kaydolur.
+- **Kaldırmadan önce:** `--unregister --release` kaydı siler, sertifikaya verilen güveni geri alır (yine UAC ister) ve Explorer'ın kilitli tuttuğu DLL'i kurulum klasöründen çıkarır; böylece klasör tamamen silinir.
 - **Sessiz kurulum:** `Keldoryx.ShellMenu-<sürüm>-Setup.exe /silent [--dir=<klasör>]`
 - **Sessiz kaldırma:** `"%LOCALAPPDATA%\Programs\Keldoryx\ShellMenu\Uninstall.exe" --uninstall /silent`
 - **Setup Builder'ın yeri:** Betik Setup Builder'ı bu deponun yanındaki `SetupBuilder` klasöründe arar. Başka bir yerdeyse `-SetupBuilderDir` parametresini ya da `KELDORYX_SETUPBUILDER` ortam değişkenini kullanın.
-- **.NET gereksinimi:** Uygulama .NET 10 Desktop Runtime gerektirir. Kurulum motoru bağımsızdır, ama uygulamanın kendisi çalışma zamanını içermez.
+- **.NET gereksinimi:** Uygulama .NET 10 Desktop Runtime gerektirir. Kurulum sihirbazı bunu denetler; eksikse Microsoft'un resmî adresinden indirip (yönetici onayıyla) kurar.
+- **İmza sertifikası:** Yükseltilmiş yardımcı yalnızca parmak izi `KeldoryxCertificate.Thumbprint` (Core\Registration\CertificateTrust.cs) olan sertifikayı ekler/kaldırır. `package-release.ps1` sparse paketi yalnızca bu sertifikayla imzalanmışsa pakete koyar. Sertifika yenilenirse bu sabiti güncelleyin.

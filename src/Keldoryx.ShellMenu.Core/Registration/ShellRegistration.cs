@@ -42,12 +42,16 @@ public sealed class ShellRegistration
     private readonly string _classesPath;
     private readonly string _statePath;
     private readonly ISparsePackageManager _sparse;
+    private readonly ICertificateTrust? _trust;
 
     /// <param name="root">Kayıt kökü (gerçekte HKCU).</param>
     /// <param name="classesPath">Sınıflar yolu (gerçekte Software\Classes).</param>
     /// <param name="statePath">Durum anahtarı (gerçekte <see cref="StateKeyPath"/>).</param>
-    public ShellRegistration(RegistryKey root, string classesPath, string statePath, ISparsePackageManager sparse)
+    /// <param name="trust">Sparse paketten önce imza sertifikasına güven sağlayan adım (null: atlanır).</param>
+    public ShellRegistration(RegistryKey root, string classesPath, string statePath, ISparsePackageManager sparse,
+        ICertificateTrust? trust = null)
     {
+        _trust = trust;
         _root = root;
         _classesPath = classesPath;
         _statePath = statePath;
@@ -55,7 +59,7 @@ public sealed class ShellRegistration
     }
 
     public static ShellRegistration Default { get; } = new(
-        Registry.CurrentUser, @"Software\Classes", StateKeyPath, new PowerShellSparsePackageManager());
+        Registry.CurrentUser, @"Software\Classes", StateKeyPath, new PowerShellSparsePackageManager(), ElevatedCertificateTrust.ForCurrentApp());
 
     /// <summary>Menüyü <paramref name="installDir"/> içindeki DLL'e kaydeder (önceki kaydı temizleyerek).</summary>
     public RegistrationResult Register(string installDir, bool trySparse = true)
@@ -71,7 +75,12 @@ public sealed class ShellRegistration
         var msix = Path.Combine(installDir, SparsePackageFile);
         if (trySparse && File.Exists(msix))
         {
-            sparseError = _sparse.Add(msix, installDir);
+            // İmza güvenilir değilse paket kurulamaz: önce (gerekirse UAC ile) güven eklenir.
+            if (_trust is not null && !_trust.EnsureTrusted(installDir))
+                sparseError = "İmza sertifikası bu bilgisayarda güvenilir değil" +
+                    (_trust is ElevatedCertificateTrust { LastMessage: { } m } ? $": {m}" : ".");
+            else
+                sparseError = _sparse.Add(msix, installDir);
             if (sparseError is null) mode = RegistrationMode.Sparse;
         }
 
@@ -95,11 +104,13 @@ public sealed class ShellRegistration
     /// <summary>
     /// Kaydı kaldırır. <paramref name="releaseInstallDir"/> ise kurulum klasörünün silinebilmesi için
     /// Explorer'ın kilitli tuttuğu DLL ve güncellemeden kalan eski dosyalar geçici klasöre taşınır.
+    /// <paramref name="removeTrust"/> ise imza sertifikasına verilen güven de kaldırılır (kaldırma sırasında).
     /// </summary>
-    public void Unregister(string? installDir, bool releaseInstallDir, string? trashDir = null)
+    public void Unregister(string? installDir, bool releaseInstallDir, string? trashDir = null, bool removeTrust = false)
     {
         installDir ??= CurrentInstallDir();
         RemoveRegistrations();
+        if (removeTrust) _trust?.Untrust();
         _root.DeleteSubKeyTree(_statePath, throwOnMissingSubKey: false);
         NotifyShell();
 
