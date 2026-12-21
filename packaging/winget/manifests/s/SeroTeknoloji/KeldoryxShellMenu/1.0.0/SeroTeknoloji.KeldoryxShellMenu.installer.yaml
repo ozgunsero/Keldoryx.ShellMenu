@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
+
+PackageIdentifier: SeroTeknoloji.KeldoryxShellMenu
+PackageVersion: 1.0.0
+Platform:
+- Windows.Desktop
+MinimumOSVersion: 10.0.22000.0
+InstallerType: exe
+Scope: user
+InstallModes:
+- interactive
+- silent
+- silentWithProgress
+InstallerSwitches:
+  Silent: /silent
+  SilentWithProgress: /silent
+  InstallLocation: --dir="<INSTALLPATH>"
+UpgradeBehavior: install
+Dependencies:
+  PackageDependencies:
+  - PackageIdentifier: Microsoft.DotNet.DesktopRuntime.10
+ReleaseDate: 2026-12-21
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/ozgunsero/Keldoryx.ShellMenu/releases/download/v1.0.0/Keldoryx.ShellMenu-1.0.0-Setup.exe
+  InstallerSha256: FD9E9BA238780FA9AFC09A2B5BD1DDB3757004A3F3BFFC818170D5E902571C62
+ManifestType: installer
+ManifestVersion: 1.10.0
