@@ -1,117 +1,214 @@
-<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.SettingsPage"
+﻿<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.SettingsPage"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Ayarlar" />
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Tema" />
-        <WrapPanel>
-          <RadioButton x:Name="ThemeSystem" Content="Sistem (otomatik Gündüz/Gece)" GroupName="t" Margin="0,0,16,0" Checked="OnThemeChanged" />
-          <RadioButton x:Name="ThemeLight" Content="Açık" GroupName="t" Margin="0,0,16,0" Checked="OnThemeChanged" />
-          <RadioButton x:Name="ThemeDark" Content="Koyu" GroupName="t" Checked="OnThemeChanged" />
-        </WrapPanel>
-      </StackPanel>
+
+    <!-- Görünüm -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Margin="0,0,0,8" Text="Görünüm" />
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Tema" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Sistem seçiliyken Windows'un açık/koyu ayarını izler." />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <RadioButton x:Name="ThemeSystem" Content="Sistem" GroupName="t" MinWidth="0" Margin="0,0,16,0" Checked="OnThemeChanged" />
+          <RadioButton x:Name="ThemeLight" Content="Açık" GroupName="t" MinWidth="0" Margin="0,0,16,0" Checked="OnThemeChanged" />
+          <RadioButton x:Name="ThemeDark" Content="Koyu" GroupName="t" MinWidth="0" Checked="OnThemeChanged" />
+        </StackPanel>
+      </Grid>
     </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Vurgu rengi" />
-        <ItemsControl x:Name="Accents">
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Vurgu rengi" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Varsayılan: Windows vurgu rengi." />
+        </StackPanel>
+        <ItemsControl x:Name="Accents" Grid.Column="1" VerticalAlignment="Center" Focusable="False">
           <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate>
-              <Button Click="OnAccent" Tag="{Binding Choice}" Margin="0,0,8,8" Padding="8,6" ToolTip="{Binding Name}">
-                <StackPanel Orientation="Horizontal">
-                  <Border Width="28" Height="18" CornerRadius="4" Background="{Binding Swatch}" />
-                  <TextBlock Text="{Binding Name}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="{Binding Weight}" />
-                </StackPanel>
+              <Button Click="OnAccent" Tag="{Binding Choice}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
+                      Margin="2,0" Cursor="Hand" FocusVisualStyle="{StaticResource KFocusVisual}">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Grid Width="28" Height="28" Background="Transparent">
+                      <Ellipse x:Name="Ring" Stroke="{DynamicResource TextFillColorPrimaryBrush}" StrokeThickness="2" Visibility="Hidden" />
+                      <Ellipse x:Name="Hover" Stroke="{DynamicResource ControlStrokeColorDefaultBrush}" StrokeThickness="1" Visibility="Hidden" />
+                      <Ellipse Width="20" Height="20" Fill="{Binding Swatch}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Hover" Property="Visibility" Value="Visible" />
+                      </Trigger>
+                      <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                        <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                      </DataTrigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
               </Button>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-      </StackPanel>
+      </Grid>
     </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Dil / Language" />
-        <WrapPanel>
-          <ComboBox x:Name="LanguageBox" Width="240" SelectionChanged="OnLanguageChanged" Margin="0,0,8,0">
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Dil / Language" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Otomatik seçenek Windows dilini izler." />
+          <TextBlock x:Name="LanguageHint" Style="{StaticResource KRowDescription}" Visibility="Collapsed"
+                     Text="Dil, uygulama yeniden başlatıldığında tümüyle uygulanır. Sağ tık menüsü hemen güncellendi." />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="RestartButton" Content="Yeniden başlat" Click="OnRestart" Visibility="Collapsed" Margin="0,0,8,0" />
+          <ComboBox x:Name="LanguageBox" Width="220" SelectionChanged="OnLanguageChanged">
             <ComboBoxItem Content="Otomatik (Windows dili)" Tag="auto" />
             <ComboBoxItem Content="Türkçe" Tag="tr" />
             <ComboBoxItem Content="English" Tag="en" />
           </ComboBox>
-          <Button x:Name="RestartButton" Content="Yeniden başlat" Click="OnRestart" Visibility="Collapsed" />
-        </WrapPanel>
-        <TextBlock x:Name="LanguageHint" Style="{StaticResource KHint}" Margin="0,6,0,0" Visibility="Collapsed"
-                   Text="Dil, uygulama yeniden başlatıldığında tümüyle uygulanır. Sağ tık menüsü hemen güncellendi." />
-      </StackPanel>
+        </StackPanel>
+      </Grid>
     </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Sağ tık menüsü" />
-        <CheckBox x:Name="SubmenuBox" Content="Komutları alt menüde göster" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
-        <TextBlock Style="{StaticResource KHint}" Margin="0,4,0,8"
-                   Text="Kapalıysa menüde tek bir 'Özel Özellikler' girdisi olur ve uygulamayı açar. Açıksa işaretli komutlar aşağıdaki sırayla alt menüde görünür ve ilgili sayfayı doğrudan açar. Değişiklikler hemen uygulanır." />
-        <DockPanel>
-          <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
-            <Button Click="OnMenuUp" Margin="0,0,0,4" Padding="8,4" ToolTip="Yukarı taşı">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE70E;" />
-            </Button>
-            <Button Click="OnMenuDown" Margin="0,0,0,4" Padding="8,4" ToolTip="Aşağı taşı">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE70D;" />
-            </Button>
-            <Button Click="OnMenuReset" Padding="8,4" ToolTip="Varsayılana dön">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE777;" />
-            </Button>
+
+    <!-- Sağ tık menüsü -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Sağ tık menüsü" />
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Komutları alt menüde göster" />
+          <TextBlock Style="{StaticResource KRowDescription}"
+                     Text="Kapalıysa menüde yalnız 'Özel Özellikler' girdisi olur. Açıksa işaretli komutlar aşağıdaki sırayla görünür." />
+        </StackPanel>
+        <CheckBox x:Name="SubmenuBox" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
+                  AutomationProperties.Name="Komutları alt menüde göster" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
+      </Grid>
+    </Border>
+    <Border Style="{StaticResource KCard}" Margin="0,0,0,4">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+          <Button Style="{StaticResource KToolButton}" Click="OnMenuUp" ToolTip="Yukarı taşı" AutomationProperties.Name="Yukarı taşı">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE70E;" />
+          </Button>
+          <Button Style="{StaticResource KToolButton}" Click="OnMenuDown" ToolTip="Aşağı taşı" AutomationProperties.Name="Aşağı taşı">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE70D;" />
+          </Button>
+          <Button Style="{StaticResource KToolButton}" Click="OnMenuReset" ToolTip="Varsayılana dön" AutomationProperties.Name="Varsayılana dön">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE777;" />
+          </Button>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
+                   Text="Görünecek komutları işaretleyin; sırayı değiştirmek için bir komut seçip okları kullanın." />
+        <ListBox x:Name="MenuList" MaxHeight="260">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <CheckBox Content="{Binding Title}" IsChecked="{Binding Visible, Mode=TwoWay}" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <!-- Davranış -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Davranış" />
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Kalıcı silmeden önce onay iste" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Geri Dönüşüm Kutusu kullanılmadığında onay penceresi gösterir." />
+        </StackPanel>
+        <CheckBox x:Name="ConfirmDelete" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
+                  AutomationProperties.Name="Kalıcı silmeden önce onay iste" Checked="OnBehavior" Unchecked="OnBehavior" />
+      </Grid>
+    </Border>
+
+    <!-- Güncellemeler -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Güncellemeler" />
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock x:Name="UpdateStatus" Style="{StaticResource KRowTitle}" />
+          <TextBlock x:Name="RepoText" Style="{StaticResource KCaption}" Margin="0,2,0,0" />
+        </StackPanel>
+        <Button x:Name="CheckButton" Grid.Column="1" Style="{StaticResource KAccentButton}" Click="OnCheckUpdates" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" Foreground="{DynamicResource KAccentForegroundBrush}" />
+            <TextBlock Text="Güncellemeleri denetle" Margin="8,0,0,0" Foreground="{DynamicResource KAccentForegroundBrush}" />
           </StackPanel>
-          <ListBox x:Name="MenuList" MaxHeight="260">
-            <ListBox.ItemTemplate>
-              <DataTemplate>
-                <CheckBox Content="{Binding Title}" IsChecked="{Binding Visible, Mode=TwoWay}" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
-        </DockPanel>
-      </StackPanel>
+        </Button>
+      </Grid>
     </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Davranış" />
-        <CheckBox x:Name="ConfirmDelete" Content="Kalıcı silmeden önce onay iste" Checked="OnBehavior" Unchecked="OnBehavior" />
-      </StackPanel>
+    <StackPanel Margin="0,4,0,4">
+      <WrapPanel>
+        <Button x:Name="InstallButton" Visibility="Collapsed" Click="OnInstallUpdate" Margin="0,0,8,8">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE896;" />
+            <TextBlock x:Name="InstallButtonText" Text="İndir ve kur" Margin="8,0,0,0" />
+          </StackPanel>
+        </Button>
+        <Button x:Name="NotesButton" Visibility="Collapsed" Content="Sürüm sayfası" Click="OnReleasePage" Margin="0,0,8,8" />
+        <Button x:Name="SkipButton" Visibility="Collapsed" Content="Bu sürümü atla" Click="OnSkipVersion" Margin="0,0,8,8" />
+      </WrapPanel>
+      <ProgressBar x:Name="UpdateProgress" Height="4" Maximum="1" Visibility="Collapsed" Margin="0,0,0,8" />
+      <TextBox x:Name="ReleaseNotes" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="140"
+               VerticalScrollBarVisibility="Auto" Margin="0,0,0,8" FontSize="12" />
+    </StackPanel>
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Açılışta günde bir kez otomatik denetle" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Yeni sürüm bulunursa durum çubuğunda haber verilir." />
+        </StackPanel>
+        <CheckBox x:Name="AutoCheck" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
+                  AutomationProperties.Name="Açılışta günde bir kez otomatik denetle" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
+      </Grid>
     </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <DockPanel Margin="0,0,0,6">
-          <TextBlock Style="{StaticResource KCardTitle}" Text="Güncellemeler" VerticalAlignment="Center" Margin="0" />
-          <TextBlock x:Name="RepoText" Opacity="0.6" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
-        </DockPanel>
-        <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Margin="0,0,0,8" />
-        <WrapPanel>
-          <Button x:Name="CheckButton" Style="{StaticResource KAccentButton}" Click="OnCheckUpdates" Margin="0,0,8,8" Padding="12,6">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" Foreground="{DynamicResource KAccentForegroundBrush}" />
-              <TextBlock Text="Güncellemeleri denetle" Margin="8,0,0,0" Foreground="{DynamicResource KAccentForegroundBrush}" />
-            </StackPanel>
-          </Button>
-          <Button x:Name="InstallButton" Visibility="Collapsed" Click="OnInstallUpdate" Margin="0,0,8,8" Padding="12,6">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE896;" />
-              <TextBlock x:Name="InstallButtonText" Text="İndir ve kur" Margin="8,0,0,0" />
-            </StackPanel>
-          </Button>
-          <Button x:Name="NotesButton" Visibility="Collapsed" Content="Sürüm sayfası" Click="OnReleasePage" Margin="0,0,8,8" Padding="12,6" />
-          <Button x:Name="SkipButton" Visibility="Collapsed" Content="Bu sürümü atla" Click="OnSkipVersion" Margin="0,0,8,8" Padding="12,6" />
-        </WrapPanel>
-        <ProgressBar x:Name="UpdateProgress" Height="4" Maximum="1" Visibility="Collapsed" Margin="0,0,0,8" />
-        <TextBox x:Name="ReleaseNotes" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="140"
-                 VerticalScrollBarVisibility="Auto" Margin="0,0,0,8" FontSize="12" />
-        <CheckBox x:Name="AutoCheck" Content="Açılışta günde bir kez otomatik denetle" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
-        <CheckBox x:Name="Prerelease" Content="Ön sürümleri (beta) de dahil et" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
-      </StackPanel>
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Ön sürümleri (beta) de dahil et" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Henüz kararlı olmayan sürümler de önerilir." />
+        </StackPanel>
+        <CheckBox x:Name="Prerelease" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
+                  AutomationProperties.Name="Ön sürümleri (beta) de dahil et" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
+      </Grid>
     </Border>
   </StackPanel>
 </local:PageBase>

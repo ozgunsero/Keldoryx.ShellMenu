@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Media;
@@ -12,7 +12,7 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class SettingsPage : PageBase
 {
-    public sealed record AccentRow(AccentChoice Choice, string Name, Brush Swatch, FontWeight Weight);
+    public sealed record AccentRow(AccentChoice Choice, string Name, Brush Swatch, bool IsSelected);
 
     public sealed class MenuRow
     {
@@ -224,14 +224,14 @@ public partial class SettingsPage : PageBase
     {
         var rows = new List<AccentRow>
         {
-            new(AccentChoice.System, Loc.T("Windows vurgusu"), new SolidColorBrush(SystemColors.AccentColor), Weight(AccentChoice.System)),
+            new(AccentChoice.System, Loc.T("Windows vurgusu"), new SolidColorBrush(SystemColors.AccentColor), IsSelected(AccentChoice.System)),
         };
         foreach (var (choice, p) in ThemeManager.Palettes)
-            rows.Add(new AccentRow(choice, Loc.T(p.Name), new LinearGradientBrush(p.Primary, p.Secondary, 0), Weight(choice)));
+            rows.Add(new AccentRow(choice, Loc.T(p.Name), new SolidColorBrush(p.Primary), IsSelected(choice)));
         Accents.ItemsSource = rows;
     }
 
-    private static FontWeight Weight(AccentChoice c) => AppHost.Settings.Accent == c ? FontWeights.Bold : FontWeights.Normal;
+    private static bool IsSelected(AccentChoice c) => AppHost.Settings.Accent == c;
 
     private void OnThemeChanged(object sender, RoutedEventArgs e)
     {

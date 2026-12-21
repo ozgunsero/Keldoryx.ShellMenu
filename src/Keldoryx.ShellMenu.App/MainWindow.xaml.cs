@@ -1,12 +1,14 @@
-using System.IO;
+﻿using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Documents;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Keldoryx.ShellMenu.App.Infrastructure;
 using Keldoryx.ShellMenu.App.Pages;
 using Keldoryx.ShellMenu.Core;
@@ -16,7 +18,12 @@ using Microsoft.Win32;
 
 namespace Keldoryx.ShellMenu.App;
 
-public sealed record NavItem(string Key, string Title, string Glyph, string Group, Func<PageBase> Factory, bool Danger = false);
+public sealed record NavItem(string Key, string Title, string Glyph, string Group, Func<PageBase> Factory, bool Danger = false,
+    bool NeedsSelection = true)
+{
+    /// <summary>Modül ikonu (Assets/Modules); yoksa şablon <see cref="Glyph"/>'e düşer.</summary>
+    public System.Windows.Media.ImageSource? Icon => ModuleIcons.For(Key);
+}
 
 public partial class MainWindow : Window
 {
@@ -51,17 +58,18 @@ public partial class MainWindow : Window
             new("acl", "Yetkiler", "", "Sistem", () => new PermissionsPage()),
             new("attrs", "Öznitelikler", "", "Sistem", () => new AttributesPage()),
             new("links", "Bağlantılar", "", "Sistem", () => new LinksPage()),
-            new("tools", "Terminal / Araçlar", "", "Sistem", () => new ToolsPage()),
+            new("tools", "Terminal / Araçlar", "", "Sistem", () => new ToolsPage(), NeedsSelection: false),
             // Uygulama
-            new("log", "Günlük ve Geri Al", "", "Uygulama", () => new LogPage()),
-            new("settings", "Ayarlar", "", "Uygulama", () => new SettingsPage()),
-            new("about", "Hakkında", "\uE946", "Uygulama", () => new AboutPage()),
+            new("log", "Günlük ve Geri Al", "", "Uygulama", () => new LogPage(), NeedsSelection: false),
+            new("settings", "Ayarlar", "", "Uygulama", () => new SettingsPage(), NeedsSelection: false),
+            new("about", "Hakkında", "\uE946", "Uygulama", () => new AboutPage(), NeedsSelection: false),
         };
         var view = new ListCollectionView(items.Select(i => i with { Title = Loc.T(i.Title), Group = Loc.T(i.Group) }).ToList());
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(NavItem.Group)));
         Nav.ItemsSource = view;
         UiLocalizer.Apply(this);
         ElevatedBadge.Visibility = Privileges.IsElevated ? Visibility.Visible : Visibility.Collapsed;
+        _dragLeaveTimer.Tick += (_, _) => HideDropOverlay();
         Nav.SelectedIndex = 0;
     }
 
@@ -95,6 +103,8 @@ public partial class MainWindow : Window
     {
         static string NameOf(string p) => Path.GetFileName(p.TrimEnd('\\')) is { Length: > 0 } n ? n : p;
         int folders = _selection.Count(Directory.Exists);
+        SelectionIcon.Source = null;
+        SelectionSummary.ClearValue(TextBlock.FontFamilyProperty);
         switch (_selection.Count)
         {
             case 0:
@@ -105,6 +115,8 @@ public partial class MainWindow : Window
             case 1:
                 SelectionTitle.Text = NameOf(_selection[0]);
                 SelectionSummary.Text = _selection[0];
+                SelectionSummary.FontFamily = (FontFamily)FindResource("KMonoFont");
+                SelectionIcon.Source = ShellIcons.For(_selection[0]);
                 SelectionGlyph.Text = folders == 1 ? "\uE8B7" : "\uE8A5";
                 break;
             default:
@@ -114,14 +126,26 @@ public partial class MainWindow : Window
                 SelectionGlyph.Text = "\uE8F1";
                 break;
         }
+        SelectionGlyph.Visibility = SelectionIcon.Source is null ? Visibility.Visible : Visibility.Collapsed;
         ClearButton.IsEnabled = _selection.Count > 0;
         SelectionSummary.ToolTip = string.Join(Environment.NewLine, _selection);
         foreach (var page in _pages.Values) page.NotifySelectionChanged();
+        UpdateEmptyState();
+    }
+
+    /// <summary>Seçim gerektiren sayfada seçim yoksa sayfa yerine boş durum gösterilir.</summary>
+    private void UpdateEmptyState()
+    {
+        bool empty = Nav.SelectedItem is NavItem { NeedsSelection: true } && _selection.Count == 0;
+        EmptyState.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        PageHost.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
     }
 
     public void SetStatus(string text, StatusKind kind = StatusKind.Info)
     {
         text = Loc.T(text);
+        if (kind is StatusKind.Success or StatusKind.Error or StatusKind.Warning)
+            text += " · " + DateTime.Now.ToString("HH:mm");
         StatusText.Text = text;
         StatusText.ToolTip = text;
         (StatusIcon.Text, StatusIcon.Foreground) = kind switch
@@ -163,6 +187,7 @@ public partial class MainWindow : Window
         }
         ShowHeader(item, page);
         PageHost.Content = page;
+        UpdateEmptyState();
         PageScroll.ScrollToTop();
         AnimatePageIn();
         page.OnShown();
@@ -171,10 +196,12 @@ public partial class MainWindow : Window
     // ---- sabit sayfa başlığı ----
 
     private readonly Dictionary<PageBase, (string Title, string Hint)> _headers = [];
+    private string _hintFull = "", _hintShort = "";
+    private bool _hintExpanded;
 
     /// <summary>
-    /// Sayfaların ilk iki öğesi (KSectionTitle + KHint) ana penceredeki sabit başlığa taşınır;
-    /// böylece başlık kaydırmada görünür kalır ve tüm sayfalarda aynı hizada durur.
+    /// Sayfaların ilk iki öğesi (KSectionTitle + adsız KHint) ana pencereye taşınır: başlık tek satır
+    /// olarak sabit kalır, açıklama ise sayfayla birlikte kayar ve yalnız ilk cümlesi gösterilir.
     /// </summary>
     private void ShowHeader(NavItem item, PageBase page)
     {
@@ -193,12 +220,42 @@ public partial class MainWindow : Window
             }
             _headers[page] = h;
         }
-        HeaderGlyph.Text = item.Glyph;
-        HeaderGlyph.Foreground = (Brush)FindResource(item.Danger ? "KDangerBrush" : "KAccentBrush");
-        HeaderGroup.Text = item.Group;
         HeaderTitle.Text = h.Title;
-        HeaderHint.Text = h.Hint;
-        HeaderHint.Visibility = h.Hint.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        HeaderIcon.Source = ModuleIcons.For(item.Key, large: true);
+        HeaderIcon.Visibility = HeaderIcon.Source is null ? Visibility.Collapsed : Visibility.Visible;
+        _hintFull = h.Hint.Trim();
+        _hintShort = FirstSentence(_hintFull);
+        _hintExpanded = false;
+        RenderHint();
+    }
+
+    /// <summary>İlk cümle: ". " / "! " / "? " sonrasında büyük harfle başlayan yerde keser ("ör. " gibi kısaltmaları atlar).</summary>
+    private static string FirstSentence(string text)
+    {
+        for (int i = 0; i < text.Length - 2; i++)
+        {
+            if ((text[i] is '.' or '!' or '?') && char.IsWhiteSpace(text[i + 1]))
+            {
+                int j = i + 1;
+                while (j < text.Length && char.IsWhiteSpace(text[j])) j++;
+                if (j < text.Length && (char.IsUpper(text[j]) || char.IsDigit(text[j]))) return text[..(i + 1)];
+            }
+        }
+        return text;
+    }
+
+    private void RenderHint()
+    {
+        PageHint.Inlines.Clear();
+        if (_hintFull.Length == 0) { PageHint.Visibility = Visibility.Collapsed; return; }
+        PageHint.Visibility = Visibility.Visible;
+        bool more = _hintShort.Length < _hintFull.Length;
+        PageHint.Inlines.Add(new Run(_hintExpanded || !more ? _hintFull : _hintShort));
+        if (!more) return;
+        PageHint.Inlines.Add(new Run(" "));
+        var link = new Hyperlink(new Run(Loc.T(_hintExpanded ? "Daha az" : "Ayrıntılar")));
+        link.Click += (_, _) => { _hintExpanded = !_hintExpanded; RenderHint(); };
+        PageHint.Inlines.Add(link);
     }
 
     /// <summary>Kısa giriş geçişi; Windows'ta animasyonlar kapalıysa (azaltılmış hareket) atlanır.</summary>
@@ -212,12 +269,13 @@ public partial class MainWindow : Window
 
     // ---- komut paleti (Ctrl+K) ----
 
-    private sealed record PaletteItem(string Title, string Glyph, string Group, Action Run, string Search);
+    private sealed record PaletteItem(string Title, string Glyph, string Group, Action Run, string Search,
+        System.Windows.Media.ImageSource? Icon = null);
 
     private List<PaletteItem> PaletteItems()
     {
         var list = Nav.Items.Cast<NavItem>()
-            .Select(n => new PaletteItem(n.Title, n.Glyph, n.Group, () => Navigate(n.Key), Fold(n.Title + " " + n.Group + " " + n.Key)))
+            .Select(n => new PaletteItem(n.Title, n.Glyph, n.Group, () => Navigate(n.Key), Fold(n.Title + " " + n.Group + " " + n.Key), n.Icon))
             .ToList();
         list.Add(new(Loc.T("Seçime dosya ekle"), "\uE8E5", Loc.T("Seçim"), () => OnAddFiles(this, new RoutedEventArgs()), Fold(Loc.T("Seçime dosya ekle") + " file")));
         list.Add(new(Loc.T("Seçime klasör ekle"), "\uE8F4", Loc.T("Seçim"), () => OnAddFolder(this, new RoutedEventArgs()), Fold(Loc.T("Seçime klasör ekle") + " folder")));
@@ -341,6 +399,35 @@ public partial class MainWindow : Window
     {
         if (e.Data.GetData(DataFormats.FileDrop) is string[] files) AddToSelection(files);
     }
+
+    // Sürükleme göstergesi: alt öğeler arasında gezinirken DragLeave/DragEnter art arda gelir;
+    // kısa bir gecikmeyle gizleyip yeni DragEnter/DragOver gelirse iptal ederek titremeyi önleriz.
+    private readonly DispatcherTimer _dragLeaveTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+
+    private void ShowDropOverlay(DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        _dragLeaveTimer.Stop();
+        DropOverlay.Visibility = Visibility.Visible;
+    }
+
+    private void HideDropOverlay()
+    {
+        _dragLeaveTimer.Stop();
+        DropOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    private void OnPreviewDragEnter(object sender, DragEventArgs e) => ShowDropOverlay(e);
+
+    private void OnPreviewDragOver(object sender, DragEventArgs e) => ShowDropOverlay(e);
+
+    private void OnPreviewDragLeave(object sender, DragEventArgs e)
+    {
+        _dragLeaveTimer.Stop();
+        _dragLeaveTimer.Start();
+    }
+
+    private void OnPreviewDrop(object sender, DragEventArgs e) => HideDropOverlay();
 
     // ---- ön plana getirme (ikinci örnekten seçim geldiğinde) ----
 

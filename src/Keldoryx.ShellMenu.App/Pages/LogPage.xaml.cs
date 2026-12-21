@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
@@ -12,7 +12,8 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class LogPage : PageBase
 {
-    public sealed record Row(OperationRecord Record, string Time, string Operation, string Result, Brush ResultBrush, string Summary, string Detail);
+    public sealed record Row(OperationRecord Record, string Time, string Operation, string Result, Brush ResultBrush, string ResultGlyph,
+                             string ElevatedGlyph, string? ElevatedTip, string Summary, string Detail);
 
     public LogPage()
     {
@@ -39,11 +40,15 @@ public partial class LogPage : PageBase
         {
             string result = Loc.T(r.IsUndone ? "Geri alındı" : r.Success ? (r.CanUndo ? "Başarılı ↺" : "Başarılı") : "Hata");
             Brush brush = r.IsUndone ? muted : r.Success ? ok : bad;
-            string op = Loc.T(Ops.Display(r.Operation)) + (r.Elevated ? " 🛡" : "");
+            // Durum simgesi: renk tek başına anlam taşımasın (onay / geri al / hata).
+            string glyph = r.IsUndone ? "\uE7A7" : r.Success ? "\uE73E" : "\uEA39";
+            string op = Loc.T(Ops.Display(r.Operation));
+            string elevatedGlyph = r.Elevated ? "\uEA18" : "";
+            string? elevatedTip = r.Elevated ? Loc.T("Yönetici yetkisiyle çalıştı") : null;
             string targets = string.Join(", ", r.Targets.Take(3).Select(t => Path.GetFileName(t.TrimEnd('\\')) is { Length: > 0 } n ? n : t));
             string summary = string.IsNullOrEmpty(targets) ? r.Message ?? "" : $"{targets} — {r.Message}";
             string detail = $"{r.Time:G}\n{string.Join("\n", r.Targets)}\n{r.Message}";
-            return new Row(r, r.Time.ToString("dd.MM HH:mm:ss"), op, result, brush, summary, detail);
+            return new Row(r, r.Time.ToString("dd.MM HH:mm:ss"), op, result, brush, glyph, elevatedGlyph, elevatedTip, summary, detail);
         }).ToList();
         UndoButton.IsEnabled = false;
     }

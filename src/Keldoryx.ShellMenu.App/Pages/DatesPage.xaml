@@ -5,48 +5,62 @@
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Dosya Tarihleri" />
     <TextBlock Style="{StaticResource KHint}" Text="Seçili öğelerin oluşturulma, değiştirilme ve erişim tarihlerini toplu değiştirir. Yalnızca işaretli tarihler değişir. Eski tarihler kaydedilir; işlem Günlük sayfasından geri alınabilir." />
-    <Border Style="{StaticResource KCard}">
-      <ListView x:Name="ItemList" MaxHeight="180" BorderThickness="0">
-        <ListView.View>
-          <GridView>
-            <GridViewColumn Header="Öğe" Width="200" DisplayMemberBinding="{Binding Name}" />
-            <GridViewColumn Header="Oluşturulma" Width="140" DisplayMemberBinding="{Binding Created}" />
-            <GridViewColumn Header="Değiştirilme" Width="140" DisplayMemberBinding="{Binding Modified}" />
-            <GridViewColumn Header="Erişim" Width="140" DisplayMemberBinding="{Binding Accessed}" />
-          </GridView>
-        </ListView.View>
-      </ListView>
-    </Border>
-    <Border Style="{StaticResource KCard}">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="160" />
-          <ColumnDefinition Width="100" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <CheckBox x:Name="UseCreated" Content="Oluşturulma" VerticalAlignment="Center" Margin="0,0,12,6" />
-        <DatePicker x:Name="CreatedDate" Grid.Column="1" Margin="0,0,6,6" />
-        <TextBox x:Name="CreatedTime" Grid.Column="2" Text="12:00:00" Margin="0,0,6,6" VerticalContentAlignment="Center" />
-        <CheckBox x:Name="UseModified" Grid.Row="1" Content="Değiştirilme" VerticalAlignment="Center" Margin="0,0,12,6" />
-        <DatePicker x:Name="ModifiedDate" Grid.Row="1" Grid.Column="1" Margin="0,0,6,6" />
-        <TextBox x:Name="ModifiedTime" Grid.Row="1" Grid.Column="2" Text="12:00:00" Margin="0,0,6,6" VerticalContentAlignment="Center" />
-        <CheckBox x:Name="UseAccessed" Grid.Row="2" Content="Erişim" VerticalAlignment="Center" Margin="0,0,12,0" />
-        <DatePicker x:Name="AccessedDate" Grid.Row="2" Grid.Column="1" Margin="0,0,6,0" />
-        <TextBox x:Name="AccessedTime" Grid.Row="2" Grid.Column="2" Text="12:00:00" VerticalContentAlignment="Center" Margin="0,0,6,0" />
-      </Grid>
-    </Border>
-    <WrapPanel Margin="0,0,0,8">
-      <Button Content="Şimdi" Click="OnNow" Margin="0,0,6,0" ToolTip="Tüm alanları şu anki tarih ve saatle doldur" />
-      <Button Content="İlk öğenin tarihlerini al" Click="OnFromFirst" Margin="0,0,6,0" />
-      <CheckBox x:Name="Recursive" Content="Klasörlerde tüm alt öğelere uygula" VerticalAlignment="Center" Margin="8,0,0,0" />
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Margin="0,0,0,8" Text="Seçili öğeler" />
+    <ListView x:Name="ItemList" MaxHeight="200">
+      <ListView.View>
+        <GridView>
+          <GridViewColumn Header="Öğe" Width="260">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" ToolTip="{Binding Path}">
+                  <Image Width="16" Height="16" Margin="0,0,8,0" Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource KMono}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Oluşturulma" Width="140" DisplayMemberBinding="{Binding Created}" />
+          <GridViewColumn Header="Değiştirilme" Width="140" DisplayMemberBinding="{Binding Modified}" />
+          <GridViewColumn Header="Erişim" Width="140" DisplayMemberBinding="{Binding Accessed}" />
+        </GridView>
+      </ListView.View>
+    </ListView>
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Yeni tarihler" />
+    <Grid Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="160" />
+        <ColumnDefinition Width="100" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <CheckBox x:Name="UseCreated" Content="Oluşturulma" VerticalAlignment="Center" Margin="0,0,16,8" />
+      <DatePicker x:Name="CreatedDate" Grid.Column="1" Margin="0,0,8,8" />
+      <TextBox x:Name="CreatedTime" Grid.Column="2" Text="12:00:00" Margin="0,0,8,8" VerticalContentAlignment="Center"
+               FontFamily="{StaticResource KMonoFont}" ToolTip="Saat, SS:dd:ss biçiminde" />
+      <CheckBox x:Name="UseModified" Grid.Row="1" Content="Değiştirilme" VerticalAlignment="Center" Margin="0,0,16,8" />
+      <DatePicker x:Name="ModifiedDate" Grid.Row="1" Grid.Column="1" Margin="0,0,8,8" />
+      <TextBox x:Name="ModifiedTime" Grid.Row="1" Grid.Column="2" Text="12:00:00" Margin="0,0,8,8" VerticalContentAlignment="Center"
+               FontFamily="{StaticResource KMonoFont}" ToolTip="Saat, SS:dd:ss biçiminde" />
+      <CheckBox x:Name="UseAccessed" Grid.Row="2" Content="Erişim" VerticalAlignment="Center" Margin="0,0,16,0"
+                ToolTip="Dosyanın en son açıldığı ya da okunduğu zaman" />
+      <DatePicker x:Name="AccessedDate" Grid.Row="2" Grid.Column="1" Margin="0,0,8,0" />
+      <TextBox x:Name="AccessedTime" Grid.Row="2" Grid.Column="2" Text="12:00:00" Margin="0,0,8,0" VerticalContentAlignment="Center"
+               FontFamily="{StaticResource KMonoFont}" ToolTip="Saat, SS:dd:ss biçiminde" />
+    </Grid>
+    <WrapPanel Margin="0,0,0,12">
+      <Button Content="Şimdi" Click="OnNow" Margin="0,0,8,0" ToolTip="Tüm alanları şu anki tarih ve saatle doldur" />
+      <Button Content="İlk öğenin tarihlerini al" Click="OnFromFirst" ToolTip="Alanları listedeki ilk öğenin tarihleriyle doldur" />
     </WrapPanel>
-    <StackPanel Orientation="Horizontal">
+    <CheckBox x:Name="Recursive" Content="Klasörlerde tüm alt öğelere uygula" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Seçili klasörlerin içindeki tüm dosya ve alt klasörlerin tarihleri de değişir." />
+    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
       <Button Style="{StaticResource KAccentButton}" Content="Uygula" Click="OnApply" />
     </StackPanel>
   </StackPanel>

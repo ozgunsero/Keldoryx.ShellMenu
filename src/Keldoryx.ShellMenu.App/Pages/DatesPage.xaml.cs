@@ -10,7 +10,7 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class DatesPage : PageBase
 {
-    public sealed record Row(string Name, string Created, string Modified, string Accessed);
+    public sealed record Row(string Path, string Name, string Created, string Modified, string Accessed);
 
     private readonly FileDateService _svc = new();
 
@@ -28,11 +28,11 @@ public partial class DatesPage : PageBase
             try
             {
                 var d = _svc.Get(p);
-                return new Row(name, d.Created.ToString("g"), d.Modified.ToString("g"), d.Accessed.ToString("g"));
+                return new Row(p, name, d.Created.ToString("g"), d.Modified.ToString("g"), d.Accessed.ToString("g"));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return new Row(name, Loc.T("Okunamadı"), "", "");
+                return new Row(p, name, Loc.T("Okunamadı"), "", "");
             }
         }).ToList();
     }

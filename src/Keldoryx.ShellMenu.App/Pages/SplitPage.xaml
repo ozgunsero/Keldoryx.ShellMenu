@@ -4,39 +4,47 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Dosya Böl / Birleştir" />
-    <TextBlock Style="{StaticResource KHint}" Text="Büyük bir dosyayı ad.001, ad.002 … parçalarına ayırır ve yanına SHA-256 özetini içeren ad.sha256 dosyasını yazar. Birleştirmede parçalardan birini seçmeniz yeterlidir; özet dosyası varsa sonuç doğrulanır. Özgün dosyaya dokunulmaz." />
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Böl" />
-        <TextBlock x:Name="SplitInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
-        <WrapPanel>
-          <TextBlock Text="Parça boyutu" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <TextBox x:Name="PartSize" Width="90" Text="100" VerticalContentAlignment="Center" Margin="0,0,6,0" TextChanged="OnSizeChanged" />
-          <ComboBox x:Name="PartUnit" Width="70" SelectedIndex="1" Margin="0,0,8,0" SelectionChanged="OnSizeChanged">
-            <ComboBoxItem Content="KB" />
-            <ComboBoxItem Content="MB" />
-            <ComboBoxItem Content="GB" />
-          </ComboBox>
-          <ComboBox x:Name="Presets" Width="200" SelectionChanged="OnPreset" Margin="0,0,8,0">
-            <ComboBoxItem Content="Hazır boyutlar…" IsSelected="True" />
-            <ComboBoxItem Content="E-posta (20 MB)" Tag="20" />
-            <ComboBoxItem Content="FAT32 sınırı (4000 MB)" Tag="4000" />
-            <ComboBoxItem Content="DVD (4480 MB)" Tag="4480" />
-          </ComboBox>
-          <Button x:Name="SplitButton" Style="{StaticResource KAccentButton}" Content="Böl" Click="OnSplit" />
-        </WrapPanel>
+    <TextBlock Style="{StaticResource KHint}" Text="Büyük bir dosyayı ad.001, ad.002 … parçalarına ayırır ve sonra yeniden birleştirir. Bölerken yanına ad.sha256 dosyası yazılır: bu, dosyanın SHA-256 özetidir (bir tür parmak izi) ve birleştirilen dosyanın bozulmadığını doğrular. Birleştirmede parçalardan birini seçmeniz yeterlidir. Özgün dosyaya dokunulmaz." />
+
+    <!-- Böl -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Margin="0,0,0,8" Text="Böl" />
+    <TextBlock x:Name="SplitInfo" Style="{StaticResource KSecondary}" Margin="0,0,0,12" />
+    <WrapPanel Margin="0,0,0,12">
+      <TextBlock Text="Parça boyutu" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBox x:Name="PartSize" Width="90" Text="100" VerticalContentAlignment="Center" Margin="0,0,8,0" TextChanged="OnSizeChanged" />
+      <ComboBox x:Name="PartUnit" Width="70" SelectedIndex="1" Margin="0,0,8,0" SelectionChanged="OnSizeChanged">
+        <ComboBoxItem Content="KB" />
+        <ComboBoxItem Content="MB" />
+        <ComboBoxItem Content="GB" />
+      </ComboBox>
+      <ComboBox x:Name="Presets" Width="200" SelectionChanged="OnPreset">
+        <ComboBoxItem Content="Hazır boyutlar…" IsSelected="True" />
+        <ComboBoxItem Content="E-posta (20 MB)" Tag="20" />
+        <ComboBoxItem Content="FAT32 sınırı (4000 MB)" Tag="4000" />
+        <ComboBoxItem Content="DVD (4480 MB)" Tag="4480" />
+      </ComboBox>
+    </WrapPanel>
+    <WrapPanel>
+      <Button x:Name="SplitButton" Style="{StaticResource KAccentButton}" Content="Böl" Click="OnSplit" />
+      <StackPanel x:Name="SplitProgressPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed">
+        <ProgressBar x:Name="SplitProgress" Width="160" Height="4" Maximum="1" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock x:Name="SplitProgressText" Style="{StaticResource KCaption}" Width="36" VerticalAlignment="Center" />
+        <Button Content="İptal" Click="OnCancel" Margin="4,0,0,0" />
       </StackPanel>
-    </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Birleştir" />
-        <TextBlock x:Name="JoinInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
-        <WrapPanel>
-          <Button x:Name="JoinButton" Style="{StaticResource KAccentButton}" Content="Birleştir" Click="OnJoin" />
-        </WrapPanel>
+    </WrapPanel>
+
+    <Border Style="{StaticResource KDivider}" />
+
+    <!-- Birleştir -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Birleştir" />
+    <TextBlock x:Name="JoinInfo" Style="{StaticResource KSecondary}" Margin="0,0,0,12" />
+    <WrapPanel>
+      <Button x:Name="JoinButton" Style="{StaticResource KAccentButton}" Content="Birleştir" Click="OnJoin" />
+      <StackPanel x:Name="JoinProgressPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed">
+        <ProgressBar x:Name="JoinProgress" Width="160" Height="4" Maximum="1" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock x:Name="JoinProgressText" Style="{StaticResource KCaption}" Width="36" VerticalAlignment="Center" />
+        <Button Content="İptal" Click="OnCancel" Margin="4,0,0,0" />
       </StackPanel>
-    </Border>
-    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" Maximum="1" />
-    <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" HorizontalAlignment="Left" />
+    </WrapPanel>
   </StackPanel>
 </local:PageBase>

@@ -7,7 +7,7 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class AttributesPage : PageBase
 {
-    public sealed record Row(string Name, string Attributes, string Length);
+    public sealed record Row(string Path, string Name, string Attributes, string Length);
 
     public AttributesPage() => InitializeComponent();
 
@@ -21,11 +21,11 @@ public partial class AttributesPage : PageBase
             {
                 var a = File.GetAttributes(PathUtil.ToLongPath(p));
                 states.Add(a);
-                return new Row(name, Describe(a), p.Length >= 260 ? Loc.F("{0} (uzun)", p.Length) : p.Length.ToString());
+                return new Row(Display(p), name, Describe(a), LengthText(p));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return new Row(name, Loc.T("Okunamadı"), p.Length.ToString());
+                return new Row(Display(p), name, Loc.T("Okunamadı"), LengthText(p));
             }
         }).ToList();
 
@@ -33,6 +33,9 @@ public partial class AttributesPage : PageBase
         SystemAttr.IsChecked = Common(states, FileAttributes.System);
         ReadOnly.IsChecked = Common(states, FileAttributes.ReadOnly);
     }
+
+    private static string LengthText(string p) =>
+        p.Length >= 260 ? Loc.F("Yol: {0} karakter (uzun)", p.Length) : Loc.F("Yol: {0} karakter", p.Length);
 
     /// <summary>Tüm öğelerde aynıysa o değer, değilse null (karışık).</summary>
     private static bool? Common(List<FileAttributes> states, FileAttributes flag)

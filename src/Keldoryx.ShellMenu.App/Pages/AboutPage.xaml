@@ -1,88 +1,121 @@
-<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.AboutPage"
+﻿<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.AboutPage"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:sys="clr-namespace:System;assembly=System.Runtime"
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <local:PageBase.Resources>
+    <!-- Kod tarafında Loc.T ile çevrilir (şablon içindeki sabit metinleri UiLocalizer göremez). -->
+    <sys:String x:Key="KDetailsLabel">Ayrıntılar</sys:String>
+  </local:PageBase.Resources>
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Hakkında" />
 
-    <!-- Kimlik kartı -->
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <DockPanel>
-          <Image Source="pack://application:,,,/Assets/logo.png" Width="84" Height="84" Margin="0,0,16,0"
-                 RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Top" />
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock FontSize="20" FontWeight="SemiBold">
-              <Run Text="Keldoryx Shell Menu" />
-            </TextBlock>
-            <TextBlock Text="Windows 11 sağ tık menüsüne tek bir &quot;Özel Özellikler&quot; girdisi ekleyen, dosya ve klasörler için güçlü araç kutusu."
-                       TextWrapping="Wrap" Opacity="0.85" Margin="0,2,0,6" />
-            <TextBlock x:Name="VersionText" Opacity="0.75" FontSize="12" />
-            <TextBlock Text="© Şero Teknoloji / Keldoryx" Opacity="0.75" FontSize="12" />
-          </StackPanel>
-        </DockPanel>
-        <Border Height="2" Margin="0,12,0,10" CornerRadius="1" Background="{DynamicResource KAccentGradientBrush}" />
-        <WrapPanel>
-          <Button Click="OnGitHub" Margin="0,0,8,0" Padding="12,6">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE774;" />
-              <TextBlock x:Name="RepoText" Margin="8,0,0,0" />
-            </StackPanel>
-          </Button>
-          <Button Click="OnUpdates" Margin="0,0,8,0" Padding="12,6">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" />
-              <TextBlock Text="Güncellemeler" Margin="8,0,0,0" />
-            </StackPanel>
-          </Button>
-          <Button Click="OnDataFolder" Padding="12,6">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xE838;" />
-              <TextBlock Text="Veri klasörü" Margin="8,0,0,0" />
-            </StackPanel>
-          </Button>
-        </WrapPanel>
+    <!-- Kimlik: kartsız -->
+    <DockPanel Margin="0,0,0,8">
+      <Image Source="pack://application:,,,/Assets/logo.png" Width="64" Height="64" Margin="0,0,16,0"
+             RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Top" />
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Text="Keldoryx Shell Menu" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock Style="{StaticResource KSecondary}" Margin="0,2,0,4"
+                   Text="Windows 11 sağ tık menüsü için dosya ve klasör araç kutusu." />
+        <TextBlock x:Name="VersionText" Style="{StaticResource KCaption}" TextWrapping="Wrap" />
+        <TextBlock Style="{StaticResource KCaption}" Text="© Şero Teknoloji / Keldoryx" />
       </StackPanel>
-    </Border>
+    </DockPanel>
+    <WrapPanel Margin="80,0,0,0">
+      <Button Click="OnGitHub" Margin="0,0,8,8">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xE774;" />
+          <TextBlock x:Name="RepoText" Margin="8,0,0,0" />
+        </StackPanel>
+      </Button>
+      <Button Click="OnUpdates" Margin="0,0,8,8">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" />
+          <TextBlock Text="Güncellemeler" Margin="8,0,0,0" />
+        </StackPanel>
+      </Button>
+      <Button Click="OnDataFolder" Margin="0,0,8,8">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xE838;" />
+          <TextBlock Text="Veri klasörü" Margin="8,0,0,0" />
+        </StackPanel>
+      </Button>
+    </WrapPanel>
 
-    <!-- Özellikler -->
-    <TextBlock Text="Özellikler" FontSize="15" FontWeight="SemiBold" Margin="2,6,0,8" />
-    <ItemsControl x:Name="Features">
+    <!-- Özellikler: kenar çubuğu gruplarıyla, sade liste -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Özellikler" />
+    <ItemsControl x:Name="Features" Focusable="False">
+      <ItemsControl.GroupStyle>
+        <GroupStyle>
+          <GroupStyle.HeaderTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Name}" Style="{StaticResource KCaption}" FontWeight="SemiBold" Margin="0,12,0,4" />
+            </DataTemplate>
+          </GroupStyle.HeaderTemplate>
+          <GroupStyle.ContainerStyle>
+            <Style TargetType="GroupItem">
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="GroupItem">
+                    <StackPanel>
+                      <ContentPresenter />
+                      <Border CornerRadius="{StaticResource KRadius}" BorderThickness="1"
+                              BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}"
+                              Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                        <ItemsPresenter />
+                      </Border>
+                    </StackPanel>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Style>
+          </GroupStyle.ContainerStyle>
+        </GroupStyle>
+      </ItemsControl.GroupStyle>
       <ItemsControl.ItemTemplate>
         <DataTemplate>
-          <Border Style="{StaticResource KCard}">
-            <DockPanel>
-              <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="8" Margin="0,0,14,0" VerticalAlignment="Top"
-                      Background="{DynamicResource KAccentGradientBrush}">
-                <TextBlock Style="{StaticResource KIcon}" Text="{Binding Glyph}" FontSize="18" HorizontalAlignment="Center"
-                           VerticalAlignment="Center" Foreground="{DynamicResource KAccentForegroundBrush}" />
-              </Border>
-              <StackPanel>
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" />
-                <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" Opacity="0.85" Margin="0,2,0,6" />
-                <ItemsControl ItemsSource="{Binding Points}">
+          <Grid Margin="16,12">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="32" Height="32" VerticalAlignment="Top" Margin="0,0,16,0">
+              <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
+              <TextBlock Text="{Binding Glyph}" HorizontalAlignment="Center" FontSize="20"
+                         Foreground="{DynamicResource TextFillColorSecondaryBrush}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource KIcon}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Visible" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </Grid>
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Summary}" Style="{StaticResource KSecondary}" Margin="0,2,0,0" />
+              <Expander Header="{DynamicResource KDetailsLabel}" Margin="-4,4,0,0" Padding="4,4,0,0">
+                <ItemsControl ItemsSource="{Binding Points}" Focusable="False">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                      <DockPanel Margin="0,1,0,1">
-                        <TextBlock DockPanel.Dock="Left" Text="•" Margin="2,0,8,0" Foreground="{DynamicResource KAccentBrush}" FontWeight="Bold" />
-                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Opacity="0.8" FontSize="12.5" />
-                      </DockPanel>
+                      <TextBlock Text="{Binding}" Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,2" />
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-              </StackPanel>
-            </DockPanel>
-          </Border>
+              </Expander>
+            </StackPanel>
+          </Grid>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <!-- Teknik bilgiler -->
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Teknik bilgiler" />
-        <TextBlock x:Name="TechText" TextWrapping="Wrap" Opacity="0.8" FontSize="12.5" LineHeight="20" />
-      </StackPanel>
-    </Border>
+    <!-- Teknik bilgiler: kartsız -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Teknik bilgiler" />
+    <TextBlock x:Name="TechText" Style="{StaticResource KSecondary}" FontSize="12" LineHeight="20" />
   </StackPanel>
 </local:PageBase>

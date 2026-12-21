@@ -4,80 +4,114 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Yetkileri Değiştir" />
-    <TextBlock Style="{StaticResource KHint}" Text="Her değişiklikten önce ACL (sahip + izinler) JSON olarak yedeklenir; Günlük sayfasından tek tıkla geri yüklenir. Değişiklikler seçili tüm öğelere uygulanır." />
+    <TextBlock Style="{StaticResource KHint}" Text="Dosya ve klasörlerin sahibini ve erişim izinlerini değiştirir. Her değişiklikten önce ACL (sahip + izinler) JSON olarak yedeklenir ve Günlük sayfasından tek tıkla geri yüklenir. Değişiklikler seçili tüm öğelere uygulanır." />
 
+    <!-- Mevcut izinler: liste ve onun eylemleri tek kartta -->
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <DockPanel Margin="0,0,0,6">
-          <TextBlock Text="Görüntülenen öğe:" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <Button DockPanel.Dock="Right" Content="Yenile" Click="OnRefresh" Margin="6,0,0,0" />
-          <ComboBox x:Name="Target" SelectionChanged="OnTargetChanged" />
-        </DockPanel>
-        <TextBlock x:Name="OwnerText" Margin="0,0,0,6" TextWrapping="Wrap" />
-        <ListView x:Name="Entries" MaxHeight="190" SelectionMode="Single">
-          <ListView.View>
-            <GridView>
-              <GridViewColumn Header="Kimlik" Width="230" DisplayMemberBinding="{Binding Identity}" />
-              <GridViewColumn Header="Tür" Width="70" DisplayMemberBinding="{Binding TypeDisplay}" />
-              <GridViewColumn Header="Haklar" Width="150" DisplayMemberBinding="{Binding RightsDisplay}" />
-              <GridViewColumn Header="Kalıtılan" Width="65" DisplayMemberBinding="{Binding InheritedDisplay}" />
-            </GridView>
-          </ListView.View>
-        </ListView>
-      </StackPanel>
-    </Border>
-
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Sahiplik" />
-        <WrapPanel>
-          <CheckBox x:Name="OwnRecursive" Content="Alt öğelere de uygula" Margin="0,0,14,4" />
-          <CheckBox x:Name="OwnGrant" Content="Bana tam denetim ver" IsChecked="True" Margin="0,0,14,4" />
-          <Button Style="{StaticResource KAccentButton}" Click="OnTakeOwnership">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource KIcon}" Text="&#xEA18;" Margin="0,0,6,0" />
-              <TextBlock Text="Sahipliği al" />
-            </StackPanel>
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Mevcut izinler" />
+        <DockPanel Margin="0,0,0,8">
+          <Button DockPanel.Dock="Right" Style="{StaticResource KToolButton}" Click="OnRefresh" Margin="8,0,0,0"
+                  ToolTip="Yenile" AutomationProperties.Name="Yenile">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE72C;" />
           </Button>
-        </WrapPanel>
+          <ComboBox x:Name="Target" SelectionChanged="OnTargetChanged" FontFamily="{StaticResource KMonoFont}"
+                    VerticalAlignment="Center" ToolTip="Görüntülenen öğe" />
+        </DockPanel>
+        <TextBlock x:Name="OwnerText" Margin="0,0,0,8" TextWrapping="Wrap" />
+        <ListView x:Name="Entries" MaxHeight="220" SelectionMode="Single" BorderThickness="0"
+                  HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListView.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" MinWidth="160" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Text="{Binding Identity}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Sid}" />
+                  <TextBlock Style="{StaticResource KCaption}" Text="{Binding InheritedDisplay}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                  <TextBlock Text="{Binding RightsDisplay}" HorizontalAlignment="Right" />
+                  <TextBlock Style="{StaticResource KCaption}" Text="{Binding TypeDisplay}" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListView.ItemTemplate>
+        </ListView>
+        <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                   Text="Her satır bir izin kuralıdır. Kalıtılan kurallar üst klasörden gelir; açık kurallar doğrudan bu öğeye eklenmiştir." />
       </StackPanel>
     </Border>
 
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="İzin kuralı" />
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="160" />
-            <ColumnDefinition Width="110" />
-          </Grid.ColumnDefinitions>
-          <ComboBox x:Name="Identity" IsEditable="True" ToolTip="Kullanıcı/grup adı ya da SID (ör. Herkes, Users, DOMAIN\kullanıcı, S-1-5-32-545)" />
-          <ComboBox x:Name="Rights" Grid.Column="1" Margin="6,0,0,0" SelectedIndex="0" />
-          <ComboBox x:Name="AllowDeny" Grid.Column="2" Margin="6,0,0,0" SelectedIndex="0">
-            <ComboBoxItem Content="İzin ver" />
-            <ComboBoxItem Content="Reddet" />
-          </ComboBox>
-        </Grid>
-        <WrapPanel Margin="0,8,0,0">
-          <CheckBox x:Name="Inherit" Content="Alt klasör ve dosyalara kalıt" IsChecked="True" Margin="0,0,14,4" />
-          <Button Content="Kural ekle" Click="OnAddRule" Margin="0,0,6,4" />
-          <Button Content="Kimliğin açık kurallarını kaldır" Click="OnRemoveRules" Margin="0,0,6,4" />
-        </WrapPanel>
-      </StackPanel>
-    </Border>
+    <!-- Sahiplik -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Sahiplik" Margin="0,8,0,4" />
+    <TextBlock Style="{StaticResource KSecondary}" Margin="0,0,0,8"
+               Text="Sahip, öğenin izinlerini her zaman değiştirebilen kullanıcıdır. Sahipliği almak, 'Erişim engellendi' veren öğelere yeniden erişmenizi sağlar." />
+    <CheckBox x:Name="OwnRecursive" Content="Alt öğelere de uygula" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Klasörün içindeki tüm dosya ve klasörlerin sahibi de değişir." />
+    <CheckBox x:Name="OwnGrant" Content="Bana tam denetim ver" IsChecked="True" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Sahipliği aldıktan sonra size okuma, yazma ve silme izni de ekler." />
+    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+      <Button Style="{StaticResource KAccentButton}" Click="OnTakeOwnership">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xEA18;" Margin="0,0,8,0" />
+          <TextBlock Text="Sahipliği al" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
 
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Kalıtım ve sıfırlama" />
-        <WrapPanel>
-          <Button Content="Kalıtımı kapat (kuralları koru)" Click="OnDisableInheritance" Margin="0,0,6,4" />
-          <Button Content="Kalıtımı aç" Click="OnEnableInheritance" Margin="0,0,6,4" />
-          <Button Content="Varsayılana sıfırla" Click="OnReset" Margin="0,0,6,4" ToolTip="icacls /reset benzeri: açık kuralları kaldırır, kalıtımı açar" />
-          <CheckBox x:Name="ResetRecursive" Content="alt öğelerle" VerticalAlignment="Center" Margin="0,0,14,4" />
-          <Button Content="ACL yedeğinden geri yükle…" Click="OnRestoreBackup" Margin="0,0,6,4" />
-        </WrapPanel>
-      </StackPanel>
-    </Border>
+    <!-- İzin kuralı -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="İzin kuralı" Margin="0,24,0,8" />
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <TextBlock Style="{StaticResource KCaption}" Text="Kullanıcı ya da grup" Margin="0,0,0,4" />
+      <TextBlock Grid.Column="1" Style="{StaticResource KCaption}" Text="Haklar" Margin="8,0,0,4" />
+      <TextBlock Grid.Column="2" Style="{StaticResource KCaption}" Text="Tür" Margin="8,0,0,4" />
+      <ComboBox x:Name="Identity" Grid.Row="1" IsEditable="True"
+                ToolTip="Kullanıcı/grup adı ya da SID (ör. Herkes, Users, DOMAIN\kullanıcı, S-1-5-32-545)" />
+      <ComboBox x:Name="Rights" Grid.Row="1" Grid.Column="1" Margin="8,0,0,0" MinWidth="160" SelectedIndex="0" />
+      <ComboBox x:Name="AllowDeny" Grid.Row="1" Grid.Column="2" Margin="8,0,0,0" MinWidth="120" SelectedIndex="0">
+        <ComboBoxItem Content="İzin ver" />
+        <ComboBoxItem Content="Reddet" />
+      </ComboBox>
+    </Grid>
+    <CheckBox x:Name="Inherit" Content="Alt klasör ve dosyalara kalıt" IsChecked="True" Margin="0,12,0,0" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Kural, klasörün içindeki öğelere de otomatik olarak uygulanır." />
+    <WrapPanel Margin="0,4,0,0">
+      <Button Content="Kural ekle" Click="OnAddRule" Margin="0,0,8,8" />
+      <Button Content="Kimliğin açık kurallarını kaldır" Click="OnRemoveRules" Margin="0,0,8,8"
+              ToolTip="Seçili satırdaki ya da yukarıda yazılan kimliğe doğrudan eklenmiş kuralları kaldırır; kalıtılan kurallar kalır." />
+    </WrapPanel>
+
+    <!-- Kalıtım ve sıfırlama -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Kalıtım ve sıfırlama" Margin="0,16,0,4" />
+    <TextBlock Style="{StaticResource KSecondary}" Margin="0,0,0,8"
+               Text="Kalıtım, üst klasörün izinlerinin içindeki öğelere otomatik aktarılmasıdır. Kapatınca mevcut kurallar açık kural olarak korunur." />
+    <WrapPanel>
+      <Button Content="Kalıtımı kapat (kuralları koru)" Click="OnDisableInheritance" Margin="0,0,8,8" />
+      <Button Content="Kalıtımı aç" Click="OnEnableInheritance" Margin="0,0,8,8" />
+      <Button Content="Varsayılana sıfırla" Click="OnReset" Margin="0,0,8,8"
+              ToolTip="icacls /reset benzeri: açık kuralları kaldırır, kalıtımı açar" />
+    </WrapPanel>
+    <CheckBox x:Name="ResetRecursive" Content="Sıfırlamayı alt öğelere de uygula" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Klasörün içindeki tüm öğelerin açık kuralları da kaldırılır." />
+    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+      <Button Click="OnRestoreBackup">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xE777;" Margin="0,0,8,0" />
+          <TextBlock Text="ACL yedeğinden geri yükle…" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
   </StackPanel>
 </local:PageBase>

@@ -16,6 +16,7 @@ public partial class HashPage : PageBase
         private string _hash = "";
         private string _state = "Bekliyor";
         private Brush? _brush;
+        private string _glyph = "";
 
         public string Path { get; init; } = "";
         public string Name { get; init; } = "";
@@ -24,6 +25,8 @@ public partial class HashPage : PageBase
         public string Hash { get => _hash; set => Set(ref _hash, value); }
         public string State { get => _state; set => Set(ref _state, value); }
         public Brush? StateBrush { get => _brush; set => Set(ref _brush, value); }
+        /// <summary>Durum simgesi (Segoe Fluent Icons): renk tek başına anlam taşımasın.</summary>
+        public string StateGlyph { get => _glyph; set => Set(ref _glyph, value); }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -33,6 +36,9 @@ public partial class HashPage : PageBase
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
+
+    private const string GlyphMatch = "\uE73E";
+    private const string GlyphMismatch = "\uE711";
 
     private readonly HashService _svc = new();
     private CancellationTokenSource? _cts;
@@ -52,6 +58,7 @@ public partial class HashPage : PageBase
         Results.ItemsSource = _rows;
         Progress.Value = 0;
         VerifyText.Text = "";
+        VerifyIcon.Text = "";
     }
 
     private List<HashRow> BuildRows()
@@ -93,6 +100,8 @@ public partial class HashPage : PageBase
         if (_rows.Count == 0) { Status("Hash için dosya seçin.", StatusKind.Warning); return false; }
         _cts = new CancellationTokenSource();
         CancelButton.IsEnabled = true;
+        Progress.Value = 0;
+        Progress.Visibility = Visibility.Visible;
         var alg = Algorithm;
         AppHost.Settings.DefaultHash = alg;
         AppHost.SaveSettings();
@@ -105,19 +114,21 @@ public partial class HashPage : PageBase
             {
                 row.State = Loc.T("Hesaplanıyor…");
                 row.StateBrush = null;
+                row.StateGlyph = "";
                 int index = done;
                 var progress = new Progress<double>(v => Progress.Value = (index + v) / _rows.Count);
                 try
                 {
                     row.Hash = await _svc.ComputeAsync(row.Path, alg, progress, _cts.Token);
                     if (row.Expected is null) { row.State = HashService.DisplayName(alg); }
-                    else if (row.Expected == row.Hash) { row.State = Loc.T("Eşleşti"); row.StateBrush = ok; }
-                    else { row.State = Loc.T("EŞLEŞMEDİ"); row.StateBrush = bad; mismatches++; }
+                    else if (row.Expected == row.Hash) { row.State = Loc.T("Eşleşti"); row.StateBrush = ok; row.StateGlyph = GlyphMatch; }
+                    else { row.State = Loc.T("EŞLEŞMEDİ"); row.StateBrush = bad; row.StateGlyph = GlyphMismatch; mismatches++; }
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     row.State = Loc.T("Okunamadı");
                     row.StateBrush = bad;
+                    row.StateGlyph = GlyphMismatch;
                     row.Hash = ex.Message;
                 }
                 done++;
@@ -138,6 +149,7 @@ public partial class HashPage : PageBase
         finally
         {
             CancelButton.IsEnabled = false;
+            Progress.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -180,16 +192,22 @@ public partial class HashPage : PageBase
             var r = await _svc.VerifyAsync(target.Path, Expected.Text, Algorithm);
             if (r.Match)
             {
-                VerifyText.Foreground = (Brush)FindResource("KSuccessBrush");
-                VerifyText.Text = Loc.T(r.MatchedAlgorithm == Algorithm
-                    ? $"✓ {target.Name}: {HashService.DisplayName(Algorithm)} eşleşti."
-                    : $"✓ {target.Name}: değer {HashService.DisplayName(r.MatchedAlgorithm!.Value)} ile eşleşti (seçili algoritma değil).");
+                var ok = (Brush)FindResource("KSuccessBrush");
+                VerifyIcon.Text = GlyphMatch;
+                VerifyIcon.Foreground = ok;
+                VerifyText.Foreground = ok;
+                VerifyText.Text = r.MatchedAlgorithm == Algorithm
+                    ? Loc.F("Eşleşti: {0} dosyasının {1} değeri beklenen değerle aynı.", target.Name, HashService.DisplayName(Algorithm))
+                    : Loc.F("Eşleşti: {0} dosyasının değeri {1} ile aynı (seçili algoritma değil).", target.Name, HashService.DisplayName(r.MatchedAlgorithm!.Value));
                 Status("Doğrulama başarılı.", StatusKind.Success);
             }
             else
             {
-                VerifyText.Foreground = (Brush)FindResource("KDangerBrush");
-                VerifyText.Text = Loc.T($"✗ {target.Name}: eşleşmedi. Hesaplanan {HashService.DisplayName(Algorithm)}: {r.ComputedSelected}");
+                var bad = (Brush)FindResource("KDangerBrush");
+                VerifyIcon.Text = GlyphMismatch;
+                VerifyIcon.Foreground = bad;
+                VerifyText.Foreground = bad;
+                VerifyText.Text = Loc.F("Eşleşmedi: {0} beklenen değerle aynı değil. Hesaplanan {1}: {2}", target.Name, HashService.DisplayName(Algorithm), r.ComputedSelected);
                 Status("Hash eşleşmedi.", StatusKind.Error);
             }
         }

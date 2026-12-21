@@ -4,49 +4,83 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Hash Hesapla ve Doğrula" />
-    <TextBlock Style="{StaticResource KHint}" Text="SHA-256 ve BLAKE3. Klasör seçilirse içindeki dosyalar (alt klasörler hariç) listelenir. .sha256 / .b3 kontrol dosyası seçerseniz içindeki tüm dosyalar doğrulanır." />
+    <TextBlock Style="{StaticResource KHint}" Text="Dosyanın parmak izini (hash) hesaplar: yayıncının verdiği değerle aynıysa dosya bozulmamış ve değiştirilmemiştir. SHA-256 yaygın standarttır, BLAKE3 aynı güvenlikte ve çok daha hızlıdır. Klasör seçilirse içindeki dosyalar (alt klasörler hariç) listelenir; .sha256 / .b3 kontrol dosyası seçerseniz içindeki tüm dosyalar doğrulanır." />
     <WrapPanel Margin="0,0,0,8">
-      <RadioButton x:Name="AlgSha" Content="SHA-256" GroupName="alg" Margin="0,0,16,0" />
-      <RadioButton x:Name="AlgBlake" Content="BLAKE3" GroupName="alg" Margin="0,0,16,0" />
-      <Button Style="{StaticResource KAccentButton}" Content="Hesapla" Click="OnCompute" Margin="0,0,6,0" />
-      <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" />
+      <RadioButton x:Name="AlgSha" Content="SHA-256" GroupName="alg" Margin="0,0,16,0" VerticalAlignment="Center"
+                   ToolTip="Yaygın standart; yayıncılar çoğunlukla bu değeri verir." />
+      <RadioButton x:Name="AlgBlake" Content="BLAKE3" GroupName="alg" Margin="0,0,16,0" VerticalAlignment="Center"
+                   ToolTip="Modern ve çok hızlı; büyük dosyalar için uygun." />
+      <Button Style="{StaticResource KAccentButton}" Content="Hesapla" Click="OnCompute" Margin="0,0,8,0" />
+      <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" Margin="0,0,12,0" />
+      <!-- Yalnız hesaplama sürerken, eylemin yanında görünür. -->
+      <ProgressBar x:Name="Progress" Width="160" Height="4" VerticalAlignment="Center" Maximum="1" Visibility="Collapsed" />
     </WrapPanel>
-    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" Maximum="1" />
     <ListView x:Name="Results" MaxHeight="220">
       <ListView.View>
         <GridView>
-          <GridViewColumn Header="Dosya" Width="180" DisplayMemberBinding="{Binding Name}" />
-          <GridViewColumn Header="Hash" Width="300">
+          <GridViewColumn Header="Dosya" Width="220">
             <GridViewColumn.CellTemplate>
               <DataTemplate>
-                <TextBox Text="{Binding Hash, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent" FontFamily="Cascadia Mono, Consolas" />
+                <DockPanel>
+                  <Image Width="16" Height="16" Margin="0,0,8,0" Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Path}" />
+                </DockPanel>
               </DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
-          <GridViewColumn Header="Durum" Width="110">
+          <GridViewColumn Header="Hash" Width="300">
             <GridViewColumn.CellTemplate>
               <DataTemplate>
-                <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}" />
+                <TextBox Text="{Binding Hash, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent"
+                         FontFamily="{StaticResource KMonoFont}" FontSize="12" ToolTip="{Binding Hash}" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Durum" Width="130">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <!-- Durum simge + metinle gösterilir; renk tek başına anlam taşımaz. -->
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Style="{StaticResource KStateIcon}" Text="{Binding StateGlyph}" Foreground="{Binding StateBrush}" />
+                  <TextBlock Text="{Binding State}" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{Binding StateBrush}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding StateBrush}" Value="{x:Null}">
+                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </StackPanel>
               </DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
         </GridView>
       </ListView.View>
     </ListView>
-    <WrapPanel Margin="0,8,0,12">
-      <Button Content="Hash'leri kopyala" Click="OnCopy" Margin="0,0,6,0" />
-      <Button Content="Kontrol dosyası olarak kopyala" Click="OnCopyChecksum" Margin="0,0,6,0" />
-      <Button Content="Yan dosya yaz (.sha256 / .b3)" Click="OnSidecar" />
+    <WrapPanel Margin="0,8,0,0">
+      <Button Content="Hash'leri kopyala" Click="OnCopy" Margin="0,0,8,0" />
+      <Button Content="Kontrol dosyası olarak kopyala" Click="OnCopyChecksum" Margin="0,0,8,0"
+              ToolTip="'hash  dosya' satırları; başka bir bilgisayarda doğrulamak için" />
+      <Button Content="Yan dosya yaz (.sha256 / .b3)" Click="OnSidecar"
+              ToolTip="Her dosyanın yanına hash değerini içeren küçük bir kontrol dosyası yazar" />
     </WrapPanel>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Beklenen değerle doğrula" />
-        <DockPanel>
-          <Button DockPanel.Dock="Right" Content="Doğrula" Click="OnVerify" Margin="6,0,0,0" />
-          <TextBox x:Name="Expected" FontFamily="Cascadia Mono, Consolas" ToolTip="Hash ya da 'hash  dosya' satırı yapıştırın" />
-        </DockPanel>
-        <TextBlock x:Name="VerifyText" Margin="0,6,0,0" TextWrapping="Wrap" />
-      </StackPanel>
-    </Border>
+
+    <Border Style="{StaticResource KDivider}" />
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Beklenen değerle doğrula" Margin="0,16,0,4" />
+    <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
+               Text="İndirme sayfasında verilen hash değerini yapıştırın; listede seçili dosyayla (seçim yoksa ilk dosyayla) karşılaştırılır." />
+    <DockPanel>
+      <Button DockPanel.Dock="Right" Content="Doğrula" Click="OnVerify" Margin="8,0,0,0" />
+      <TextBox x:Name="Expected" FontFamily="{StaticResource KMonoFont}" VerticalContentAlignment="Center"
+               ToolTip="Hash ya da 'hash  dosya' satırı yapıştırın" />
+    </DockPanel>
+    <DockPanel Margin="0,8,0,0">
+      <TextBlock x:Name="VerifyIcon" DockPanel.Dock="Left" Style="{StaticResource KStateIcon}" FontSize="16" VerticalAlignment="Top" Margin="0,1,8,0" />
+      <TextBlock x:Name="VerifyText" TextWrapping="Wrap" />
+    </DockPanel>
   </StackPanel>
 </local:PageBase>

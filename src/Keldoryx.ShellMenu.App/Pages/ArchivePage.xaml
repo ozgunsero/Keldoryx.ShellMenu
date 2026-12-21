@@ -4,37 +4,53 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Arşiv" />
-    <TextBlock Style="{StaticResource KHint}" Text="Seçili dosya ve klasörlerden ZIP oluşturur ya da ZIP, TAR ve TAR.GZ arşivlerini açar. Windows'un yerleşik sıkıştırması kullanılır; var olan dosyaların üzerine yazılmaz." />
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="ZIP oluştur" />
-        <TextBlock x:Name="CreateInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
-        <WrapPanel>
-          <CheckBox x:Name="Timestamp" Content="Ada tarih damgası ekle" VerticalAlignment="Center" Margin="0,0,12,0" Checked="OnOption" Unchecked="OnOption" />
-          <TextBlock Text="Sıkıştırma" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <ComboBox x:Name="Level" Width="130" SelectedIndex="0" Margin="0,0,12,0">
-            <ComboBoxItem Content="En iyi" />
-            <ComboBoxItem Content="Hızlı" />
-            <ComboBoxItem Content="En küçük" />
-            <ComboBoxItem Content="Sıkıştırmasız" />
-          </ComboBox>
-          <Button x:Name="CreateButton" Style="{StaticResource KAccentButton}" Content="ZIP oluştur" Click="OnCreate" Margin="0,0,6,0" />
-          <Button Content="Farklı kaydet…" Click="OnCreateAs" />
-        </WrapPanel>
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili öğelerden ZIP oluşturur ya da ZIP, TAR ve TAR.GZ arşivlerini açar. ZIP, Windows'un sıkıştırılmış klasör biçimidir; TAR ve TAR.GZ Linux'ta yaygın arşiv biçimleridir. Windows'un yerleşik sıkıştırması kullanılır; var olan dosyaların üzerine yazılmaz." />
+
+    <!-- ZIP oluştur -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Margin="0,0,0,8" Text="ZIP oluştur" />
+    <TextBlock x:Name="CreateInfo" Style="{StaticResource KSecondary}" Margin="0,0,0,12" />
+    <Grid Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+        <TextBlock Style="{StaticResource KRowTitle}" Text="Sıkıştırma" />
+        <TextBlock Style="{StaticResource KRowDescription}" Text="En küçük daha yavaştır; sıkıştırmasız en hızlısıdır ama boyutu küçültmez." />
       </StackPanel>
-    </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Arşivi aç" />
-        <TextBlock x:Name="ExtractInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
-        <WrapPanel>
-          <Button x:Name="ExtractButton" Style="{StaticResource KAccentButton}" Content="Buraya aç" Click="OnExtract" Margin="0,0,6,0"
-                  ToolTip="Arşivin yanına, arşivle aynı adlı yeni bir klasöre açar" />
-          <Button Content="Klasör seç ve aç…" Click="OnExtractTo" />
-        </WrapPanel>
+      <ComboBox x:Name="Level" Grid.Column="1" Width="160" SelectedIndex="0" VerticalAlignment="Center">
+        <ComboBoxItem Content="En iyi" />
+        <ComboBoxItem Content="Hızlı" />
+        <ComboBoxItem Content="En küçük" />
+        <ComboBoxItem Content="Sıkıştırmasız" />
+      </ComboBox>
+    </Grid>
+    <CheckBox x:Name="Timestamp" Content="Ada tarih damgası ekle" Margin="0,4,0,0" Checked="OnOption" Unchecked="OnOption" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Arşiv adının sonuna tarih ve saat eklenir, ör. Belgeler-20261222-143000.zip." />
+    <WrapPanel Margin="0,4,0,0">
+      <Button x:Name="CreateButton" Style="{StaticResource KAccentButton}" Content="ZIP oluştur" Click="OnCreate" Margin="0,0,8,0" />
+      <Button Content="Farklı kaydet…" Click="OnCreateAs" />
+      <StackPanel x:Name="CreateProgressPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed">
+        <ProgressBar x:Name="CreateProgress" Width="160" Height="4" Maximum="1" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock x:Name="CreateProgressText" Style="{StaticResource KCaption}" Width="36" VerticalAlignment="Center" />
+        <Button Content="İptal" Click="OnCancel" Margin="4,0,0,0" />
       </StackPanel>
-    </Border>
-    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" Maximum="1" />
-    <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" HorizontalAlignment="Left" />
+    </WrapPanel>
+
+    <Border Style="{StaticResource KDivider}" />
+
+    <!-- Arşivi aç -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Arşivi aç" />
+    <TextBlock x:Name="ExtractInfo" Style="{StaticResource KSecondary}" Margin="0,0,0,12" />
+    <WrapPanel>
+      <Button x:Name="ExtractButton" Style="{StaticResource KAccentButton}" Content="Buraya aç" Click="OnExtract" Margin="0,0,8,0"
+              ToolTip="Arşivin yanına, arşivle aynı adlı yeni bir klasöre açar" />
+      <Button Content="Klasör seç ve aç…" Click="OnExtractTo" />
+      <StackPanel x:Name="ExtractProgressPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed">
+        <ProgressBar x:Name="ExtractProgress" Width="160" Height="4" Maximum="1" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock x:Name="ExtractProgressText" Style="{StaticResource KCaption}" Width="36" VerticalAlignment="Center" />
+        <Button Content="İptal" Click="OnCancel" Margin="4,0,0,0" />
+      </StackPanel>
+    </WrapPanel>
   </StackPanel>
 </local:PageBase>

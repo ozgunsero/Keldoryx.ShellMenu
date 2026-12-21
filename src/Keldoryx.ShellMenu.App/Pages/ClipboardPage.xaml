@@ -4,18 +4,17 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="İçeriği Panoya Kopyala" />
-    <TextBlock Style="{StaticResource KHint}" Text="Metin dosyasının içeriğini (UTF-8, UTF-16 ya da Türkçe ANSI) veya resmi panoya kopyalar; dosyayı açmanız gerekmez. Birden çok metin dosyası seçilirse içerikleri art arda eklenir. Sağ tık menüsünden açıldığında kopyalama kendiliğinden yapılır." />
-    <WrapPanel Margin="0,0,0,8">
-      <Button Style="{StaticResource KAccentButton}" Content="Panoya kopyala" Click="OnCopy" Margin="0,0,6,0" />
-      <CheckBox x:Name="AddHeaders" Content="Birden çok dosyada dosya adlarını başlık olarak ekle" VerticalAlignment="Center" Margin="8,0,0,0" />
-    </WrapPanel>
-    <TextBlock x:Name="Info" TextWrapping="Wrap" Margin="0,0,0,8" FontWeight="SemiBold" />
-    <Border Style="{StaticResource KCard}">
-      <Grid>
-        <TextBox x:Name="TextPreview" IsReadOnly="True" TextWrapping="NoWrap" MaxHeight="300" MinHeight="120"
-                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Cascadia Mono, Consolas" FontSize="12" />
-        <Image x:Name="ImagePreview" MaxHeight="300" Stretch="Uniform" Visibility="Collapsed" />
-      </Grid>
-    </Border>
+    <TextBlock Style="{StaticResource KHint}" Text="Metin dosyasının içeriğini ya da resmi, dosyayı açmadan panoya kopyalar. Sağ tık menüsünden açıldığında kopyalama kendiliğinden yapılır. Metin UTF-8, UTF-16 ya da Türkçe ANSI (Windows-1254) olabilir; birden çok metin dosyası seçilirse içerikleri art arda eklenir." />
+    <Button Style="{StaticResource KAccentButton}" Content="Panoya kopyala" Click="OnCopy" HorizontalAlignment="Left" Margin="0,0,0,12" />
+    <CheckBox x:Name="AddHeaders" Content="Birden çok dosyada dosya adlarını başlık olarak ekle" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Her dosyanın içeriğinden önce &quot;===== dosya.txt =====&quot; satırı eklenir." />
+    <TextBlock x:Name="Info" TextWrapping="Wrap" Margin="0,8,0,0" FontWeight="SemiBold" />
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Önizleme" Margin="0,16,0,8" />
+    <Grid>
+      <TextBox x:Name="TextPreview" IsReadOnly="True" TextWrapping="NoWrap" MaxHeight="300" MinHeight="120"
+               VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="{StaticResource KMonoFont}" FontSize="12" />
+      <Image x:Name="ImagePreview" MaxHeight="300" Stretch="Uniform" HorizontalAlignment="Left" Visibility="Collapsed" />
+    </Grid>
   </StackPanel>
 </local:PageBase>

@@ -65,14 +65,24 @@ public partial class SplitPage : PageBase
 
     private void OnCancel(object sender, RoutedEventArgs e) => _cts?.Cancel();
 
-    private async Task RunAsync(Func<IProgress<double>, CancellationToken, string> work, string busy)
+    /// <summary>İlerleme, işlemi başlatan düğmenin yanında gösterilir (panel boştayken gizli).</summary>
+    private async Task RunAsync(Func<IProgress<double>, CancellationToken, string> work, string busy, bool join)
     {
+        var panel = join ? JoinProgressPanel : SplitProgressPanel;
+        var bar = join ? JoinProgress : SplitProgress;
+        var text = join ? JoinProgressText : SplitProgressText;
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         SplitButton.IsEnabled = JoinButton.IsEnabled = false;
-        CancelButton.IsEnabled = true;
+        bar.Value = 0;
+        text.Text = "0%";
+        panel.Visibility = Visibility.Visible;
         Status(busy, StatusKind.Busy);
-        var progress = new Progress<double>(v => Progress.Value = v);
+        var progress = new Progress<double>(v =>
+        {
+            bar.Value = v;
+            text.Text = $"{Math.Clamp((int)Math.Round(v * 100), 0, 100)}%";
+        });
         try
         {
             string msg = await Task.Run(() => work(progress, ct), ct);
@@ -86,8 +96,8 @@ public partial class SplitPage : PageBase
         finally
         {
             SplitButton.IsEnabled = JoinButton.IsEnabled = true;
-            CancelButton.IsEnabled = false;
-            Progress.Value = 0;
+            panel.Visibility = Visibility.Collapsed;
+            bar.Value = 0;
             _cts.Dispose();
             _cts = null;
             OnSelectionChanged();
@@ -102,7 +112,7 @@ public partial class SplitPage : PageBase
         {
             var r = _svc.Split(file, part, null, p, ct);
             return Loc.F("{0} parça oluşturuldu: {1}", r.Parts.Count, Path.GetFileName(r.ChecksumFile));
-        }, Loc.T("Bölünüyor…"));
+        }, Loc.T("Bölünüyor…"), join: false);
     }
 
     private async void OnJoin(object sender, RoutedEventArgs e)
@@ -114,6 +124,6 @@ public partial class SplitPage : PageBase
             return r.Verified
                 ? Loc.F("{0} parça birleştirildi ve SHA-256 doğrulandı: {1}", r.PartCount, Path.GetFileName(r.Output))
                 : Loc.F("{0} parça birleştirildi (özet dosyası yok, doğrulanmadı): {1}", r.PartCount, Path.GetFileName(r.Output));
-        }, Loc.T("Birleştiriliyor…"));
+        }, Loc.T("Birleştiriliyor…"), join: true);
     }
 }

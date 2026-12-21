@@ -5,24 +5,37 @@
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Akıllı Yol Kopyalama" />
     <TextBlock Style="{StaticResource KHint}" Text="Bir biçime tıklayın; seçili tüm yollar o biçimde panoya kopyalanır." />
-    <DockPanel Margin="0,0,0,10">
-      <TextBlock Text="Birden çok yol ayırıcısı:" VerticalAlignment="Center" Margin="0,0,8,0" />
-      <ComboBox x:Name="Separator" Width="160" HorizontalAlignment="Left" SelectedIndex="0">
-        <ComboBoxItem Content="Yeni satır" />
-        <ComboBoxItem Content="Boşluk" />
-        <ComboBoxItem Content="Noktalı virgül (;)" />
-        <ComboBoxItem Content="Virgül (,)" />
-      </ComboBox>
-    </DockPanel>
+
+    <Border Style="{StaticResource KSettingRow}" Margin="0,0,0,16">
+      <DockPanel>
+        <ComboBox x:Name="Separator" DockPanel.Dock="Right" Width="180" VerticalAlignment="Center" SelectedIndex="0">
+          <ComboBoxItem Content="Yeni satır" />
+          <ComboBoxItem Content="Boşluk" />
+          <ComboBoxItem Content="Noktalı virgül (;)" />
+          <ComboBoxItem Content="Virgül (,)" />
+        </ComboBox>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Birden çok yol ayırıcısı" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Birden çok öğe seçiliyse yolların arasına konur." />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
     <ItemsControl x:Name="Formats">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
-          <Button Click="OnCopy" Tag="{Binding Format}" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" Margin="0,0,0,6" Padding="12,8">
+          <Button Click="OnCopy" Tag="{Binding Format}" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                  ToolTip="{Binding Preview}">
             <DockPanel>
-              <TextBlock DockPanel.Dock="Right" Style="{StaticResource KIcon}" Text="&#xE8C8;" Margin="10,0,0,0" />
+              <TextBlock DockPanel.Dock="Right" Style="{StaticResource KIcon}" Text="&#xE8C8;" Margin="12,0,0,0" />
               <StackPanel>
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding Preview}" Opacity="0.75" TextTrimming="CharacterEllipsis" FontFamily="Cascadia Mono, Consolas" />
+                <TextBlock TextTrimming="CharacterEllipsis">
+                  <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
+                  <Run Text="  " />
+                  <Run Text="{Binding Description, Mode=OneWay}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                </TextBlock>
+                <TextBlock Style="{StaticResource KMono}" Text="{Binding Preview}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
               </StackPanel>
             </DockPanel>
           </Button>

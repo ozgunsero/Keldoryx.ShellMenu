@@ -9,7 +9,7 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class ConvertPage : PageBase
 {
-    public sealed record TextRow(string Name, string Encoding, string LineEnding);
+    public sealed record TextRow(string Path, string Name, string Encoding, string LineEnding);
 
     /// <summary>Klasörler taranırken metin sayılan uzantılar (doğrudan seçilen dosyalarda içerik denetlenir).</summary>
     private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
@@ -50,17 +50,17 @@ public partial class ConvertPage : PageBase
             try
             {
                 var fi = new FileInfo(PathUtil.ToLongPath(f));
-                if (fi.Length > TextConvertService.MaxSize) return new TextRow(Path.GetFileName(f), Loc.T("Çok büyük"), "");
+                if (fi.Length > TextConvertService.MaxSize) return new TextRow(f, Path.GetFileName(f), Loc.T("Çok büyük"), "");
                 byte[] head = new byte[Math.Min(fi.Length, 1 << 20)];
                 using (var fs = new FileStream(PathUtil.ToLongPath(f), FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                     fs.ReadExactly(head);
-                if (TextConvertService.LooksBinary(head)) return new TextRow(Path.GetFileName(f), Loc.T("İkili (atlanır)"), "");
+                if (TextConvertService.LooksBinary(head)) return new TextRow(f, Path.GetFileName(f), Loc.T("İkili (atlanır)"), "");
                 var d = TextConvertService.Detect(head);
-                return new TextRow(Path.GetFileName(f), d.Name, Loc.T(d.LineEnding));
+                return new TextRow(f, Path.GetFileName(f), d.Name, Loc.T(d.LineEnding));
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return new TextRow(Path.GetFileName(f), Loc.T("Okunamadı"), "");
+                return new TextRow(f, Path.GetFileName(f), Loc.T("Okunamadı"), "");
             }
         }).ToList();
     }
@@ -86,6 +86,9 @@ public partial class ConvertPage : PageBase
         Status(Loc.T("Resimler dönüştürülüyor…"), StatusKind.Busy);
         var errors = new List<string>();
         int done = 0;
+        Progress.Value = 0;
+        ProgressText.Text = $"0/{images.Count}";
+        Progress.Visibility = ProgressText.Visibility = Visibility.Visible;
         try
         {
             for (int i = 0; i < images.Count; i++)
@@ -102,12 +105,14 @@ public partial class ConvertPage : PageBase
                     errors.Add($"{Path.GetFileName(src)}: {ex.Message}");
                 }
                 Progress.Value = (i + 1.0) / images.Count;
+                ProgressText.Text = $"{i + 1}/{images.Count}";
             }
         }
         finally
         {
             ImageButton.IsEnabled = TextButton.IsEnabled = true;
             Progress.Value = 0;
+            Progress.Visibility = ProgressText.Visibility = Visibility.Collapsed;
         }
         if (errors.Count == 0) Status(Loc.F("{0} resim dönüştürüldü.", done), StatusKind.Success);
         else

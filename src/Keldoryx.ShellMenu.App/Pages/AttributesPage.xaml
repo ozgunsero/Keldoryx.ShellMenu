@@ -4,29 +4,75 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Dosya Öznitelikleri" />
-    <TextBlock Style="{StaticResource KHint}" Text="Kutular üç durumludur: işaretli = ekle, boş = kaldır, karışık (■) = dokunma. Uzun yollar (\\?\) desteklenir; önceki öznitelikler kaydedilir ve geri alınabilir." />
-    <Border Style="{StaticResource KCard}">
-      <ListView x:Name="ItemList" MaxHeight="180" BorderThickness="0">
-        <ListView.View>
-          <GridView>
-            <GridViewColumn Header="Öğe" Width="220" DisplayMemberBinding="{Binding Name}" />
-            <GridViewColumn Header="Öznitelikler" Width="220" DisplayMemberBinding="{Binding Attributes}" />
-            <GridViewColumn Header="Yol uzunluğu" Width="100" DisplayMemberBinding="{Binding Length}" />
-          </GridView>
-        </ListView.View>
-      </ListView>
+    <TextBlock Style="{StaticResource KHint}" Text="Gizli, sistem ve salt okunur özniteliklerini ekler ya da kaldırır. Kutular üç durumludur: işaretli = ekle, boş = kaldır, karışık (■) = dokunma. Uzun yollar (\\?\) desteklenir; önceki öznitelikler kaydedilir ve geri alınabilir." />
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Seçili öğeler" Margin="0,0,0,8" />
+    <ListView x:Name="ItemList" MaxHeight="220" BorderThickness="0" HorizontalContentAlignment="Stretch"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListView.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="0,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="3*" MinWidth="140" />
+              <ColumnDefinition Width="2*" MinWidth="120" />
+            </Grid.ColumnDefinitions>
+            <Image Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,10,0"
+                   Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+            <StackPanel Grid.Column="1" Margin="0,0,16,0">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Style="{StaticResource KMono}" Text="{Binding Path}" ToolTip="{Binding Path}"
+                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <TextBlock Text="{Binding Attributes}" TextWrapping="Wrap" />
+              <TextBlock Style="{StaticResource KCaption}" Text="{Binding Length}" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
+    <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+               Text="Arşiv: dosya son yedeklemeden beri değişti demektir; yedekleme programları kullanır. Bağlantı: başka bir konumu gösteren giriş (reparse point)." />
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Öznitelikler" />
+    <Border Style="{StaticResource KSettingRow}">
+      <DockPanel>
+        <CheckBox x:Name="Hidden" IsThreeState="True" DockPanel.Dock="Right" VerticalAlignment="Center"
+                  MinWidth="0" Margin="16,0,0,0" AutomationProperties.Name="Gizli" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Gizli" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Explorer, 'Gizli öğeler' açık değilse öğeyi göstermez." />
+        </StackPanel>
+      </DockPanel>
     </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <CheckBox x:Name="Hidden" IsThreeState="True" Content="Gizli (Hidden)" Margin="0,2" />
-        <CheckBox x:Name="SystemAttr" IsThreeState="True" Content="Sistem (System)" Margin="0,2" />
-        <CheckBox x:Name="ReadOnly" IsThreeState="True" Content="Salt okunur (ReadOnly)" Margin="0,2" />
-        <CheckBox x:Name="Recursive" Content="Klasörlerde tüm alt öğelere uygula" Margin="0,10,0,0" />
-      </StackPanel>
+    <Border Style="{StaticResource KSettingRow}">
+      <DockPanel>
+        <CheckBox x:Name="SystemAttr" IsThreeState="True" DockPanel.Dock="Right" VerticalAlignment="Center"
+                  MinWidth="0" Margin="16,0,0,0" AutomationProperties.Name="Sistem" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Sistem" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Windows'un kendi dosyası olarak işaretler; gizliyle birlikte Explorer'da daha sıkı gizlenir." />
+        </StackPanel>
+      </DockPanel>
     </Border>
-    <StackPanel Orientation="Horizontal">
+    <Border Style="{StaticResource KSettingRow}">
+      <DockPanel>
+        <CheckBox x:Name="ReadOnly" IsThreeState="True" DockPanel.Dock="Right" VerticalAlignment="Center"
+                  MinWidth="0" Margin="16,0,0,0" AutomationProperties.Name="Salt okunur" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Salt okunur" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Dosya değiştirilemez ve silinmeden önce uyarı verilir. Klasörlerde Explorer bu işareti çoğunlukla yok sayar." />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <CheckBox x:Name="Recursive" Content="Klasörlerde tüm alt öğelere uygula" Margin="0,12,0,0" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Klasörün içindeki tüm dosya ve klasörler de değişir." />
+
+    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
       <Button Style="{StaticResource KAccentButton}" Content="Uygula" Click="OnApply" />
-      <Button Content="Gizli + Sistem'i kaldır" Margin="8,0,0,0" Click="OnUnhide" ToolTip="Virüslerin gizlediği dosyaları kurtarmak için sık kullanılır" />
+      <Button Content="Gizli + Sistem'i kaldır" Margin="8,0,0,0" Click="OnUnhide"
+              ToolTip="Virüslerin gizlediği dosyaları kurtarmak için sık kullanılır" />
     </StackPanel>
   </StackPanel>
 </local:PageBase>

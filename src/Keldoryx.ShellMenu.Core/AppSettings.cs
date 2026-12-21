@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Keldoryx.ShellMenu.Core.Services;
 
 namespace Keldoryx.ShellMenu.Core;
@@ -9,8 +9,13 @@ public enum ThemeChoice { System, Light, Dark }
 
 public sealed class AppSettings
 {
+    /// <summary>Ayar şeması sürümü. JSON'da yoksa dosya eski sürümden gelmiştir (0 sayılır).</summary>
+    public const int CurrentVersion = 2;
+
+    public int SettingsVersion { get; set; } = CurrentVersion;
+
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
-    public AccentChoice Accent { get; set; } = AccentChoice.PurpleCyan;
+    public AccentChoice Accent { get; set; } = AccentChoice.System;
     public HashAlgorithmKind DefaultHash { get; set; } = HashAlgorithmKind.Sha256;
     public PathFormat LastPathFormat { get; set; } = PathFormat.Windows;
     public bool ConfirmPermanentDelete { get; set; } = true;
@@ -42,11 +47,31 @@ public sealed class AppSettings
         try
         {
             if (File.Exists(file))
-                return JsonSerializer.Deserialize(File.ReadAllText(file), CoreJsonContext.Default.AppSettings) ?? new AppSettings();
+            {
+                string json = File.ReadAllText(file);
+                var settings = JsonSerializer.Deserialize(json, CoreJsonContext.Default.AppSettings) ?? new AppSettings();
+                if (!HasVersion(json)) settings.SettingsVersion = 0;
+                settings.Migrate();
+                return settings;
+            }
         }
         catch (JsonException) { }
         catch (IOException) { }
         return new AppSettings();
+    }
+
+    private static bool HasVersion(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        return doc.RootElement.ValueKind == JsonValueKind.Object &&
+               doc.RootElement.EnumerateObject().Any(p => p.Name.Equals("settingsVersion", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Tek seferlik geçişler: v2'de varsayılan aksan Mor-Siyan'dan Windows vurgu rengine geçti.</summary>
+    private void Migrate()
+    {
+        if (SettingsVersion < 2 && Accent == AccentChoice.PurpleCyan) Accent = AccentChoice.System;
+        SettingsVersion = CurrentVersion;
     }
 
     public void Save(string file)

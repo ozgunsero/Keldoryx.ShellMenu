@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Media;
 using Keldoryx.ShellMenu.Core;
 using Microsoft.Win32;
@@ -7,7 +7,7 @@ namespace Keldoryx.ShellMenu.App.Infrastructure;
 
 /// <summary>
 /// WPF Fluent tema modu (Sistem/Açık/Koyu; Sistem modu Windows'un Gündüz/Gece ayarını otomatik izler)
-/// ve Keldoryx aksanları: Turuncu, Mavi, Yeşil, Mor-Siyan ya da Windows vurgu rengi.
+/// ve aksan rengi: Windows vurgu rengi (varsayılan) ya da Turuncu, Mavi, Yeşil, Mor.
 /// </summary>
 /// <remarks>
 /// Fluent kontrol stilleri aksan fırçalarını tema sözlüğü içinden StaticResource ile çözdüğünden,
@@ -17,14 +17,14 @@ namespace Keldoryx.ShellMenu.App.Infrastructure;
 /// </remarks>
 public static class ThemeManager
 {
-    public sealed record AccentPalette(string Name, Color Primary, Color Secondary);
+    public sealed record AccentPalette(string Name, Color Primary);
 
     public static readonly IReadOnlyDictionary<AccentChoice, AccentPalette> Palettes = new Dictionary<AccentChoice, AccentPalette>
     {
-        [AccentChoice.Orange] = new("Turuncu", Hex("#F97316"), Hex("#FB923C")),
-        [AccentChoice.Blue] = new("Mavi", Hex("#2563EB"), Hex("#38BDF8")),
-        [AccentChoice.Green] = new("Yeşil", Hex("#16A34A"), Hex("#4ADE80")),
-        [AccentChoice.PurpleCyan] = new("Mor-Siyan", Hex("#8B5CF6"), Hex("#06B6D4")),
+        [AccentChoice.Orange] = new("Turuncu", Hex("#F97316")),
+        [AccentChoice.Blue] = new("Mavi", Hex("#2563EB")),
+        [AccentChoice.Green] = new("Yeşil", Hex("#16A34A")),
+        [AccentChoice.PurpleCyan] = new("Mor", Hex("#8B5CF6")),
     };
 
     private static readonly (string Key, double Light, double Dark)[] Shades =
@@ -53,23 +53,20 @@ public static class ThemeManager
         }
 
         RestorePatched();
-        Color primary, secondary;
+        Color primary;
         if (settings.Accent != AccentChoice.System && Palettes.TryGetValue(settings.Accent, out var palette))
         {
             primary = palette.Primary;
-            secondary = palette.Secondary;
             PatchThemeDictionaries(app.Resources, primary);
         }
         else
         {
             primary = SystemColors.AccentColor;
-            secondary = SystemColors.AccentColorLight2;
         }
 
         var res = app.Resources;
         res["KAccentBrush"] = Frozen(new SolidColorBrush(IsDark ? Blend(primary, Colors.White, 0.12) : primary));
         res["KAccentForegroundBrush"] = Frozen(new SolidColorBrush(Luminance(primary) > 0.6 ? Colors.Black : Colors.White));
-        res["KAccentGradientBrush"] = Frozen(new LinearGradientBrush(primary, secondary, 0));
 
         if (!_hooked)
         {

@@ -5,53 +5,104 @@
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Silmeye Zorla" />
     <TextBlock Style="{StaticResource KHint}"
-               Text="Explorer'ın silemediği öğeleri kaldırır: kilitli dosyalar, salt okunur/sistem öznitelikleri, 260 karakteri aşan yollar, sonu nokta/boşluk olan ya da ayrılmış adlar (con, aux…) ve 'Erişim engellendi' veren klasörler. Junction/sembolik bağlantıların hedefine asla dokunulmaz." />
+               Text="Explorer'ın silemediği dosya ve klasörleri kaldırır. Kilitli dosyalar, salt okunur/sistem öznitelikleri, 260 karakteri aşan yollar, sonu nokta/boşluk olan ya da ayrılmış adlar (con, aux…) ve 'Erişim engellendi' veren klasörler desteklenir. Junction ve sembolik bağlantıların hedefine asla dokunulmaz." />
 
+    <!-- Liste ve onun eylemi: tek kart. -->
     <Border Style="{StaticResource KCard}">
       <StackPanel>
         <DockPanel Margin="0,0,0,8">
-          <Button DockPanel.Dock="Right" Content="Analiz et" Click="OnAnalyze" Padding="12,4" />
+          <Button DockPanel.Dock="Right" Style="{StaticResource KToolButton}" Click="OnAnalyze"
+                  ToolTip="Yeniden analiz et" AutomationProperties.Name="Yeniden analiz et">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE72C;" />
+          </Button>
           <TextBlock Style="{StaticResource KCardTitle}" Text="Seçili öğeler" VerticalAlignment="Center" Margin="0" />
         </DockPanel>
-        <ListView x:Name="Items" MaxHeight="210" BorderThickness="0">
-          <ListView.View>
-            <GridView>
-              <GridViewColumn Header="Öğe" Width="190" DisplayMemberBinding="{Binding Name}" />
-              <GridViewColumn Header="Tür" Width="70" DisplayMemberBinding="{Binding Kind}" />
-              <GridViewColumn Header="İçerik" Width="120" DisplayMemberBinding="{Binding Content}" />
-              <GridViewColumn Header="Durum" Width="170">
-                <GridViewColumn.CellTemplate>
-                  <DataTemplate>
-                    <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}" TextWrapping="Wrap" ToolTip="{Binding Detail}" />
-                  </DataTemplate>
-                </GridViewColumn.CellTemplate>
-              </GridViewColumn>
-            </GridView>
-          </ListView.View>
+        <ListView x:Name="Items" MaxHeight="280" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListView.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="3*" MinWidth="140" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="2*" MinWidth="140" />
+                </Grid.ColumnDefinitions>
+                <Image Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,10,0"
+                       Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Style="{StaticResource KMono}" Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}"
+                             Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="16,0" MinWidth="96">
+                  <TextBlock Text="{Binding Kind}" />
+                  <TextBlock Style="{StaticResource KCaption}" Text="{Binding Content}" />
+                </StackPanel>
+                <StackPanel Grid.Column="3">
+                  <DockPanel>
+                    <TextBlock Style="{StaticResource KStateIcon}" Text="{Binding Glyph}" Foreground="{Binding StateBrush}"
+                               VerticalAlignment="Top" Margin="0,3,6,0" />
+                    <TextBlock Text="{Binding State}" TextWrapping="Wrap" />
+                  </DockPanel>
+                  <TextBlock Text="{Binding Detail}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource KCaption}">
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                        <Setter Property="Margin" Value="18,0,0,0" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Detail}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListView.ItemTemplate>
         </ListView>
-        <TextBlock x:Name="LockersText" TextWrapping="Wrap" Margin="0,8,0,0" Visibility="Collapsed"
-                   Foreground="{DynamicResource KWarningBrush}" />
+        <DockPanel x:Name="LockersPanel" Margin="0,8,0,0" Visibility="Collapsed">
+          <TextBlock Style="{StaticResource KStateIcon}" Text="&#xE7BA;" Foreground="{DynamicResource KWarningBrush}"
+                     VerticalAlignment="Top" Margin="0,3,8,0" />
+          <TextBlock x:Name="LockersText" TextWrapping="Wrap" />
+        </DockPanel>
       </StackPanel>
     </Border>
 
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Seçenekler" />
-        <CheckBox x:Name="OptCloseLockers" Content="Dosyayı kullanan programları kapat (kaydedilmemiş veriler kaybolabilir)" Margin="0,2" />
-        <CheckBox x:Name="OptTakeOwnership" IsChecked="True" Content="Erişim reddedilirse sahipliği al ve tam denetim ver (yönetici)" Margin="0,2" />
-        <CheckBox x:Name="OptReboot" Content="Silinemeyenleri yeniden başlatmada sil (yönetici)" Margin="0,2" />
-        <CheckBox x:Name="OptRecycle" Content="Kalıcı silme yerine Geri Dönüşüm Kutusu'na gönder" Margin="0,2" Checked="OnRecycleChanged" Unchecked="OnRecycleChanged" />
-      </StackPanel>
-    </Border>
+    <!-- Seçenekler: güvenli varsayılan önce; her seçeneğin sonucu altında. -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Seçenekler" Margin="0,8,0,8" />
+    <CheckBox x:Name="OptRecycle" IsChecked="True" Content="Geri Dönüşüm Kutusu'na gönder"
+              Checked="OnRecycleChanged" Unchecked="OnRecycleChanged" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Kapatırsanız öğeler kalıcı olarak silinir; geri alınamaz." />
+    <CheckBox x:Name="OptCloseLockers" Content="Dosyayı kullanan programları kapat" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Kaydedilmemiş veriler kaybolabilir." />
+    <CheckBox x:Name="OptTakeOwnership" Content="Sahipliği al" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Erişim reddedilirse yönetici olarak sahipliği alır ve tam denetim verir." />
+    <CheckBox x:Name="OptReboot" Content="Silinemeyenleri yeniden başlatmada sil" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Silinemeyenler bilgisayar yeniden başlatılınca silinir (yönetici)." />
 
-    <StackPanel Orientation="Horizontal">
-      <Button x:Name="DeleteButton" Style="{StaticResource KDangerButton}" Click="OnDelete">
+    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+      <Button x:Name="DeleteButton" Style="{StaticResource KAccentButton}" Click="OnDelete">
         <StackPanel Orientation="Horizontal">
           <TextBlock Style="{StaticResource KIcon}" Text="&#xE74D;" Margin="0,0,8,0" />
-          <TextBlock x:Name="DeleteButtonText" Text="Kalıcı olarak zorla sil" />
+          <TextBlock x:Name="DeleteButtonText" />
         </StackPanel>
       </Button>
-      <Button Content="Yönetici olarak sil" Margin="8,0,0,0" Click="OnDeleteElevated" ToolTip="Doğrudan UAC ile yükseltilmiş yardımcıda çalıştır" />
+      <Button x:Name="MoreButton" Style="{StaticResource KToolButton}" Margin="4,0,0,0" Click="OnMore"
+              ToolTip="Diğer silme seçenekleri" AutomationProperties.Name="Diğer silme seçenekleri">
+        <TextBlock Style="{StaticResource KIcon}" Text="&#xE712;" />
+        <Button.ContextMenu>
+          <ContextMenu>
+            <MenuItem x:Name="ElevatedItem" Header="Yönetici olarak sil" Click="OnDeleteElevated">
+              <MenuItem.Icon>
+                <TextBlock Style="{StaticResource KIcon}" Text="&#xEA18;" />
+              </MenuItem.Icon>
+            </MenuItem>
+          </ContextMenu>
+        </Button.ContextMenu>
+      </Button>
     </StackPanel>
   </StackPanel>
 </local:PageBase>

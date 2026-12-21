@@ -51,6 +51,7 @@ public partial class SizePage : PageBase
         AnalyzeButton.IsEnabled = false;
         CancelButton.IsEnabled = true;
         Progress.IsIndeterminate = true;
+        Progress.Visibility = Visibility.Visible;
         Summary.Text = "";
         Status(Loc.F("{0} analiz ediliyor…", Display(folder)), StatusKind.Busy);
         var sw = Stopwatch.StartNew();
@@ -72,6 +73,7 @@ public partial class SizePage : PageBase
         finally
         {
             Progress.IsIndeterminate = false;
+            Progress.Visibility = Visibility.Collapsed;
             AnalyzeButton.IsEnabled = true;
             CancelButton.IsEnabled = false;
             _cts = null;
@@ -86,7 +88,7 @@ public partial class SizePage : PageBase
         double total = Math.Max(1, r.TotalSize);
         Children.ItemsSource = r.Children.Select(c => new SizeRow(
             c.Name, c.Path, c.IsDirectory, c.IsDirectory ? "" : "", FormatSize(c.Size),
-            180.0 * c.Size / max, $"{100.0 * c.Size / total:0.#}%", c.IsDirectory ? c.FileCount.ToString("N0") : "")).ToList();
+            120.0 * c.Size / max, $"{100.0 * c.Size / total:0.#}%", c.IsDirectory ? c.FileCount.ToString("N0") : "")).ToList();
         Largest.ItemsSource = r.LargestFiles.Select(f => new FileRow(f.Name, f.Path, FormatSize(f.Size),
             Display(Path.GetDirectoryName(f.Path) ?? ""))).ToList();
     }

@@ -4,26 +4,80 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Dosyayı Kim Kilitliyor?" />
-    <TextBlock Style="{StaticResource KHint}" Text="Seçili dosyaları (klasörlerde içindeki dosyaları) kullanan programları Windows Yeniden Başlatma Yöneticisi ile bulur. Programı düzgünce kapatabilir ya da işlemi sonlandırabilirsiniz; kaydedilmemiş veriler kaybolabilir." />
-    <WrapPanel Margin="0,0,0,8">
-      <Button x:Name="ScanButton" Style="{StaticResource KAccentButton}" Content="Yeniden tara" Click="OnScan" Margin="0,0,6,0" />
-      <Button Content="Seçili programı kapat" Click="OnClose" Margin="0,0,6,0" ToolTip="Restart Manager ile kapatma isteği gönderir" />
-      <Button Style="{StaticResource KDangerButton}" Content="İşlemi sonlandır" Click="OnKill" Margin="0,0,6,0" Foreground="White" />
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili dosyaları kullanan programları bulur ve kapatmanıza yardım eder. Klasörlerde içindeki dosyalar taranır; arama Windows Yeniden Başlatma Yöneticisi ile yapılır. Kapatma ya da sonlandırmada kaydedilmemiş veriler kaybolabilir." />
+
+    <!-- Liste ve eylemleri: tek kart -->
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,4">
+          <Button x:Name="ScanButton" DockPanel.Dock="Right" Style="{StaticResource KToolButton}" Click="OnScan"
+                  ToolTip="Yeniden tara" AutomationProperties.Name="Yeniden tara">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE72C;" />
+          </Button>
+          <TextBlock Style="{StaticResource KCardTitle}" Text="Kullanan programlar" VerticalAlignment="Center" Margin="0" />
+        </DockPanel>
+        <DockPanel Margin="0,0,0,8">
+          <TextBlock x:Name="SummaryIcon" Style="{StaticResource KStateIcon}" VerticalAlignment="Top" Margin="0,3,8,0" />
+          <TextBlock x:Name="Summary" Style="{StaticResource KSecondary}" />
+        </DockPanel>
+        <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" />
+        <ListView x:Name="Processes" MaxHeight="260" BorderThickness="0" SelectionMode="Single"
+                  HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListView.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" MinWidth="160" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Image Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,10,0"
+                       Source="{Binding ExePath, Converter={StaticResource KShellIcon}}" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Style="{StaticResource KMono}" Text="{Binding ExePath}" ToolTip="{Binding ExePath}"
+                             Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="16,0,0,0" HorizontalAlignment="Right">
+                  <TextBlock Style="{StaticResource KCaption}" HorizontalAlignment="Right">
+                    <Run Text="PID" />
+                    <Run Text="{Binding ProcessId, Mode=OneWay}" />
+                  </TextBlock>
+                  <TextBlock Style="{StaticResource KCaption}" Text="{Binding Service}" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListView.ItemTemplate>
+        </ListView>
+        <WrapPanel Margin="0,12,0,0">
+          <Button Style="{StaticResource KAccentButton}" Content="Kullanan programları kapat" Click="OnClose" Margin="0,0,8,0"
+                  ToolTip="Restart Manager ile programlara düzgünce kapanma isteği gönderir" />
+          <Button Content="Seçili işlemi sonlandır" Click="OnKill" />
+        </WrapPanel>
+        <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,8,0,0"
+                   Text="Kapatma, programdan kendisinin çıkmasını ister. Sonlandırma işlemi hemen durdurur; kaydedilmemiş veriler kaybolur." />
+      </StackPanel>
+    </Border>
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Kilitli dosyalar" Margin="0,8,0,8" />
+    <ListBox x:Name="LockedFiles" MaxHeight="200" BorderThickness="0" HorizontalContentAlignment="Stretch"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <DockPanel Margin="0,2">
+            <Image Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,10,0"
+                   Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Style="{StaticResource KMono}" Text="{Binding Path}" ToolTip="{Binding Path}"
+                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
       <Button Content="Silmeye Zorla sayfasına git" Click="OnGoDelete" />
-    </WrapPanel>
-    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" />
-    <TextBlock x:Name="Summary" TextWrapping="Wrap" Margin="0,0,0,8" FontWeight="SemiBold" />
-    <ListView x:Name="Processes" MaxHeight="240">
-      <ListView.View>
-        <GridView>
-          <GridViewColumn Header="Program" Width="230" DisplayMemberBinding="{Binding Name}" />
-          <GridViewColumn Header="PID" Width="70" DisplayMemberBinding="{Binding ProcessId}" />
-          <GridViewColumn Header="Hizmet" Width="120" DisplayMemberBinding="{Binding Service}" />
-          <GridViewColumn Header="Yol" Width="300" DisplayMemberBinding="{Binding ExePath}" />
-        </GridView>
-      </ListView.View>
-    </ListView>
-    <TextBlock Style="{StaticResource KCardTitle}" Text="Kilitli dosyalar" Margin="0,12,0,8" />
-    <ListBox x:Name="LockedFiles" MaxHeight="160" />
+    </StackPanel>
   </StackPanel>
 </local:PageBase>

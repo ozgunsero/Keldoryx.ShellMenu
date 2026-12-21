@@ -16,6 +16,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\Modules\*.png" />
     <Resource Include="..\..\packaging\Assets\app-icon.png" Link="Assets\app-icon.png" />
   </ItemGroup>
   <ItemGroup>

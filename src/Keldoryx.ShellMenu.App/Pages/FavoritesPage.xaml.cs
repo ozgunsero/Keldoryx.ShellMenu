@@ -88,8 +88,15 @@ public partial class FavoritesPage : PageBase
         var sources = Paths.ToList();
         var conflict = (ConflictMode)Math.Max(0, Conflict.SelectedIndex);
         CopyButton.IsEnabled = MoveButton.IsEnabled = false;
+        TransferProgress.Value = 0;
+        TransferText.Text = $"0/{sources.Count}";
+        TransferProgressPanel.Visibility = Visibility.Visible;
         var progress = new Progress<(int Index, string Name)>(p =>
-            Status(Loc.F("{0}: {1} ({2}/{3})", move ? Loc.T("Taşınıyor") : Loc.T("Kopyalanıyor"), p.Name, p.Index + 1, sources.Count), StatusKind.Busy));
+        {
+            TransferProgress.Value = (double)p.Index / Math.Max(1, sources.Count);
+            TransferText.Text = $"{p.Index + 1}/{sources.Count}";
+            Status(Loc.F("{0}: {1} ({2}/{3})", move ? Loc.T("Taşınıyor") : Loc.T("Kopyalanıyor"), p.Name, p.Index + 1, sources.Count), StatusKind.Busy);
+        });
         try
         {
             var r = await Task.Run(() => _svc.Transfer(sources, destination, move, conflict, progress));
@@ -113,6 +120,7 @@ public partial class FavoritesPage : PageBase
         finally
         {
             CopyButton.IsEnabled = MoveButton.IsEnabled = true;
+            TransferProgressPanel.Visibility = Visibility.Collapsed;
         }
     }
 

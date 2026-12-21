@@ -4,39 +4,37 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Klasör Rengi ve Açıklaması" />
-    <TextBlock Style="{StaticResource KHint}" Text="Seçili klasörlere hazır renkli bir simge atar ve Explorer'da fareyle üzerine gelince görünen bir açıklama (etiket) yazar. Ayarlar desktop.ini dosyasına yazılır; önceki hâl yedeklenir ve Günlük sayfasından geri alınabilir." />
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Renk" />
-        <ItemsControl x:Name="Swatches">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <WrapPanel />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <Button Click="OnColor" Tag="{Binding Key}" ToolTip="{Binding Title}" Margin="0,0,6,6" Padding="6">
-                <StackPanel Width="64">
-                  <Image Source="{Binding Preview}" Width="40" Height="40" />
-                  <TextBlock Text="{Binding Title}" FontSize="11" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <Button Content="Rengi kaldır (varsayılan simge)" Click="OnClearColor" HorizontalAlignment="Left" Margin="0,4,0,0" />
-      </StackPanel>
-    </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Açıklama / etiket" />
-        <TextBox x:Name="Comment" MaxLength="260" Margin="0,0,0,8" VerticalContentAlignment="Center" />
-        <WrapPanel>
-          <Button Style="{StaticResource KAccentButton}" Content="Açıklamayı kaydet" Click="OnSaveComment" Margin="0,0,6,0" />
-          <Button Content="Açıklamayı kaldır" Click="OnClearComment" />
-        </WrapPanel>
-      </StackPanel>
-    </Border>
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili klasörlere renkli bir simge ve Explorer'da fareyle üzerine gelince görünen bir açıklama verir. Ayarlar klasördeki gizli desktop.ini dosyasına (Windows'un klasör görünümü ayarları) yazılır; önceki hâl yedeklenir ve Günlük sayfasından geri alınabilir." />
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Renk" Margin="0,0,0,8" />
+    <ItemsControl x:Name="Swatches">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <!-- Renk kutucuğu: simge önizlemesi taşıyan özel düğme, bu yüzden kendi iç boşluğu var. -->
+          <Button Click="OnColor" Tag="{Binding Key}" ToolTip="{Binding Title}" Margin="0,0,8,8" Padding="4,8">
+            <StackPanel Width="72">
+              <Image Source="{Binding Preview}" Width="40" Height="40" />
+              <TextBlock Text="{Binding Title}" FontSize="12" Margin="0,4,0,0" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <Button Content="Rengi kaldır (varsayılan simge)" Click="OnClearColor" HorizontalAlignment="Left" Margin="0,4,0,0" />
+
+    <Border Style="{StaticResource KDivider}" />
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Açıklama / etiket" Margin="0,16,0,4" />
+    <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
+               Text="Explorer'da fareyle klasörün üzerine gelince ipucu olarak görünür. En çok 260 karakter." />
+    <TextBox x:Name="Comment" MaxLength="260" Margin="0,0,0,8" VerticalContentAlignment="Center" />
+    <WrapPanel>
+      <Button Style="{StaticResource KAccentButton}" Content="Açıklamayı kaydet" Click="OnSaveComment" Margin="0,0,8,0" />
+      <Button Content="Açıklamayı kaldır" Click="OnClearComment" />
+    </WrapPanel>
   </StackPanel>
 </local:PageBase>

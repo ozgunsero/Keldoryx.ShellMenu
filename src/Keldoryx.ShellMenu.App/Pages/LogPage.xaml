@@ -1,4 +1,4 @@
-<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.LogPage"
+﻿<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.LogPage"
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
@@ -6,26 +6,46 @@
     <TextBlock Style="{StaticResource KSectionTitle}" Text="İşlem Günlüğü ve Geri Al" />
     <TextBlock Style="{StaticResource KHint}" Text="Tüm değişiklikler burada kaydedilir. Simge, yetki (ACL yedeği), öznitelik ve bağlantı işlemleri geri alınabilir; kalıcı silme geri alınamaz." />
     <WrapPanel Margin="0,0,0,8">
-      <Button x:Name="UndoButton" Style="{StaticResource KAccentButton}" Click="OnUndo" IsEnabled="False" Margin="0,0,6,4">
+      <Button x:Name="UndoButton" Style="{StaticResource KAccentButton}" Click="OnUndo" IsEnabled="False" Margin="0,0,8,8">
         <StackPanel Orientation="Horizontal">
-          <TextBlock Style="{StaticResource KIcon}" Text="&#xE7A7;" Margin="0,0,6,0" />
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xE7A7;" Margin="0,0,8,0" />
           <TextBlock Text="Seçileni geri al" />
         </StackPanel>
       </Button>
-      <Button Content="Yenile" Click="OnRefresh" Margin="0,0,6,4" />
-      <Button Content="Günlük dosyasını aç" Click="OnOpenLog" Margin="0,0,6,4" />
-      <Button Content="Yedek klasörü" Click="OnOpenBackups" Margin="0,0,6,4" />
-      <CheckBox x:Name="OnlyUndoable" Content="Yalnızca geri alınabilenler" Checked="OnRefresh" Unchecked="OnRefresh" VerticalAlignment="Center" />
+      <Button Content="Yenile" Click="OnRefresh" Margin="0,0,8,8" />
+      <Button Content="Günlük dosyasını aç" Click="OnOpenLog" Margin="0,0,8,8" />
+      <Button Content="Yedek klasörü" Click="OnOpenBackups" Margin="0,0,16,8" />
+      <CheckBox x:Name="OnlyUndoable" Content="Yalnızca geri alınabilenler" Checked="OnRefresh" Unchecked="OnRefresh"
+                VerticalAlignment="Center" Margin="0,0,0,8" />
     </WrapPanel>
     <ListView x:Name="Records" Height="330" SelectionMode="Single" SelectionChanged="OnSelected">
       <ListView.View>
         <GridView>
-          <GridViewColumn Header="Zaman" Width="120" DisplayMemberBinding="{Binding Time}" />
-          <GridViewColumn Header="İşlem" Width="150" DisplayMemberBinding="{Binding Operation}" />
-          <GridViewColumn Header="Sonuç" Width="90">
+          <GridViewColumn Header="Zaman" Width="120">
             <GridViewColumn.CellTemplate>
               <DataTemplate>
-                <TextBlock Text="{Binding Result}" Foreground="{Binding ResultBrush}" />
+                <TextBlock Text="{Binding Time}" Style="{StaticResource KMono}" VerticalAlignment="Center" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="İşlem" Width="160">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="{Binding Operation}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Style="{StaticResource KStateIcon}" Text="{Binding ElevatedGlyph}" ToolTip="{Binding ElevatedTip}"
+                             Foreground="{DynamicResource TextFillColorSecondaryBrush}" Margin="6,0,0,0" />
+                </StackPanel>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Sonuç" Width="110">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Style="{StaticResource KStateIcon}" Text="{Binding ResultGlyph}" Foreground="{Binding ResultBrush}" />
+                  <TextBlock Text="{Binding Result}" VerticalAlignment="Center" />
+                </StackPanel>
               </DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>

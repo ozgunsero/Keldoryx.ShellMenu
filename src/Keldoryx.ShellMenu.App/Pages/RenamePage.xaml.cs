@@ -12,7 +12,7 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class RenamePage : PageBase
 {
-    public sealed record Row(string OldName, string NewName, string State, Brush StateBrush, FontWeight Weight);
+    public sealed record Row(string Source, string OldName, string NewName, string State, string StateGlyph, Brush StateBrush, FontWeight Weight);
 
     private readonly BulkRenameService _svc = new();
     private IReadOnlyList<RenamePlanItem> _plan = [];
@@ -28,6 +28,16 @@ public partial class RenamePage : PageBase
     protected override void OnSelectionChanged() => Refresh();
 
     private void OnOptionsChanged(object sender, RoutedEventArgs e) => Refresh();
+
+    /// <summary>Belirteç çipi: belirteci Kalıp alanına imleç konumunda (seçili metnin yerine) ekler.</summary>
+    private void OnInsertToken(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string token }) return;
+        int caret = Pattern.SelectionStart;
+        Pattern.SelectedText = token;
+        Pattern.Focus();
+        Pattern.CaretIndex = caret + token.Length;
+    }
 
     private RenameOptions Options() => new()
     {
@@ -65,14 +75,15 @@ public partial class RenamePage : PageBase
         _plan = Paths.Count == 0 ? [] : _svc.Plan(OrderedPaths(), Options());
         var ok = (Brush)FindResource("KSuccessBrush");
         var bad = (Brush)FindResource("KDangerBrush");
-        var neutral = (Brush)FindResource("KAccentBrush");
-        Preview.ItemsSource = _plan.Select(p => new Row(p.OldName, p.NewName,
+        var neutral = (Brush)FindResource("TextFillColorSecondaryBrush");
+        Preview.ItemsSource = _plan.Select(p => new Row(p.Source, p.OldName, p.NewName,
             p.Status switch
             {
                 RenameStatus.Ok => Loc.T("Değişecek"),
                 RenameStatus.Unchanged => Loc.T("Değişmiyor"),
                 _ => Loc.T(p.Message ?? p.Status.ToString()),
             },
+            p.Status switch { RenameStatus.Ok => "\uE73E", RenameStatus.Unchanged => "\uE738", _ => "\uE783" },
             p.Status switch { RenameStatus.Ok => ok, RenameStatus.Unchanged => neutral, _ => bad },
             p.Status == RenameStatus.Ok ? FontWeights.SemiBold : FontWeights.Normal)).ToList();
 

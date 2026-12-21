@@ -4,32 +4,61 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Güvenli Silme" />
-    <TextBlock Style="{StaticResource KHint}" Text="Dosyaların içeriğinin üzerine rastgele veri yazılır, adları rastgele bir adla değiştirilir ve silinir. Geri Dönüşüm Kutusu kullanılmaz ve işlem GERİ ALINAMAZ." />
+    <TextBlock Style="{StaticResource KHint}" Text="Dosyaların içeriğinin üzerine rastgele veri yazar ve siler; işlem geri alınamaz. Adlar da rastgele bir adla değiştirilir ve Geri Dönüşüm Kutusu kullanılmaz." />
+
+    <!-- Tek uyarı kartı: SSD sınırlaması. -->
     <Border Style="{StaticResource KCard}" BorderBrush="{DynamicResource KWarningBrush}" BorderThickness="1">
       <DockPanel>
-        <TextBlock Style="{StaticResource KIcon}" Text="&#xE7BA;" Foreground="{DynamicResource KWarningBrush}" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Top" />
-        <TextBlock TextWrapping="Wrap" Text="SSD'lerde etkisi sınırlıdır: aşınma dengeleme ve TRIM nedeniyle eski veri, diskin başka bir bölgesinde kalabilir. Sıkıştırılmış, şifreli (EFS) veya seyrek dosyalar, Gölge Kopyalar, OneDrive/yedek kopyaları da korunmaz. SSD'de en güvenli yöntem tüm diski BitLocker ile şifrelemek ya da üreticinin güvenli silme aracıdır. Bu yöntem en çok mekanik disklerde (HDD) ve USB belleklerde etkilidir." />
+        <TextBlock Style="{StaticResource KIcon}" Text="&#xE7BA;" Foreground="{DynamicResource KWarningBrush}"
+                   Margin="0,2,12,0" VerticalAlignment="Top" />
+        <StackPanel>
+          <TextBlock TextWrapping="Wrap" FontWeight="SemiBold"
+                     Text="SSD'lerde üzerine yazma eski veriyi silmeyebilir." />
+          <TextBlock Style="{StaticResource KSecondary}" Margin="0,4,0,0"
+                     Text="SSD, yazmaları yıpranmayı dengelemek için başka hücrelere yönlendirir (aşınma dengeleme) ve silinen alanı kendi temizler (TRIM); bu yüzden üzerine yazma eski hücreye ulaşmayabilir. Sıkıştırılmış, şifreli (EFS) veya seyrek dosyalar, Gölge Kopyalar ve OneDrive/yedek kopyaları da korunmaz. SSD'de en güvenli yol tüm diski BitLocker ile şifrelemek ya da üreticinin güvenli silme aracını kullanmaktır. Bu yöntem en çok mekanik disklerde (HDD) ve USB belleklerde etkilidir." />
+        </StackPanel>
       </DockPanel>
     </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <ListBox x:Name="ItemList" MaxHeight="160" BorderThickness="0" />
-        <TextBlock x:Name="Totals" Margin="0,6,0,0" Opacity="0.8" />
-      </StackPanel>
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Seçili öğeler" Margin="0,8,0,8" />
+    <ListBox x:Name="ItemList" MaxHeight="200" BorderThickness="0" HorizontalContentAlignment="Stretch"
+             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <DockPanel Margin="0,2">
+            <Image Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,10,0"
+                   Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+            <StackPanel>
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Style="{StaticResource KMono}" Text="{Binding DisplayPath}" ToolTip="{Binding DisplayPath}"
+                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock x:Name="Totals" Style="{StaticResource KSecondary}" Margin="0,6,0,0" />
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Seçenekler" />
+    <Border Style="{StaticResource KSettingRow}">
+      <DockPanel>
+        <ComboBox x:Name="Passes" DockPanel.Dock="Right" MinWidth="180" VerticalAlignment="Center" Margin="16,0,0,0">
+          <ComboBoxItem Content="1 geçiş (önerilen)" Tag="1" />
+          <ComboBoxItem Content="3 geçiş" Tag="3" />
+          <ComboBoxItem Content="7 geçiş (yavaş)" Tag="7" />
+        </ComboBox>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Üzerine yazma geçişi" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Tek geçiş modern disklerde yeterlidir." />
+        </StackPanel>
+      </DockPanel>
     </Border>
-    <WrapPanel Margin="0,0,0,8">
-      <TextBlock Text="Üzerine yazma geçişi" VerticalAlignment="Center" Margin="0,0,8,0" />
-      <ComboBox x:Name="Passes" Width="200">
-        <ComboBoxItem Content="1 geçiş (önerilen)" Tag="1" />
-        <ComboBoxItem Content="3 geçiş" Tag="3" />
-        <ComboBoxItem Content="7 geçiş (yavaş)" Tag="7" />
-      </ComboBox>
-    </WrapPanel>
-    <StackPanel Orientation="Horizontal">
-      <Button Style="{StaticResource KDangerButton}" Click="OnWipe">
+
+    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+      <Button x:Name="WipeButton" Style="{StaticResource KDangerButton}" Click="OnWipe">
         <StackPanel Orientation="Horizontal">
-          <TextBlock Style="{StaticResource KIcon}" Text="&#xE74D;" Foreground="White" />
-          <TextBlock Text="Güvenli sil" Margin="8,0,0,0" Foreground="White" />
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xE74D;" Margin="0,0,8,0" />
+          <TextBlock x:Name="WipeButtonText" />
         </StackPanel>
       </Button>
     </StackPanel>

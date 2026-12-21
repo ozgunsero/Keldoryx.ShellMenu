@@ -3,80 +3,122 @@
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
+    <StackPanel.Resources>
+      <!-- Belirteç çipi: tıklanınca Kalıp alanına imleç konumunda eklenir. -->
+      <Style x:Key="TokenChip" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Margin" Value="0,0,4,4" />
+        <Setter Property="FontFamily" Value="{StaticResource KMonoFont}" />
+        <Setter Property="FontSize" Value="12" />
+      </Style>
+    </StackPanel.Resources>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Toplu Yeniden Adlandırma" />
-    <TextBlock Style="{StaticResource KHint}" Text="Kalıp uzantısız ada uygulanır, uzantı korunur. Belirteçler: {name} ad, {n} sıra no ({n:3} = 001), {date} değiştirilme tarihi, {created} oluşturulma, {now} şimdi (ör. {date:yyyyMMdd}), {parent} üst klasör, {ext} uzantı. Uygulamadan önce önizleme gösterilir; işlem geri alınabilir." />
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili dosyaları bir kalıba göre yeniden adlandırır; uzantı korunur. Kalıp uzantısız ada uygulanır; belirteçleri Kalıp alanının altındaki düğmelerle ekleyebilirsiniz. Uygulamadan önce önizleme gösterilir; işlem geri alınabilir." />
+
+    <Grid Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <TextBlock Text="Kalıp" VerticalAlignment="Center" Margin="0,0,8,4" />
+      <TextBox x:Name="Pattern" Grid.Column="1" Grid.ColumnSpan="3" Text="{}{name}" Margin="0,0,0,4" TextChanged="OnOptionsChanged"
+               FontFamily="{StaticResource KMonoFont}" />
+      <WrapPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="0,0,0,8">
+        <Button Style="{StaticResource TokenChip}" Content="{}{name}" Tag="{}{name}" Click="OnInsertToken" ToolTip="{}{name} → özgün ad (uzantısız)" />
+        <Button Style="{StaticResource TokenChip}" Content="{}{n}" Tag="{}{n}" Click="OnInsertToken" ToolTip="{}{n} → sıra numarası: 1, 2, 3…" />
+        <Button Style="{StaticResource TokenChip}" Content="{}{n:3}" Tag="{}{n:3}" Click="OnInsertToken" ToolTip="{}{n:3} → 001, 002…" />
+        <Button Style="{StaticResource TokenChip}" Content="{}{date:yyyyMMdd}" Tag="{}{date:yyyyMMdd}" Click="OnInsertToken" ToolTip="{}{date:yyyyMMdd} → değiştirilme tarihi, ör. 20261222" />
+        <Button Style="{StaticResource TokenChip}" Content="{}{created}" Tag="{}{created}" Click="OnInsertToken" ToolTip="{}{created} → oluşturulma tarihi" />
+        <Button Style="{StaticResource TokenChip}" Content="{}{now}" Tag="{}{now}" Click="OnInsertToken" ToolTip="{}{now} → şimdiki tarih ve saat" />
+        <Button Style="{StaticResource TokenChip}" Content="{}{parent}" Tag="{}{parent}" Click="OnInsertToken" ToolTip="{}{parent} → üst klasörün adı" />
+        <Button Style="{StaticResource TokenChip}" Content="{}{ext}" Tag="{}{ext}" Click="OnInsertToken" ToolTip="{}{ext} → uzantı (noktasız), ör. jpg" />
+      </WrapPanel>
+      <TextBlock Grid.Row="2" Text="Bul" VerticalAlignment="Center" Margin="0,0,8,8" />
+      <TextBox x:Name="Find" Grid.Row="2" Grid.Column="1" Margin="0,0,8,8" TextChanged="OnOptionsChanged" FontFamily="{StaticResource KMonoFont}" />
+      <TextBlock Grid.Row="2" Grid.Column="2" Text="Değiştir" VerticalAlignment="Center" Margin="0,0,8,8" />
+      <TextBox x:Name="Replace" Grid.Row="2" Grid.Column="3" Margin="0,0,0,8" TextChanged="OnOptionsChanged" FontFamily="{StaticResource KMonoFont}" />
+      <TextBlock Grid.Row="3" Text="Harf" VerticalAlignment="Center" Margin="0,0,8,8" />
+      <ComboBox x:Name="CaseBox" Grid.Row="3" Grid.Column="1" Margin="0,0,8,8" SelectionChanged="OnOptionsChanged">
+        <ComboBoxItem Content="Olduğu gibi" IsSelected="True" />
+        <ComboBoxItem Content="küçük harf" />
+        <ComboBoxItem Content="BÜYÜK HARF" />
+        <ComboBoxItem Content="Baş Harfler Büyük" />
+      </ComboBox>
+      <TextBlock Grid.Row="3" Grid.Column="2" Text="Sıralama" VerticalAlignment="Center" Margin="0,0,8,8" />
+      <ComboBox x:Name="SortBox" Grid.Row="3" Grid.Column="3" Margin="0,0,0,8" SelectionChanged="OnOptionsChanged">
+        <ComboBoxItem Content="Ada göre" IsSelected="True" />
+        <ComboBoxItem Content="Seçim sırası" />
+        <ComboBoxItem Content="Değiştirilme tarihine göre" />
+      </ComboBox>
+      <TextBlock Grid.Row="4" Text="Başlangıç" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal">
+        <TextBox x:Name="Start" Text="1" Width="60" TextChanged="OnOptionsChanged" ToolTip="{}{n} için ilk sıra numarası" />
+        <TextBlock Text="Artış" VerticalAlignment="Center" Margin="12,0,8,0" />
+        <TextBox x:Name="Step" Text="1" Width="60" TextChanged="OnOptionsChanged" />
+      </StackPanel>
+      <WrapPanel Grid.Row="4" Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center">
+        <CheckBox x:Name="UseRegex" Content="Düzenli ifade" Margin="0,0,12,0" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged"
+                  ToolTip="Düzenli ifade (regex): Bul alanını desen olarak yorumlar, ör. \d+ rakamları bulur." />
+        <CheckBox x:Name="MatchCase" Content="Büyük/küçük harf duyarlı" Margin="0,0,12,0" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+        <CheckBox x:Name="LowerExt" Content="Uzantıyı küçült" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged"
+                  ToolTip="Ör. FOTO.JPG → FOTO.jpg" />
+      </WrapPanel>
+    </Grid>
+
     <Border Style="{StaticResource KCard}">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-        <TextBlock Text="Kalıp" VerticalAlignment="Center" Margin="0,0,8,6" />
-        <TextBox x:Name="Pattern" Grid.Column="1" Grid.ColumnSpan="3" Text="{}{name}" Margin="0,0,0,6" TextChanged="OnOptionsChanged"
-                 FontFamily="Cascadia Mono, Consolas" />
-        <TextBlock Grid.Row="1" Text="Bul" VerticalAlignment="Center" Margin="0,0,8,6" />
-        <TextBox x:Name="Find" Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" TextChanged="OnOptionsChanged" />
-        <TextBlock Grid.Row="1" Grid.Column="2" Text="Değiştir" VerticalAlignment="Center" Margin="0,0,8,6" />
-        <TextBox x:Name="Replace" Grid.Row="1" Grid.Column="3" Margin="0,0,0,6" TextChanged="OnOptionsChanged" />
-        <TextBlock Grid.Row="2" Text="Harf" VerticalAlignment="Center" Margin="0,0,8,6" />
-        <ComboBox x:Name="CaseBox" Grid.Row="2" Grid.Column="1" Margin="0,0,8,6" SelectionChanged="OnOptionsChanged">
-          <ComboBoxItem Content="Olduğu gibi" IsSelected="True" />
-          <ComboBoxItem Content="küçük harf" />
-          <ComboBoxItem Content="BÜYÜK HARF" />
-          <ComboBoxItem Content="Baş Harfler Büyük" />
-        </ComboBox>
-        <TextBlock Grid.Row="2" Grid.Column="2" Text="Sıralama" VerticalAlignment="Center" Margin="0,0,8,6" />
-        <ComboBox x:Name="SortBox" Grid.Row="2" Grid.Column="3" Margin="0,0,0,6" SelectionChanged="OnOptionsChanged">
-          <ComboBoxItem Content="Ada göre" IsSelected="True" />
-          <ComboBoxItem Content="Seçim sırası" />
-          <ComboBoxItem Content="Değiştirilme tarihine göre" />
-        </ComboBox>
-        <TextBlock Grid.Row="3" Text="Başlangıç" VerticalAlignment="Center" Margin="0,0,8,0" />
-        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
-          <TextBox x:Name="Start" Text="1" Width="60" TextChanged="OnOptionsChanged" />
-          <TextBlock Text="Artış" VerticalAlignment="Center" Margin="12,0,8,0" />
-          <TextBox x:Name="Step" Text="1" Width="60" TextChanged="OnOptionsChanged" />
+      <StackPanel>
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Önizleme" />
+        <ListView x:Name="Preview" MaxHeight="300" BorderThickness="0">
+          <ListView.View>
+            <GridView>
+              <GridViewColumn Header="Şimdiki ad" Width="250">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <Image Width="16" Height="16" Margin="0,0,8,0" Source="{Binding Source, Converter={StaticResource KShellIcon}}" />
+                      <TextBlock Text="{Binding OldName}" Style="{StaticResource KMono}" TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center" ToolTip="{Binding Source}" />
+                    </StackPanel>
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+              <GridViewColumn Header="Yeni ad" Width="250">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding NewName}" FontWeight="{Binding Weight}" Style="{StaticResource KMono}"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding NewName}" />
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+              <GridViewColumn Header="Durum" Width="200">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal" ToolTip="{Binding State}">
+                      <TextBlock Style="{StaticResource KStateIcon}" Text="{Binding StateGlyph}" Foreground="{Binding StateBrush}" />
+                      <TextBlock Text="{Binding State}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+            </GridView>
+          </ListView.View>
+        </ListView>
+        <TextBlock x:Name="PlanSummary" Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,8,0,12" />
+        <StackPanel Orientation="Horizontal">
+          <Button x:Name="ApplyButton" Style="{StaticResource KAccentButton}" Content="Yeniden adlandır" Click="OnApply" />
+          <Button x:Name="UndoButton" Content="Son adlandırmayı geri al" Margin="8,0,0,0" Click="OnUndo" IsEnabled="False" />
         </StackPanel>
-        <WrapPanel Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center">
-          <CheckBox x:Name="UseRegex" Content="Düzenli ifade" Margin="0,0,12,0" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
-          <CheckBox x:Name="MatchCase" Content="Büyük/küçük harf duyarlı" Margin="0,0,12,0" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
-          <CheckBox x:Name="LowerExt" Content="Uzantıyı küçült" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
-        </WrapPanel>
-      </Grid>
+      </StackPanel>
     </Border>
-    <ListView x:Name="Preview" MaxHeight="260">
-      <ListView.View>
-        <GridView>
-          <GridViewColumn Header="Şimdiki ad" Width="210" DisplayMemberBinding="{Binding OldName}" />
-          <GridViewColumn Header="Yeni ad" Width="230">
-            <GridViewColumn.CellTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding NewName}" FontWeight="{Binding Weight}" />
-              </DataTemplate>
-            </GridViewColumn.CellTemplate>
-          </GridViewColumn>
-          <GridViewColumn Header="Durum" Width="190">
-            <GridViewColumn.CellTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}" ToolTip="{Binding State}" />
-              </DataTemplate>
-            </GridViewColumn.CellTemplate>
-          </GridViewColumn>
-        </GridView>
-      </ListView.View>
-    </ListView>
-    <TextBlock x:Name="PlanSummary" Margin="0,6,0,8" Opacity="0.8" />
-    <StackPanel Orientation="Horizontal">
-      <Button x:Name="ApplyButton" Style="{StaticResource KAccentButton}" Content="Yeniden adlandır" Click="OnApply" />
-      <Button x:Name="UndoButton" Content="Son adlandırmayı geri al" Margin="8,0,0,0" Click="OnUndo" IsEnabled="False" />
-    </StackPanel>
   </StackPanel>
 </local:PageBase>

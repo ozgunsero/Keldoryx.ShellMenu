@@ -8,38 +8,61 @@
     <Border Style="{StaticResource KCard}">
       <StackPanel>
         <TextBlock Style="{StaticResource KCardTitle}" Text="Hedef klasörler" />
-        <ListBox x:Name="Targets" MinHeight="90" MaxHeight="200" Margin="0,0,0,8" MouseDoubleClick="OnCopy">
+        <ListBox x:Name="Targets" MinHeight="90" MaxHeight="220" Margin="0,0,0,12" MouseDoubleClick="OnCopy"
+                 HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>
             <DataTemplate>
-              <StackPanel Orientation="Horizontal" Margin="2">
-                <TextBlock Style="{StaticResource KIcon}" Text="&#xE8B7;" Foreground="{DynamicResource KAccentBrush}" Width="22" />
-                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="4,0,8,0" />
-                <TextBlock Text="{Binding Path}" Opacity="0.65" TextTrimming="CharacterEllipsis" />
-              </StackPanel>
+              <Grid Margin="2" ToolTip="{Binding Path}">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Image Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center"
+                       Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+                <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding Path}" Style="{StaticResource KMono}" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+              </Grid>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
         <WrapPanel>
-          <Button Content="Hedef ekle…" Click="OnAddTarget" Margin="0,0,6,0" />
-          <Button Content="Seçili klasörleri hedef yap" Click="OnAddSelected" Margin="0,0,6,0" />
-          <Button Content="Yukarı" Click="OnUp" Margin="0,0,6,0" />
-          <Button Content="Kaldır" Click="OnRemoveTarget" />
+          <Button Content="Hedef ekle…" Click="OnAddTarget" Margin="0,0,8,0" />
+          <Button Content="Seçili klasörleri hedef yap" Click="OnAddSelected" Margin="0,0,8,0" />
+          <Button Content="Yukarı" Click="OnUp" Margin="0,0,8,0" ToolTip="Seçili hedefi listede bir sıra yukarı taşır" />
+          <Button Content="Kaldır" Click="OnRemoveTarget" ToolTip="Hedefi listeden kaldırır; klasörün kendisine dokunulmaz" />
         </WrapPanel>
       </StackPanel>
     </Border>
-    <WrapPanel Margin="0,0,0,8">
-      <TextBlock Text="Ad çakışınca" VerticalAlignment="Center" Margin="0,0,6,0" />
-      <ComboBox x:Name="Conflict" Width="230" SelectionChanged="OnConflictChanged">
-        <ComboBoxItem Content="İkisini de tut (ad (2))" />
-        <ComboBoxItem Content="Üzerine yaz" />
-        <ComboBoxItem Content="Atla" />
-      </ComboBox>
-    </WrapPanel>
+
+    <Border Style="{StaticResource KSettingRow}" Margin="0,0,0,16">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Ad çakışınca" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Hedefte aynı adlı bir öğe varsa ne yapılacağı." />
+        </StackPanel>
+        <ComboBox x:Name="Conflict" Grid.Column="1" Width="230" VerticalAlignment="Center" SelectionChanged="OnConflictChanged">
+          <ComboBoxItem Content="İkisini de tut (ad (2))" />
+          <ComboBoxItem Content="Üzerine yaz" />
+          <ComboBoxItem Content="Atla" />
+        </ComboBox>
+      </Grid>
+    </Border>
+
     <WrapPanel>
-      <Button x:Name="CopyButton" Style="{StaticResource KAccentButton}" Content="Kopyala" Click="OnCopy" Margin="0,0,6,0" />
-      <Button x:Name="MoveButton" Content="Taşı" Click="OnMove" Margin="0,0,6,0" />
-      <Button Content="Başka klasöre kopyala…" Click="OnCopyElsewhere" Margin="0,0,6,0" />
-      <Button Content="Başka klasöre taşı…" Click="OnMoveElsewhere" />
+      <Button x:Name="CopyButton" Style="{StaticResource KAccentButton}" Content="Kopyala" Click="OnCopy" Margin="0,0,8,8" />
+      <Button x:Name="MoveButton" Content="Taşı" Click="OnMove" Margin="0,0,8,8" />
+      <Button Content="Başka klasöre kopyala…" Click="OnCopyElsewhere" Margin="0,0,8,8" />
+      <Button Content="Başka klasöre taşı…" Click="OnMoveElsewhere" Margin="0,0,8,8" />
+      <StackPanel x:Name="TransferProgressPanel" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,0,8" Visibility="Collapsed">
+        <ProgressBar x:Name="TransferProgress" Width="160" Height="4" Maximum="1" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBlock x:Name="TransferText" Style="{StaticResource KCaption}" VerticalAlignment="Center" />
+      </StackPanel>
     </WrapPanel>
   </StackPanel>
 </local:PageBase>

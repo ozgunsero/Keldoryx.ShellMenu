@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -9,7 +9,46 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class AboutPage : PageBase
 {
-    public sealed record Feature(string Glyph, string Title, string Summary, IReadOnlyList<string> Points);
+    public sealed record Feature(string Glyph, string Title, string Summary, IReadOnlyList<string> Points)
+    {
+        /// <summary>Kenar çubuğundaki gezinme grubu (Özellikler listesi aynı gruplarla gösterilir).</summary>
+        public string Group { get; init; } = "";
+
+        /// <summary>Modül anahtarı (Assets/Modules ikonu için); modüle karşılık gelmeyen özelliklerde boş.</summary>
+        public string Key { get; init; } = "";
+
+        public System.Windows.Media.ImageSource? Icon => Key.Length > 0 ? ModuleIcons.For(Key) : null;
+    }
+
+    /// <summary>Özellik başlığı (Türkçe kaynak) → modül anahtarı.</summary>
+    private static readonly Dictionary<string, string> ModuleKeys = new()
+    {
+        ["Silmeye Zorla"] = "delete", ["Güvenli Silme"] = "securedelete", ["Dosyayı Kim Kilitliyor?"] = "locks",
+        ["Kopyala / Taşı"] = "favorites", ["Arşiv"] = "archive", ["Toplu Dönüştürme"] = "convert",
+        ["Dosya Böl / Birleştir"] = "split", ["Toplu Yeniden Adlandırma"] = "rename", ["Klasör Boyutu Analizi"] = "size",
+        ["Klasör Simgesi"] = "icon", ["Klasör Rengi ve Açıklaması"] = "colors", ["Akıllı Yol Kopyalama"] = "path",
+        ["İçeriği Panoya Kopyala"] = "clipboard", ["Hash"] = "hash", ["Yetkiler"] = "acl", ["Öznitelikler"] = "attrs",
+        ["Bağlantılar"] = "links", ["Terminal ve Araçlar"] = "tools", ["Günlük ve Geri Al"] = "log",
+        ["Sağ Tık Menüsü ve Dil"] = "settings", ["Güncellemeler"] = "about",
+    };
+
+    /// <summary>Özellik → kenar çubuğu grubu; sıra kenar çubuğundaki grup sırasıdır.</summary>
+    private static readonly (string Group, string[] Titles)[] Groups =
+    [
+        ("Silme ve kilitler", ["Silmeye Zorla", "Güvenli Silme", "Dosyayı Kim Kilitliyor?"]),
+        ("Dosya işlemleri", ["Kopyala / Taşı", "Arşiv", "Toplu Dönüştürme", "Dosya Böl / Birleştir", "Toplu Yeniden Adlandırma", "Dosya Tarihleri"]),
+        ("Klasör", ["Klasör Boyutu Analizi", "Klasör Simgesi", "Klasör Rengi ve Açıklaması"]),
+        ("Yol, pano ve doğrulama", ["Akıllı Yol Kopyalama", "İçeriği Panoya Kopyala", "Hash"]),
+        ("Sistem", ["Yetkiler", "Öznitelikler", "Bağlantılar", "Terminal ve Araçlar", "Güvenlik ve Yönetici İşlemleri"]),
+        ("Uygulama", ["Günlük ve Geri Al", "Komut Paleti", "Sağ Tık Menüsü ve Dil", "Güncellemeler", "Görünüm"]),
+    ];
+
+    private static (int Order, string Group) GroupOf(Feature f)
+    {
+        for (int i = 0; i < Groups.Length; i++)
+            if (Array.IndexOf(Groups[i].Titles, f.Title) >= 0) return (i, Groups[i].Group);
+        return (Groups.Length - 1, Groups[^1].Group);
+    }
 
     public static readonly IReadOnlyList<Feature> AllFeatures =
     [
@@ -193,10 +232,19 @@ public partial class AboutPage : PageBase
         string version = Updater.CurrentVersion.ToString(3);
         VersionText.Text = Loc.T($"Sürüm {version}  •  .NET {Environment.Version}  •  {RuntimeInformation.OSDescription}");
         RepoText.Text = "github.com/" + Updater.Repository;
-        Features.ItemsSource = AllFeatures.Select(f => f with
-        {
-            Title = Loc.T(f.Title), Summary = Loc.T(f.Summary), Points = f.Points.Select(Loc.T).ToList(),
-        }).ToList();
+        Resources["KDetailsLabel"] = Loc.T("Ayrıntılar");
+        var features = AllFeatures
+            .Select((f, index) => (f, index, g: GroupOf(f)))
+            .OrderBy(x => x.g.Order).ThenBy(x => x.index)
+            .Select(x => x.f with
+            {
+                Title = Loc.T(x.f.Title), Summary = Loc.T(x.f.Summary), Points = x.f.Points.Select(Loc.T).ToList(),
+                Group = Loc.T(x.g.Group),
+                Key = ModuleKeys.GetValueOrDefault(x.f.Title, ""),
+            }).ToList();
+        var view = new System.Windows.Data.ListCollectionView(features);
+        view.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(nameof(Feature.Group)));
+        Features.ItemsSource = view;
         TechText.Text = string.Join(Environment.NewLine, new[]
         {
             "Menü eklentisi: IExplorerCommand (C++/WRL), Windows 11 yeni menüsü için sparse MSIX, klasik menü için HKCU kaydı.",

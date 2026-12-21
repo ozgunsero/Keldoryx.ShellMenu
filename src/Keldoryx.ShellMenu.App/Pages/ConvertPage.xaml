@@ -4,67 +4,98 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Toplu Dönüştürme" />
-    <TextBlock Style="{StaticResource KHint}" Text="Resimleri başka biçime çevirir ve küçültür; metin dosyalarının kodlamasını ve satır sonlarını değiştirir. Resimlerde özgün dosyaya dokunulmaz, yeni dosya yanına yazılır. Metin dönüştürmede özgünler yedeklenir ve işlem Günlük sayfasından geri alınabilir." />
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Resimler" />
-        <TextBlock x:Name="ImageInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
-        <WrapPanel Margin="0,0,0,8">
-          <TextBlock Text="Biçim" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <ComboBox x:Name="ImageFormat" Width="90" SelectedIndex="0" Margin="0,0,12,0" SelectionChanged="OnFormatChanged">
-            <ComboBoxItem Content="PNG" />
-            <ComboBoxItem Content="JPEG" />
-            <ComboBoxItem Content="BMP" />
-            <ComboBoxItem Content="TIFF" />
-            <ComboBoxItem Content="GIF" />
-          </ComboBox>
-          <TextBlock x:Name="QualityLabel" Text="Kalite" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <Slider x:Name="Quality" Width="110" Minimum="10" Maximum="100" Value="90" IsSnapToTickEnabled="True" TickFrequency="5"
-                  VerticalAlignment="Center" Margin="0,0,4,0" />
-          <TextBlock Text="{Binding Value, ElementName=Quality}" Width="28" VerticalAlignment="Center" Margin="0,0,12,0" />
-        </WrapPanel>
-        <WrapPanel Margin="0,0,0,8">
-          <TextBlock Text="En fazla genişlik" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <TextBox x:Name="ResizeWidth" Width="70" VerticalContentAlignment="Center" Margin="0,0,12,0" ToolTip="Boş bırakılırsa boyut değişmez" />
-          <TextBlock Text="En fazla yükseklik" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <TextBox x:Name="ResizeHeight" Width="70" VerticalContentAlignment="Center" Margin="0,0,12,0" ToolTip="Boş bırakılırsa boyut değişmez" />
-          <TextBlock Text="piksel (oran korunur)" VerticalAlignment="Center" Opacity="0.7" />
-        </WrapPanel>
-        <Button x:Name="ImageButton" Style="{StaticResource KAccentButton}" Content="Resimleri dönüştür" Click="OnConvertImages" HorizontalAlignment="Left" />
+    <TextBlock Style="{StaticResource KHint}" Text="Resimleri başka biçime çevirir; metin dosyalarının kodlamasını ve satır sonlarını değiştirir. Resimlerde özgün dosyaya dokunulmaz, yeni dosya yanına yazılır. Metin dönüştürmede özgünler yedeklenir ve işlem Günlük sayfasından geri alınabilir." />
+
+    <!-- Resimler -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Margin="0,0,0,8" Text="Resimler" />
+    <TextBlock x:Name="ImageInfo" Style="{StaticResource KSecondary}" Margin="0,0,0,12" />
+    <WrapPanel Margin="0,0,0,8">
+      <TextBlock Text="Biçim" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <ComboBox x:Name="ImageFormat" Width="90" SelectedIndex="0" Margin="0,0,16,0" SelectionChanged="OnFormatChanged">
+        <ComboBoxItem Content="PNG" />
+        <ComboBoxItem Content="JPEG" />
+        <ComboBoxItem Content="BMP" />
+        <ComboBoxItem Content="TIFF" />
+        <ComboBoxItem Content="GIF" />
+      </ComboBox>
+      <TextBlock x:Name="QualityLabel" Text="Kalite" VerticalAlignment="Center" Margin="0,0,8,0"
+                 ToolTip="Yalnız JPEG için: düşük kalite daha küçük dosya demektir" />
+      <Slider x:Name="Quality" Width="110" Minimum="10" Maximum="100" Value="90" IsSnapToTickEnabled="True" TickFrequency="5"
+              VerticalAlignment="Center" Margin="0,0,4,0" />
+      <TextBlock Text="{Binding Value, ElementName=Quality}" Width="28" VerticalAlignment="Center" />
+    </WrapPanel>
+    <WrapPanel Margin="0,0,0,4">
+      <TextBlock Text="En fazla genişlik" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBox x:Name="ResizeWidth" Width="70" VerticalContentAlignment="Center" Margin="0,0,16,0" ToolTip="Boş bırakılırsa boyut değişmez" />
+      <TextBlock Text="En fazla yükseklik" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBox x:Name="ResizeHeight" Width="70" VerticalContentAlignment="Center" ToolTip="Boş bırakılırsa boyut değişmez" />
+    </WrapPanel>
+    <TextBlock Style="{StaticResource KCaption}" Margin="0,0,0,12"
+               Text="Piksel cinsinden; oran korunur. Boş bırakılırsa boyut değişmez. Kalite yalnız JPEG için geçerlidir." />
+    <StackPanel Orientation="Horizontal">
+      <Button x:Name="ImageButton" Style="{StaticResource KAccentButton}" Content="Resimleri dönüştür" Click="OnConvertImages" />
+      <ProgressBar x:Name="Progress" Width="160" Height="4" Maximum="1" Margin="12,0,8,0" VerticalAlignment="Center" Visibility="Collapsed" />
+      <TextBlock x:Name="ProgressText" Style="{StaticResource KCaption}" VerticalAlignment="Center" Visibility="Collapsed" />
+    </StackPanel>
+
+    <Border Style="{StaticResource KDivider}" />
+
+    <!-- Metin dosyaları -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Metin dosyaları" />
+    <TextBlock Style="{StaticResource KSecondary}" Margin="0,0,0,12"
+               Text="Kodlama, karakterlerin dosyaya hangi baytlarla yazıldığını belirler; yanlış kodlamada Türkçe harfler bozuk görünür." />
+    <ListView x:Name="TextList" MaxHeight="180" Margin="0,0,0,12">
+      <ListView.View>
+        <GridView>
+          <GridViewColumn Header="Dosya" Width="320">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" ToolTip="{Binding Path}">
+                  <Image Width="16" Height="16" Margin="0,0,8,0" Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource KMono}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Kodlama" Width="150" DisplayMemberBinding="{Binding Encoding}" />
+          <GridViewColumn Header="Satır sonu" Width="100" DisplayMemberBinding="{Binding LineEnding}" />
+        </GridView>
+      </ListView.View>
+    </ListView>
+    <Grid Margin="0,0,0,8">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <StackPanel Margin="0,0,16,12" VerticalAlignment="Center">
+        <TextBlock Style="{StaticResource KRowTitle}" Text="Kodlama" />
+        <TextBlock Style="{StaticResource KRowDescription}"
+                   Text="UTF-8 her yerde çalışır. BOM, dosyanın başına kodlama işareti ekler (bazı eski programlar bunu ister). Windows-1254 eski Türkçe Windows programları içindir." />
       </StackPanel>
-    </Border>
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Metin dosyaları" />
-        <ListView x:Name="TextList" MaxHeight="150" Margin="0,0,0,8">
-          <ListView.View>
-            <GridView>
-              <GridViewColumn Header="Dosya" Width="240" DisplayMemberBinding="{Binding Name}" />
-              <GridViewColumn Header="Kodlama" Width="120" DisplayMemberBinding="{Binding Encoding}" />
-              <GridViewColumn Header="Satır sonu" Width="90" DisplayMemberBinding="{Binding LineEnding}" />
-            </GridView>
-          </ListView.View>
-        </ListView>
-        <WrapPanel Margin="0,0,0,8">
-          <TextBlock Text="Kodlama" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <ComboBox x:Name="TextEncoding" Width="170" SelectedIndex="1" Margin="0,0,12,0">
-            <ComboBoxItem Content="Değiştirme" />
-            <ComboBoxItem Content="UTF-8" />
-            <ComboBoxItem Content="UTF-8 (BOM)" />
-            <ComboBoxItem Content="UTF-16 LE" />
-            <ComboBoxItem Content="Windows-1254 (Türkçe)" />
-          </ComboBox>
-          <TextBlock Text="Satır sonu" VerticalAlignment="Center" Margin="0,0,6,0" />
-          <ComboBox x:Name="LineEnding" Width="140" SelectedIndex="0" Margin="0,0,12,0">
-            <ComboBoxItem Content="Değiştirme" />
-            <ComboBoxItem Content="CRLF (Windows)" />
-            <ComboBoxItem Content="LF (Unix)" />
-          </ComboBox>
-          <CheckBox x:Name="Recursive" Content="Klasörlerdeki metin dosyalarını da dahil et" VerticalAlignment="Center" Checked="OnRecursive" Unchecked="OnRecursive" />
-        </WrapPanel>
-        <Button x:Name="TextButton" Style="{StaticResource KAccentButton}" Content="Metinleri dönüştür" Click="OnConvertText" HorizontalAlignment="Left" />
+      <ComboBox x:Name="TextEncoding" Grid.Column="1" Width="200" SelectedIndex="1" Margin="0,0,0,12" VerticalAlignment="Center">
+        <ComboBoxItem Content="Değiştirme" />
+        <ComboBoxItem Content="UTF-8" />
+        <ComboBoxItem Content="UTF-8 (BOM)" />
+        <ComboBoxItem Content="UTF-16 LE" />
+        <ComboBoxItem Content="Windows-1254 (Türkçe)" />
+      </ComboBox>
+      <StackPanel Grid.Row="1" Margin="0,0,16,0" VerticalAlignment="Center">
+        <TextBlock Style="{StaticResource KRowTitle}" Text="Satır sonu" />
+        <TextBlock Style="{StaticResource KRowDescription}"
+                   Text="Satırların nasıl bittiği: CRLF Windows'un, LF Linux ve macOS'un biçimidir." />
       </StackPanel>
-    </Border>
-    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" Maximum="1" />
+      <ComboBox x:Name="LineEnding" Grid.Row="1" Grid.Column="1" Width="200" SelectedIndex="0" VerticalAlignment="Center">
+        <ComboBoxItem Content="Değiştirme" />
+        <ComboBoxItem Content="CRLF (Windows)" />
+        <ComboBoxItem Content="LF (Unix)" />
+      </ComboBox>
+    </Grid>
+    <CheckBox x:Name="Recursive" Content="Klasörlerdeki metin dosyalarını da dahil et" Margin="0,4,0,0" Checked="OnRecursive" Unchecked="OnRecursive" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Seçili klasörlerin alt klasörleri de taranır; yalnız bilinen metin uzantıları alınır." />
+    <Button x:Name="TextButton" Style="{StaticResource KAccentButton}" Content="Metinleri dönüştür" Click="OnConvertText" HorizontalAlignment="Left" Margin="0,4,0,0" />
   </StackPanel>
 </local:PageBase>

@@ -2,58 +2,103 @@
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <local:PageBase.Resources>
+    <!-- Hücreler sütun genişliğini doldursun: boyut ve dosya sayısı sağa hizalanabilsin. -->
+    <Style x:Key="SizeItem" TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+  </local:PageBase.Resources>
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Klasör Boyutu Analizi" />
     <TextBlock Style="{StaticResource KHint}" Text="Seçili klasörün alt klasörlerini ve en büyük dosyalarını boyuta göre sıralar. Yalnızca okur; junction ve sembolik bağlantıların hedeflerine inmez, erişilemeyen klasörleri atlar." />
     <WrapPanel Margin="0,0,0,8">
-      <Button x:Name="AnalyzeButton" Style="{StaticResource KAccentButton}" Content="Analiz et" Click="OnAnalyze" Margin="0,0,6,0" />
-      <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" Margin="0,0,6,0" />
-      <Button Content="Explorer'da göster" Click="OnReveal" Margin="0,0,6,0" />
-      <Button Content="Bu klasörü analiz et" Click="OnDrillDown" ToolTip="Listede seçili alt klasöre in" />
+      <Button x:Name="AnalyzeButton" Style="{StaticResource KAccentButton}" Content="Analiz et" Click="OnAnalyze" Margin="0,0,8,0" />
+      <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" Margin="0,0,8,0" />
+      <Button Content="Explorer'da göster" Click="OnReveal" Margin="0,0,8,0" />
+      <Button Content="Bu klasörü analiz et" Click="OnDrillDown" ToolTip="Listede seçili alt klasöre in" Margin="0,0,12,0" />
+      <!-- Yalnız analiz sürerken, eylemin yanında görünür. -->
+      <ProgressBar x:Name="Progress" Width="120" Height="4" VerticalAlignment="Center" IsIndeterminate="False" Visibility="Collapsed" />
     </WrapPanel>
-    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" IsIndeterminate="False" />
     <TextBlock x:Name="Summary" TextWrapping="Wrap" Margin="0,0,0,8" FontWeight="SemiBold" />
-    <TextBlock Style="{StaticResource KCardTitle}" Text="Alt öğeler" Margin="0,4,0,8" />
-    <ListView x:Name="Children" MaxHeight="260" MouseDoubleClick="OnDrillDown">
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Alt öğeler" Margin="0,8,0,8" />
+    <ListView x:Name="Children" MaxHeight="260" MouseDoubleClick="OnDrillDown" ItemContainerStyle="{StaticResource SizeItem}">
       <ListView.View>
         <GridView>
-          <GridViewColumn Header="Ad" Width="220">
+          <GridViewColumn Header="Ad" Width="300">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <DockPanel>
+                  <Image Width="16" Height="16" Margin="0,0,8,0" Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Name}" />
+                </DockPanel>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Boyut" Width="96">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding SizeText}" TextAlignment="Right" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Pay" Width="184">
             <GridViewColumn.CellTemplate>
               <DataTemplate>
                 <StackPanel Orientation="Horizontal">
-                  <TextBlock Style="{StaticResource KIcon}" Text="{Binding Glyph}" Foreground="{DynamicResource KAccentBrush}" Width="20" />
-                  <TextBlock Text="{Binding Name}" Margin="4,0,0,0" TextTrimming="CharacterEllipsis" />
+                  <Grid Width="120" VerticalAlignment="Center">
+                    <Border Height="6" CornerRadius="3" Background="{DynamicResource CardStrokeColorDefaultBrush}" />
+                    <Border Height="6" CornerRadius="3" HorizontalAlignment="Left" Width="{Binding BarWidth}"
+                            Background="{DynamicResource KAccentBrush}" />
+                  </Grid>
+                  <TextBlock Style="{StaticResource KCaption}" Text="{Binding PercentText}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
                 </StackPanel>
               </DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
-          <GridViewColumn Header="Boyut" Width="90" DisplayMemberBinding="{Binding SizeText}" />
-          <GridViewColumn Header="Pay" Width="200">
+          <GridViewColumn Header="Dosya" Width="80">
             <GridViewColumn.CellTemplate>
               <DataTemplate>
-                <Grid Width="180">
-                  <Border Height="12" CornerRadius="3" Background="{DynamicResource CardStrokeColorDefaultBrush}" />
-                  <Border Height="12" CornerRadius="3" HorizontalAlignment="Left" Width="{Binding BarWidth}"
-                          Background="{DynamicResource KAccentGradientBrush}" />
-                  <TextBlock Text="{Binding PercentText}" FontSize="10" HorizontalAlignment="Right" Margin="0,0,4,0" VerticalAlignment="Center" />
-                </Grid>
+                <TextBlock Text="{Binding FilesText}" TextAlignment="Right" />
               </DataTemplate>
             </GridViewColumn.CellTemplate>
           </GridViewColumn>
-          <GridViewColumn Header="Dosya" Width="70" DisplayMemberBinding="{Binding FilesText}" />
         </GridView>
       </ListView.View>
     </ListView>
-    <TextBlock Style="{StaticResource KCardTitle}" Text="En büyük dosyalar" Margin="0,12,0,8" />
-    <ListView x:Name="Largest" MaxHeight="220" MouseDoubleClick="OnRevealFile">
+
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="En büyük dosyalar" />
+    <ListView x:Name="Largest" MaxHeight="220" MouseDoubleClick="OnRevealFile" ItemContainerStyle="{StaticResource SizeItem}">
       <ListView.View>
         <GridView>
-          <GridViewColumn Header="Dosya" Width="200" DisplayMemberBinding="{Binding Name}" />
-          <GridViewColumn Header="Boyut" Width="90" DisplayMemberBinding="{Binding SizeText}" />
-          <GridViewColumn Header="Konum" Width="300" DisplayMemberBinding="{Binding Folder}" />
+          <GridViewColumn Header="Dosya" Width="260">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <DockPanel>
+                  <Image Width="16" Height="16" Margin="0,0,8,0" Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding Name}" />
+                </DockPanel>
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Boyut" Width="96">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding SizeText}" TextAlignment="Right" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Konum" Width="300">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Style="{StaticResource KMono}" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" ToolTip="{Binding Folder}" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
         </GridView>
       </ListView.View>
     </ListView>
-    <TextBlock Style="{StaticResource KHint}" Margin="0,6,0,0" Text="İpucu: alt klasöre çift tıklayınca o klasör analiz edilir; dosyaya çift tıklayınca Explorer'da gösterilir." />
+    <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,8,0,0" Text="İpucu: alt klasöre çift tıklayınca o klasör analiz edilir; dosyaya çift tıklayınca Explorer'da gösterilir." />
   </StackPanel>
 </local:PageBase>

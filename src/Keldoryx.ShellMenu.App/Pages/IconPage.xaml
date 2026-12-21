@@ -4,37 +4,36 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Klasör Simgesini Değiştir" />
-    <TextBlock Style="{StaticResource KHint}" Text="desktop.ini yazılır (UTF-16, gizli+sistem), klasör salt okunur işaretlenir ve Explorer simge önbelleği yenilenir. Önceki durum yedeklenir; Günlük sayfasından geri alınabilir." />
-    <TextBlock x:Name="CurrentText" TextWrapping="Wrap" Margin="0,0,0,10" />
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili klasörlerin Explorer'daki simgesini değiştirir; önceki durum yedeklenir ve Günlük sayfasından geri alınabilir. Simge, klasördeki gizli desktop.ini dosyasına (Windows'un klasör görünümü ayarları) yazılır; klasör salt okunur işaretlenir ve Explorer simge önbelleği yenilenir." />
+    <TextBlock x:Name="CurrentText" Style="{StaticResource KSecondary}" Margin="0,0,0,8" />
 
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <DockPanel Margin="0,0,0,8">
-          <Button DockPanel.Dock="Right" Content="Gözat…" Click="OnBrowse" Margin="6,0,0,0" />
-          <TextBox x:Name="IconFile" KeyDown="OnIconFileKey" ToolTip="ICO, DLL, EXE ya da ICL dosyası" />
-        </DockPanel>
-        <WrapPanel Margin="0,0,0,8">
-          <Button Content="shell32.dll" Click="OnPreset" Tag="%SystemRoot%\System32\shell32.dll" Margin="0,0,6,0" Padding="8,2" />
-          <Button Content="imageres.dll" Click="OnPreset" Tag="%SystemRoot%\System32\imageres.dll" Margin="0,0,6,0" Padding="8,2" />
-          <Button Content="ddores.dll" Click="OnPreset" Tag="%SystemRoot%\System32\ddores.dll" Margin="0,0,6,0" Padding="8,2" />
-          <Button Content="Keldoryx" Click="OnPresetSelf" Padding="8,2" />
-        </WrapPanel>
-        <ListBox x:Name="Icons" Height="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-          <ListBox.ItemsPanel>
-            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
-          </ListBox.ItemsPanel>
-          <ListBox.ItemTemplate>
-            <DataTemplate>
-              <Image Source="{Binding Image}" Width="32" Height="32" Margin="4" ToolTip="{Binding Index}" />
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
-        <TextBlock x:Name="IconCount" Opacity="0.7" Margin="0,4,0,0" />
-      </StackPanel>
-    </Border>
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Simge kaynağı" Margin="0,8,0,8" />
+    <DockPanel Margin="0,0,0,8">
+      <Button DockPanel.Dock="Right" Content="Gözat…" Click="OnBrowse" Margin="8,0,0,0" />
+      <TextBox x:Name="IconFile" KeyDown="OnIconFileKey" FontFamily="{StaticResource KMonoFont}" VerticalContentAlignment="Center"
+               ToolTip="ICO, DLL, EXE ya da ICL dosyası" />
+    </DockPanel>
+    <WrapPanel Margin="0,0,0,8">
+      <Button Content="shell32.dll" Click="OnPreset" Tag="%SystemRoot%\System32\shell32.dll" Margin="0,0,8,0" />
+      <Button Content="imageres.dll" Click="OnPreset" Tag="%SystemRoot%\System32\imageres.dll" Margin="0,0,8,0" />
+      <Button Content="ddores.dll" Click="OnPreset" Tag="%SystemRoot%\System32\ddores.dll" Margin="0,0,8,0" />
+      <Button Content="Keldoryx" Click="OnPresetSelf" />
+    </WrapPanel>
+    <ListBox x:Name="Icons" Height="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <Image Source="{Binding Image}" Width="32" Height="32" Margin="4" ToolTip="{Binding Index}" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock x:Name="IconCount" Style="{StaticResource KCaption}" Margin="0,4,0,0" />
 
-    <CheckBox x:Name="DeepRefresh" Content="Derin simge önbelleği yenilemesi (ie4uinit -show)" Margin="0,0,0,10" />
-    <StackPanel Orientation="Horizontal">
+    <CheckBox x:Name="DeepRefresh" Content="Derin simge önbelleği yenilemesi (ie4uinit -show)" Margin="0,16,0,0" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Simge Explorer'da hemen değişmezse işaretleyin; Windows simge önbelleğini baştan kurar, masaüstü bir an yenilenebilir." />
+    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
       <Button Style="{StaticResource KAccentButton}" Content="Simgeyi uygula" Click="OnApply" />
       <Button Content="Varsayılan simgeye dön" Margin="8,0,0,0" Click="OnClear" />
     </StackPanel>

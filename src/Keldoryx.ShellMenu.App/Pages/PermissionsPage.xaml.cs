@@ -52,7 +52,7 @@ public partial class PermissionsPage : PageBase
         {
             var s = _svc.Read(path);
             OwnerText.Text = Loc.T($"Sahip: {s.Owner ?? "?"}   •   Kalıtım: {(s.InheritanceEnabled ? "açık" : "kapalı")}   •   {s.Entries.Count} kural");
-            Entries.ItemsSource = s.Entries.Select(e => new EntryRow(e.Identity, e.Sid, Loc.T(e.TypeDisplay), Loc.T(e.RightsDisplay), Loc.T(e.IsInherited ? "Evet" : "Hayır"))).ToList();
+            Entries.ItemsSource = s.Entries.Select(e => new EntryRow(e.Identity, e.Sid, Loc.T(e.TypeDisplay), Loc.T(e.RightsDisplay), Loc.T(e.IsInherited ? "Kalıtılan kural (üst klasörden)" : "Açık kural"))).ToList();
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or PrivilegeNotHeldException)
         {

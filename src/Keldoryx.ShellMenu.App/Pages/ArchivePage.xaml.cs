@@ -37,14 +37,24 @@ public partial class ArchivePage : PageBase
         _ => CompressionLevel.Optimal,
     };
 
-    private async Task Work(Func<IProgress<double>, CancellationToken, string> work, string busy)
+    /// <summary>İlerleme, işlemi başlatan düğmenin yanında gösterilir (panel boştayken gizli).</summary>
+    private async Task Work(Func<IProgress<double>, CancellationToken, string> work, string busy, bool extract)
     {
+        var panel = extract ? ExtractProgressPanel : CreateProgressPanel;
+        var bar = extract ? ExtractProgress : CreateProgress;
+        var text = extract ? ExtractProgressText : CreateProgressText;
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         CreateButton.IsEnabled = ExtractButton.IsEnabled = false;
-        CancelButton.IsEnabled = true;
+        bar.Value = 0;
+        text.Text = "0%";
+        panel.Visibility = Visibility.Visible;
         Status(busy, StatusKind.Busy);
-        var progress = new Progress<double>(v => Progress.Value = v);
+        var progress = new Progress<double>(v =>
+        {
+            bar.Value = v;
+            text.Text = $"{Math.Clamp((int)Math.Round(v * 100), 0, 100)}%";
+        });
         try
         {
             Status(await Task.Run(() => work(progress, ct), ct), StatusKind.Success);
@@ -58,8 +68,8 @@ public partial class ArchivePage : PageBase
         finally
         {
             CreateButton.IsEnabled = ExtractButton.IsEnabled = true;
-            CancelButton.IsEnabled = false;
-            Progress.Value = 0;
+            panel.Visibility = Visibility.Collapsed;
+            bar.Value = 0;
             _cts.Dispose();
             _cts = null;
             OnSelectionChanged();
@@ -75,7 +85,7 @@ public partial class ArchivePage : PageBase
             var r = _svc.CreateZip(items, zip, level, p, ct);
             long size = new FileInfo(Core.PathUtil.ToLongPath(r.Path)).Length;
             return Loc.F("Arşiv oluşturuldu: {0} ({1} öğe, {2} → {3})", Path.GetFileName(r.Path), r.Entries, FormatSize(r.Bytes), FormatSize(size));
-        }, Loc.T("Arşivleniyor…"));
+        }, Loc.T("Arşivleniyor…"), extract: false);
     }
 
     private async void OnCreate(object sender, RoutedEventArgs e)
@@ -117,7 +127,7 @@ public partial class ArchivePage : PageBase
             return results.Count == 1
                 ? Loc.F("Açıldı: {0} ({1} öğe)", results[0].Path, results[0].Entries)
                 : Loc.F("{0} arşiv açıldı.", results.Count);
-        }, Loc.T("Arşiv açılıyor…"));
+        }, Loc.T("Arşiv açılıyor…"), extract: true);
     }
 
     private async void OnExtract(object sender, RoutedEventArgs e)

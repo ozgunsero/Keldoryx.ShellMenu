@@ -5,24 +5,27 @@
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Terminal ve Araçlar" />
     <TextBlock x:Name="DirText" Style="{StaticResource KHint}" />
-    <CheckBox x:Name="AsAdmin" Content="Yönetici olarak aç" Margin="0,0,0,10" />
+    <CheckBox x:Name="AsAdmin" Content="Yönetici olarak aç" />
+    <TextBlock Style="{StaticResource KOptionNote}" Margin="28,0,0,12"
+               Text="Araç yönetici izinleriyle başlar; Windows önce onay (UAC) penceresi gösterir." />
     <ItemsControl x:Name="ToolList">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
-          <Button Click="OnLaunch" Tag="{Binding Tool}" IsEnabled="{Binding Available}" HorizontalContentAlignment="Left"
-                  HorizontalAlignment="Stretch" Margin="0,0,0,6" Padding="12,8">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock Style="{StaticResource KIcon}" Text="{Binding Glyph}" Margin="0,0,12,0" Foreground="{DynamicResource KAccentBrush}" />
+          <Button Click="OnLaunch" Tag="{Binding Tool}" IsEnabled="{Binding Available}" HorizontalContentAlignment="Stretch"
+                  HorizontalAlignment="Stretch" Margin="0,0,0,8">
+            <DockPanel>
+              <TextBlock Style="{StaticResource KIcon}" Text="{Binding Glyph}" Margin="0,0,12,0" />
               <StackPanel>
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding Detail}" Opacity="0.7" FontSize="12" />
+                <TextBlock Style="{StaticResource KMono}" Text="{Binding Detail}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" ToolTip="{Binding Detail}" />
               </StackPanel>
-            </StackPanel>
+            </DockPanel>
           </Button>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock Style="{StaticResource KHint}" Margin="0,8,0,0"
+    <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,8,0,8"
                Text="Araç listesi ayarlar dosyasındaki 'tools' bölümünden düzenlenebilir. Yer tutucular: {dir} çalışma klasörü, {path} ilk öğe, {paths} tüm öğeler." />
     <Button Content="Ayarlar dosyasını aç" HorizontalAlignment="Left" Click="OnOpenSettings" />
   </StackPanel>

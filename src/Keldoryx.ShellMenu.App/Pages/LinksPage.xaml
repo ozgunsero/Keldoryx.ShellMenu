@@ -4,57 +4,111 @@
                 xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Symlink / Junction / Hard Link" />
-    <TextBlock Style="{StaticResource KHint}" Text="Seçili öğenin bağlantı bilgisi, yeni bağlantı oluşturma ve kırık bağlantı taraması. Bağlantı kaldırmak hedefe asla dokunmaz." />
+    <TextBlock Style="{StaticResource KHint}" Text="Bağlantıları inceler, oluşturur ve kırık olanları bulur; bağlantı kaldırmak hedefe asla dokunmaz. Bağlantı, başka bir konumdaki dosya ya da klasörü kendi adıyla gösteren bir giriştir." />
 
-    <Border Style="{StaticResource KCard}">
-      <ListView x:Name="InfoList" MaxHeight="150" BorderThickness="0">
-        <ListView.View>
-          <GridView>
-            <GridViewColumn Header="Öğe" Width="180" DisplayMemberBinding="{Binding Name}" />
-            <GridViewColumn Header="Tür" Width="170" DisplayMemberBinding="{Binding Kind}" />
-            <GridViewColumn Header="Hedef" Width="250" DisplayMemberBinding="{Binding Target}" />
-          </GridView>
-        </ListView.View>
-      </ListView>
-    </Border>
+    <!-- Seçili öğelerin bağlantı bilgisi -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Seçili öğeler" Margin="0,0,0,8" />
+    <ListView x:Name="InfoList" MaxHeight="200" BorderThickness="0" HorizontalContentAlignment="Stretch"
+              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+      <ListView.ItemTemplate>
+        <DataTemplate>
+          <Grid Margin="0,4">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="2*" MinWidth="140" />
+              <ColumnDefinition Width="3*" MinWidth="160" />
+            </Grid.ColumnDefinitions>
+            <Image Width="16" Height="16" VerticalAlignment="Top" Margin="0,2,10,0"
+                   Source="{Binding Path, Converter={StaticResource KShellIcon}}" />
+            <StackPanel Grid.Column="1" Margin="0,0,16,0">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+              <TextBlock Style="{StaticResource KCaption}" Text="{Binding Kind}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+              <DockPanel>
+                <DockPanel.Style>
+                  <Style TargetType="DockPanel">
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding State}" Value="{x:Null}">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </DockPanel.Style>
+                <TextBlock Style="{StaticResource KStateIcon}" Text="{Binding Glyph}" Foreground="{Binding StateBrush}" />
+                <TextBlock Text="{Binding State}" TextWrapping="Wrap" />
+              </DockPanel>
+              <TextBlock Style="{StaticResource KMono}" Text="{Binding Target}" TextWrapping="Wrap"
+                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+      </ListView.ItemTemplate>
+    </ListView>
 
-    <Border Style="{StaticResource KCard}">
-      <StackPanel>
-        <TextBlock Style="{StaticResource KCardTitle}" Text="Bağlantı oluştur (hedef: seçili ilk öğe)" />
-        <WrapPanel Margin="0,0,0,6">
-          <RadioButton x:Name="KindSym" Content="Sembolik bağlantı" GroupName="k" IsChecked="True" Margin="0,0,14,0" Checked="OnKindChanged" />
-          <RadioButton x:Name="KindJunction" Content="Junction (klasör)" GroupName="k" Margin="0,0,14,0" Checked="OnKindChanged" />
-          <RadioButton x:Name="KindHard" Content="Hard link (dosya)" GroupName="k" Checked="OnKindChanged" />
-        </WrapPanel>
-        <TextBlock x:Name="KindHint" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,6" />
-        <DockPanel Margin="0,0,0,6">
-          <TextBlock Text="Bağlantı yolu:" VerticalAlignment="Center" Margin="0,0,8,0" />
-          <Button DockPanel.Dock="Right" Content="Konum…" Click="OnBrowseLink" Margin="6,0,0,0" />
-          <TextBox x:Name="LinkPath" />
+    <!-- Bağlantı oluştur -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Bağlantı oluştur" />
+    <TextBlock Style="{StaticResource KCaption}" Text="Hedef, seçili ilk öğedir." Margin="0,0,0,8" />
+    <RadioButton x:Name="KindSym" Content="Sembolik bağlantı" GroupName="k" IsChecked="True" Checked="OnKindChanged" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Dosyayı ya da klasörü yoluyla gösterir; başka bir diskteki ya da ağdaki hedefi de gösterebilir." />
+    <RadioButton x:Name="KindJunction" Content="Junction (klasör)" GroupName="k" Checked="OnKindChanged" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Bir klasörü başka bir yerel klasöre yönlendirir; eski programlarla da uyumludur." />
+    <RadioButton x:Name="KindHard" Content="Hard link (dosya)" GroupName="k" Checked="OnKindChanged" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Aynı dosyaya ikinci bir ad verir; veri, son ad silinene kadar diskte kalır." />
+    <DockPanel Margin="0,4,0,12">
+      <TextBlock Style="{StaticResource KStateIcon}" Text="&#xE946;" VerticalAlignment="Top" Margin="0,2,6,0"
+                 Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+      <TextBlock x:Name="KindHint" Style="{StaticResource KCaption}" TextWrapping="Wrap" />
+    </DockPanel>
+
+    <Border Style="{StaticResource KSettingRow}">
+      <StackPanel VerticalAlignment="Center">
+        <TextBlock Style="{StaticResource KRowTitle}" Text="Bağlantı yolu" />
+        <TextBlock Style="{StaticResource KRowDescription}" Text="Bağlantının oluşturulacağı tam yol ve ad." Margin="0,2,0,8" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Konum…" Click="OnBrowseLink" Margin="8,0,0,0" />
+          <TextBox x:Name="LinkPath" FontFamily="{StaticResource KMonoFont}" VerticalContentAlignment="Center" />
         </DockPanel>
-        <WrapPanel>
-          <CheckBox x:Name="Relative" Content="Göreli hedef (symlink)" Margin="0,0,14,0" VerticalAlignment="Center" />
-          <Button Style="{StaticResource KAccentButton}" Content="Oluştur" Click="OnCreate" />
-        </WrapPanel>
       </StackPanel>
     </Border>
+    <CheckBox x:Name="Relative" Content="Göreli hedef (symlink)" Margin="0,8,0,0" />
+    <TextBlock Style="{StaticResource KOptionNote}" Text="Hedefi bağlantıya göre saklar; ikisi birlikte taşınınca bağlantı çalışmaya devam eder." />
+    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+      <Button Style="{StaticResource KAccentButton}" Content="Oluştur" Click="OnCreate" />
+    </StackPanel>
 
-    <Border Style="{StaticResource KCard}">
+    <!-- Kırık bağlantılar: liste ve eylemleri tek kartta -->
+    <Border Style="{StaticResource KCard}" Margin="0,24,0,12">
       <StackPanel>
-        <WrapPanel Margin="0,0,0,6">
-          <TextBlock Text="Kırık bağlantılar" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
-          <CheckBox x:Name="ScanRecursive" Content="Alt klasörlerde de ara" IsChecked="True" Margin="0,0,12,0" VerticalAlignment="Center" />
-          <Button Content="Seçili klasörleri tara" Click="OnScan" Margin="0,0,6,0" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Kırık bağlantılar" Margin="0" />
+        <TextBlock Style="{StaticResource KCaption}" Text="Hedefi artık var olmayan bağlantılar. Kaldırmak yalnızca bağlantıyı siler." Margin="0,2,0,8" TextWrapping="Wrap" />
+        <WrapPanel Margin="0,0,0,8">
+          <CheckBox x:Name="ScanRecursive" Content="Alt klasörlerde de ara" IsChecked="True" Margin="0,0,16,0" VerticalAlignment="Center" />
+          <Button Content="Seçili klasörleri tara" Click="OnScan" Margin="0,0,8,0" />
           <Button Content="İşaretli kırık bağlantıları kaldır" Click="OnRemoveBroken" />
         </WrapPanel>
-        <ListView x:Name="BrokenList" MaxHeight="160" SelectionMode="Extended">
-          <ListView.View>
-            <GridView>
-              <GridViewColumn Header="Bağlantı" Width="300" DisplayMemberBinding="{Binding Path}" />
-              <GridViewColumn Header="Tür" Width="120" DisplayMemberBinding="{Binding KindDisplay}" />
-              <GridViewColumn Header="Kayıp hedef" Width="200" DisplayMemberBinding="{Binding Target}" />
-            </GridView>
-          </ListView.View>
+        <ListView x:Name="BrokenList" MaxHeight="200" SelectionMode="Extended" HorizontalContentAlignment="Stretch"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListView.ItemTemplate>
+            <DataTemplate>
+              <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource KStateIcon}" Text="&#xE7BA;" Foreground="{DynamicResource KWarningBrush}"
+                           VerticalAlignment="Top" Margin="0,3,8,0" />
+                <StackPanel Grid.Column="1">
+                  <TextBlock Style="{StaticResource KMono}" Text="{Binding Path}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                  <TextBlock Style="{StaticResource KCaption}" TextWrapping="Wrap">
+                    <Run Text="{Binding KindDisplay, Mode=OneWay}" />
+                    <Run Text=" → " />
+                    <Run Text="{Binding Target, Mode=OneWay}" FontFamily="{StaticResource KMonoFont}" />
+                  </TextBlock>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ListView.ItemTemplate>
         </ListView>
       </StackPanel>
     </Border>

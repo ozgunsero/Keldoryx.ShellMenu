@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using Keldoryx.ShellMenu.Core;
 using Keldoryx.ShellMenu.Core.Operations;
 using Keldoryx.ShellMenu.Core.Services;
@@ -9,7 +10,8 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class LinksPage : PageBase
 {
-    public sealed record InfoRow(string Name, string Kind, string Target);
+    /// <summary>State null ise satırda durum gösterilmez; kırık bağlantıda simge + metin.</summary>
+    public sealed record InfoRow(string Path, string Name, string Kind, string Target, string? State = null, string Glyph = "", Brush? StateBrush = null);
 
     private readonly LinkService _svc = new();
 
@@ -21,6 +23,7 @@ public partial class LinksPage : PageBase
 
     protected override void OnSelectionChanged()
     {
+        var warn = TryFindResource("KWarningBrush") as Brush;
         InfoList.ItemsSource = Paths.Select(p =>
         {
             string name = Path.GetFileName(p.TrimEnd('\\')) is { Length: > 0 } n ? n : p;
@@ -28,13 +31,15 @@ public partial class LinksPage : PageBase
             {
                 var i = _svc.Inspect(p);
                 string target = i.Kind == LinkKind.HardLink
-                    ? string.Join(" | ", _svc.GetHardLinkPaths(p).Where(x => !x.Equals(p, StringComparison.OrdinalIgnoreCase)))
-                    : i.Target is null ? "" : i.Target + (i.IsBroken ? "  (KIRIK)" : "");
-                return new InfoRow(name, i.KindDisplay, target);
+                    ? string.Join(Environment.NewLine, _svc.GetHardLinkPaths(p).Where(x => !x.Equals(p, StringComparison.OrdinalIgnoreCase)))
+                    : i.Target ?? "";
+                return i.IsBroken
+                    ? new InfoRow(p, name, Loc.T(i.KindDisplay), target, Loc.T("Kırık: hedef bulunamadı"), "\uE7BA", warn)
+                    : new InfoRow(p, name, Loc.T(i.KindDisplay), target);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return new InfoRow(name, Loc.T("Okunamadı"), ex.Message);
+                return new InfoRow(p, name, "—", ex.Message, Loc.T("Okunamadı"), "\uE783", warn);
             }
         }).ToList();
         SuggestLinkPath();

@@ -6,19 +6,19 @@ namespace Keldoryx.ShellMenu.App.Pages;
 
 public partial class PathCopyPage : PageBase
 {
-    public sealed record FormatRow(PathFormat Format, string Title, string Preview);
+    public sealed record FormatRow(PathFormat Format, string Title, string Description, string Preview);
 
-    private static readonly (PathFormat Format, string Title)[] All =
+    private static readonly (PathFormat Format, string Title, string Description)[] All =
     [
-        (PathFormat.Windows, "Windows yolu"),
-        (PathFormat.Quoted, "Tırnaklı"),
-        (PathFormat.ForwardSlash, "İleri eğik çizgi"),
-        (PathFormat.QuotedForwardSlash, "Tırnaklı, ileri eğik çizgi"),
-        (PathFormat.LongPath, "Uzun yol (\\\\?\\)"),
-        (PathFormat.Escaped, "Kaçışlı (C# / JSON)"),
-        (PathFormat.Wsl, "WSL yolu"),
-        (PathFormat.FileUri, "file:// URI"),
-        (PathFormat.FileName, "Yalnızca ad"),
+        (PathFormat.Windows, "Windows yolu", "Explorer ve komut satırı için standart biçim."),
+        (PathFormat.Quoted, "Tırnaklı", "Boşluk içeren yollar için; komut satırına yapıştırmaya hazır."),
+        (PathFormat.ForwardSlash, "İleri eğik çizgi", "Web, Git ve çoğu geliştirme aracı / ayırıcısıyla çalışır."),
+        (PathFormat.QuotedForwardSlash, "Tırnaklı, ileri eğik çizgi", "Boşluk içeren yollar için, / ayırıcılı."),
+        (PathFormat.LongPath, "Uzun yol (\\\\?\\)", "260 karakter sınırını aşan yollar için Windows öneki."),
+        (PathFormat.Escaped, "Kaçışlı (C# / JSON)", "Ters eğik çizgiler ikilenir; koda ya da JSON'a doğrudan yapıştırılır."),
+        (PathFormat.Wsl, "WSL yolu", "Linux için Windows Alt Sistemi'nde aynı dosya (/mnt/c/…)."),
+        (PathFormat.FileUri, "file:// URI", "Tarayıcıda ya da bağlantı olarak açılabilen adres biçimi."),
+        (PathFormat.FileName, "Yalnızca ad", "Klasör yolu olmadan yalnızca dosya ya da klasör adı."),
     ];
 
     public PathCopyPage() => InitializeComponent();
@@ -28,7 +28,7 @@ public partial class PathCopyPage : PageBase
         string sample = Paths.Count > 0 ? Paths[0] : @"C:\Örnek Klasör\dosya.txt";
         Formats.ItemsSource = All
             .OrderByDescending(f => f.Format == AppHost.Settings.LastPathFormat)
-            .Select(f => new FormatRow(f.Format, Loc.T(f.Title), SafeFormat(sample, f.Format))).ToList();
+            .Select(f => new FormatRow(f.Format, Loc.T(f.Title), Loc.T(f.Description), SafeFormat(sample, f.Format))).ToList();
     }
 
     private static string SafeFormat(string p, PathFormat f)

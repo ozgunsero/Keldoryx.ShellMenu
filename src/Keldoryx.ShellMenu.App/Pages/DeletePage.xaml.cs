@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Keldoryx.ShellMenu.App.Infrastructure;
 using Keldoryx.ShellMenu.Core;
@@ -14,21 +15,29 @@ public partial class DeletePage : PageBase
     {
         public string Path { get; init; } = "";
         public string Name { get; init; } = "";
+        public string DisplayPath => PathUtil.StripLongPrefix(Path);
         public string Kind { get; set; } = "";
         public string Content { get; set; } = "";
-        public string State { get; set; } = "Analiz edilmedi";
+        public string State { get; set; } = Loc.T("Analiz edilmedi");
+        /// <summary>Durum simgesi (Segoe Fluent Icons): renk tek başına anlam taşımasın.</summary>
+        public string Glyph { get; set; } = "";
         public string? Detail { get; set; }
         public Brush? StateBrush { get; set; }
     }
 
     private readonly DeleteService _svc = new();
 
-    public DeletePage() => InitializeComponent();
+    public DeletePage()
+    {
+        InitializeComponent();
+        UpdateDeleteButton();
+    }
 
     protected override void OnSelectionChanged()
     {
-        Items.ItemsSource = Paths.Select(p => new Row { Path = p, Name = Path.GetFileName(p.TrimEnd('\\')) is { Length: > 0 } n ? n : p, Detail = p }).ToList();
-        LockersText.Visibility = Visibility.Collapsed;
+        Items.ItemsSource = Paths.Select(p => new Row { Path = p, Name = Path.GetFileName(p.TrimEnd('\\')) is { Length: > 0 } n ? n : p }).ToList();
+        LockersPanel.Visibility = Visibility.Collapsed;
+        UpdateDeleteButton();
         if (Main.IsCurrentPage(this) && Paths.Count > 0) _ = AnalyzeAsync();
     }
 
@@ -57,21 +66,45 @@ public partial class DeletePage : PageBase
 
         var warn = (Brush)FindResource("KWarningBrush");
         var ok = (Brush)FindResource("KSuccessBrush");
-        Items.ItemsSource = analysis.Select(a => new Row
+        var muted = TryFindResource("TextFillColorSecondaryBrush") as Brush;
+        Items.ItemsSource = analysis.Select(a =>
         {
-            Path = a.Path,
-            Name = Path.GetFileName(a.Path.TrimEnd('\\')) is { Length: > 0 } n ? n : a.Path,
-            Kind = !a.Exists ? "—" : a.IsReparsePoint ? Loc.T("Bağlantı") : a.IsDirectory ? Loc.T("Klasör") : Loc.T("Dosya"),
-            Content = !a.Exists ? "" : a.IsDirectory && !a.IsReparsePoint
-                ? Loc.T($"{a.FileCount} dosya, ") + $"{FormatSize(a.TotalBytes)}{(a.ScanTruncated ? "+" : "")}"
-                : FormatSize(a.TotalBytes),
-            State = Loc.T(!a.Exists ? "Bulunamadı"
-                : a.LockedFileCount > 0 ? $"{a.LockedFileCount} kilitli dosya"
-                : HasBlockingAttrs(a.Attributes) ? "Korumalı öznitelikler (temizlenecek)"
-                : PathUtil.Format(a.Path, PathFormat.Windows).Length >= 260 ? "Uzun yol (\\\\?\\ ile silinecek)"
-                : "Silinebilir"),
-            StateBrush = a.Exists && (a.LockedFileCount > 0 || HasBlockingAttrs(a.Attributes)) ? warn : ok,
-            Detail = a.Path,
+            var row = new Row
+            {
+                Path = a.Path,
+                Name = Path.GetFileName(a.Path.TrimEnd('\\')) is { Length: > 0 } n ? n : a.Path,
+                Kind = !a.Exists ? "—" : a.IsReparsePoint ? Loc.T("Bağlantı") : a.IsDirectory ? Loc.T("Klasör") : Loc.T("Dosya"),
+                Content = !a.Exists ? "" : a.IsDirectory && !a.IsReparsePoint
+                    ? Loc.F("{0} dosya", a.FileCount) + $", {FormatSize(a.TotalBytes)}{(a.ScanTruncated ? "+" : "")}"
+                    : FormatSize(a.TotalBytes),
+            };
+            int pathLength = PathUtil.Format(a.Path, PathFormat.Windows).Length;
+            if (!a.Exists)
+            {
+                (row.State, row.Glyph, row.StateBrush) = (Loc.T("Bulunamadı"), "\uE711", muted);
+                row.Detail = Loc.T("Taşınmış ya da zaten silinmiş olabilir.");
+            }
+            else if (a.LockedFileCount > 0)
+            {
+                (row.State, row.Glyph, row.StateBrush) = (Loc.F("{0} kilitli dosya", a.LockedFileCount), "\uE7BA", warn);
+                var names = a.Lockers.Select(l => l.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+                row.Detail = names.Count > 0 ? Loc.F("Kullanan: {0}", string.Join(", ", names)) : null;
+            }
+            else if (HasBlockingAttrs(a.Attributes))
+            {
+                (row.State, row.Glyph, row.StateBrush) = (Loc.T("Korumalı öznitelikler (temizlenecek)"), "\uE7BA", warn);
+                row.Detail = DescribeBlockingAttrs(a.Attributes);
+            }
+            else if (pathLength >= 260)
+            {
+                (row.State, row.Glyph, row.StateBrush) = (Loc.T("Uzun yol (\\\\?\\ ile silinecek)"), "\uE73E", ok);
+                row.Detail = Loc.F("{0} karakter", pathLength);
+            }
+            else
+            {
+                (row.State, row.Glyph, row.StateBrush) = (Loc.T("Silinebilir"), "\uE73E", ok);
+            }
+            return row;
         }).ToList();
 
         var lockers = analysis.SelectMany(a => a.Lockers).DistinctBy(l => l.ProcessId).ToList();
@@ -79,12 +112,12 @@ public partial class DeletePage : PageBase
         {
             LockersText.Text = Loc.T("Kullanan programlar: ") + string.Join(", ", lockers.Select(l => $"{l.Name} (PID {l.ProcessId}{(l.ServiceName is null ? "" : ", " + Loc.T("hizmet") + " " + l.ServiceName)})")) +
                                Loc.T(". 'Dosyayı kullanan programları kapat' seçeneğiyle kapatılabilir.");
-            LockersText.Visibility = Visibility.Visible;
+            LockersPanel.Visibility = Visibility.Visible;
             OptCloseLockers.IsChecked = false;
         }
         else
         {
-            LockersText.Visibility = Visibility.Collapsed;
+            LockersPanel.Visibility = Visibility.Collapsed;
         }
         Status($"{analysis.Count(a => a.Exists)} öğe analiz edildi; {analysis.Sum(a => a.LockedFileCount)} kilitli dosya.",
             lockers.Count > 0 ? StatusKind.Warning : StatusKind.Info);
@@ -93,8 +126,39 @@ public partial class DeletePage : PageBase
     private static bool HasBlockingAttrs(FileAttributes a) =>
         (a & (FileAttributes.ReadOnly | FileAttributes.System | FileAttributes.Hidden)) != 0;
 
-    private void OnRecycleChanged(object sender, RoutedEventArgs e)
-        => DeleteButtonText.Text = Loc.T(OptRecycle.IsChecked == true ? "Geri Dönüşüm Kutusu'na gönder" : "Kalıcı olarak zorla sil");
+    private static string DescribeBlockingAttrs(FileAttributes a)
+    {
+        var parts = new List<string>();
+        if (a.HasFlag(FileAttributes.ReadOnly)) parts.Add(Loc.T("Salt okunur"));
+        if (a.HasFlag(FileAttributes.Hidden)) parts.Add(Loc.T("Gizli"));
+        if (a.HasFlag(FileAttributes.System)) parts.Add(Loc.T("Sistem"));
+        return string.Join(", ", parts);
+    }
+
+    private void OnRecycleChanged(object sender, RoutedEventArgs e) => UpdateDeleteButton();
+
+    /// <summary>Ana düğme: öğe sayısını gösterir; Geri Dönüşüm Kutusu güvenli varsayılandır (aksan), kalıcı silme kırmızıdır.</summary>
+    private void UpdateDeleteButton()
+    {
+        if (DeleteButton is null || DeleteButtonText is null || OptRecycle is null) return;
+        int count = Main is null ? 0 : Paths.Count;
+        bool recycle = OptRecycle.IsChecked == true;
+        DeleteButtonText.Text = recycle
+            ? Loc.F("{0} öğeyi Geri Dönüşüm Kutusu'na gönder", count)
+            : Loc.F("{0} öğeyi kalıcı olarak sil", count);
+        DeleteButton.Style = (Style)FindResource(recycle ? "KAccentButton" : "KDangerButton");
+        DeleteButton.IsEnabled = count > 0;
+        if (MoreButton is not null) MoreButton.IsEnabled = count > 0;
+    }
+
+    private void OnMore(object sender, RoutedEventArgs e)
+    {
+        if (MoreButton.ContextMenu is not { } menu) return;
+        if (menu.Items.Count > 0 && menu.Items[0] is System.Windows.Controls.MenuItem item) item.Header = Loc.T("Yönetici olarak sil");
+        menu.PlacementTarget = MoreButton;
+        menu.Placement = PlacementMode.Bottom;
+        menu.IsOpen = true;
+    }
 
     private void OnDelete(object sender, RoutedEventArgs e) => _ = DeleteAsync(forceElevated: OptReboot.IsChecked == true);
 
@@ -109,8 +173,9 @@ public partial class DeletePage : PageBase
         if (!recycle && AppHost.Settings.ConfirmPermanentDelete)
         {
             string list = string.Join(Environment.NewLine, paths.Take(8).Select(p => "• " + p)) +
-                          (paths.Count > 8 ? $"{Environment.NewLine}… ve {paths.Count - 8} öğe daha" : "");
-            if (!Confirm($"{paths.Count} öğe ve tüm içerikleri KALICI olarak silinecek. Bu işlem geri alınamaz.{Environment.NewLine}{Environment.NewLine}{list}{Environment.NewLine}{Environment.NewLine}Devam edilsin mi?",
+                          (paths.Count > 8 ? Environment.NewLine + Loc.F("… ve {0} öğe daha", paths.Count - 8) : "");
+            string nl2 = Environment.NewLine + Environment.NewLine;
+            if (!Confirm(Loc.F("{0} öğe ve tüm içerikleri kalıcı olarak silinecek. Bu işlem geri alınamaz.", paths.Count) + nl2 + list + nl2 + Loc.T("Devam edilsin mi?"),
                     "Kalıcı silme onayı", MessageBoxImage.Warning))
             {
                 Status("Silme iptal edildi.");
