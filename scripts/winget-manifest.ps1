@@ -15,7 +15,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+$')] [string]$Version,
+    [ValidatePattern('^\d+\.\d+\.\d+(\.\d+)?$')] [string]$Version,
     [string]$Repo = 'ozgunsero/Keldoryx.ShellMenu'
 )
 $ErrorActionPreference = 'Stop'

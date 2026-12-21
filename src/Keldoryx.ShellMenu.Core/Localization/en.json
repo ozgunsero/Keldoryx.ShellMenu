@@ -973,5 +973,10 @@
   "Yeni sürüm bulunursa durum çubuğunda haber verilir.": "If a new version is found, you are notified in the status bar.",
   "Henüz kararlı olmayan sürümler de önerilir.": "Versions that are not yet stable are offered too.",
   "Windows 11 sağ tık menüsü için dosya ve klasör araç kutusu.": "A file and folder toolbox for the Windows 11 right-click menu.",
-  "Yönetici yetkisiyle çalıştı": "Ran with administrator rights"
+  "Yönetici yetkisiyle çalıştı": "Ran with administrator rights",
+  "Hızlı Arama": "Quick Search",
+  "Kenar çubuğundaki arama kutusuyla (Ctrl+K) herhangi bir özelliğe hızla gidin.": "Jump to any feature with the search box in the sidebar (Ctrl+K).",
+  "Yazarken menü süzülür; Türkçe karakterler ve büyük/küçük harf yok sayılır.": "The menu filters as you type; Turkish characters and case are ignored.",
+  "Enter ilk sonucu açar, ↓ listeye geçer, Esc aramayı temizler.": "Enter opens the first result, ↓ moves to the list, Esc clears the search.",
+  "Özellik ara": "Search features"
 }

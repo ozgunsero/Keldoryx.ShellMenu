@@ -71,7 +71,7 @@ if (-not $NoSparse) {
         Remove-Item $pkgDir -Recurse -Force -ErrorAction SilentlyContinue
         New-Item -ItemType Directory -Force (Join-Path $pkgDir 'Assets') | Out-Null
         $manifest = (Get-Content (Join-Path $root 'packaging\AppxManifest.xml') -Raw -Encoding UTF8).
-            Replace('__PUBLISHER__', [Security.SecurityElement]::Escape($publisher)).Replace('__VERSION__', "$version.0")
+            Replace('__PUBLISHER__', [Security.SecurityElement]::Escape($publisher)).Replace('__VERSION__', (($version + '.0.0.0').Split('.')[0..3] -join '.'))
         [IO.File]::WriteAllText((Join-Path $pkgDir 'AppxManifest.xml'), $manifest, [Text.UTF8Encoding]::new($false))
         Copy-Item (Join-Path $root 'packaging\Assets\*.png') (Join-Path $pkgDir 'Assets')
         $msix = Join-Path $stage 'Keldoryx.ShellMenu.Sparse.msix'

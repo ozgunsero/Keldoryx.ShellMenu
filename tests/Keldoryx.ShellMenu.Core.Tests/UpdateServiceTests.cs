@@ -75,6 +75,16 @@ public sealed class UpdateServiceTests
     }
 
     [Theory]
+    [InlineData("v1.5.0.1", "1.5.0.1")]
+    [InlineData("v1.5.0.0", "1.5.0")]
+    public void TryParseVersion_KeepsNonZeroRevision(string tag, string expected)
+    {
+        Assert.True(UpdateService.TryParseVersion(tag, out var v));
+        Assert.Equal(Version.Parse(expected), v);
+        Assert.True(Version.Parse("1.5.0.1") > Version.Parse("1.5.0"));
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("latest")]
     [InlineData("vx.y")]

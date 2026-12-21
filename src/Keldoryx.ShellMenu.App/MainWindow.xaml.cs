@@ -23,6 +23,9 @@ public sealed record NavItem(string Key, string Title, string Glyph, string Grou
 {
     /// <summary>Modül ikonu (Assets/Modules); yoksa şablon <see cref="Glyph"/>'e düşer.</summary>
     public System.Windows.Media.ImageSource? Icon => ModuleIcons.For(Key);
+
+    /// <summary>Ekran okuyucular öğe adı olarak bunu okur.</summary>
+    public override string ToString() => Title;
 }
 
 public partial class MainWindow : Window
@@ -66,7 +69,7 @@ public partial class MainWindow : Window
         };
         var view = new ListCollectionView(items.Select(i => i with { Title = Loc.T(i.Title), Group = Loc.T(i.Group) }).ToList());
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(NavItem.Group)));
-        Nav.ItemsSource = view;
+        Nav.ItemsSource = _navView = view;
         UiLocalizer.Apply(this);
         ElevatedBadge.Visibility = Privileges.IsElevated ? Visibility.Visible : Visibility.Collapsed;
         _dragLeaveTimer.Tick += (_, _) => HideDropOverlay();
@@ -178,6 +181,7 @@ public partial class MainWindow : Window
     private void OnNavChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
         if (Nav.SelectedItem is not NavItem item) return;
+        _current = item;
         if (!_pages.TryGetValue(item.Key, out var page))
         {
             page = item.Factory();
@@ -267,20 +271,67 @@ public partial class MainWindow : Window
         PageShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
     }
 
-    // ---- komut paleti (Ctrl+K) ----
+    // ---- kenar çubuğu araması (Ctrl+K) ----
 
-    private sealed record PaletteItem(string Title, string Glyph, string Group, Action Run, string Search,
-        System.Windows.Media.ImageSource? Icon = null);
+    private ListCollectionView? _navView;
+    private NavItem? _current;
 
-    private List<PaletteItem> PaletteItems()
+    private void OnSearchChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
     {
-        var list = Nav.Items.Cast<NavItem>()
-            .Select(n => new PaletteItem(n.Title, n.Glyph, n.Group, () => Navigate(n.Key), Fold(n.Title + " " + n.Group + " " + n.Key), n.Icon))
-            .ToList();
-        list.Add(new(Loc.T("Seçime dosya ekle"), "\uE8E5", Loc.T("Seçim"), () => OnAddFiles(this, new RoutedEventArgs()), Fold(Loc.T("Seçime dosya ekle") + " file")));
-        list.Add(new(Loc.T("Seçime klasör ekle"), "\uE8F4", Loc.T("Seçim"), () => OnAddFolder(this, new RoutedEventArgs()), Fold(Loc.T("Seçime klasör ekle") + " folder")));
-        list.Add(new(Loc.T("Seçimi temizle"), "\uE894", Loc.T("Seçim"), () => OnClearSelection(this, new RoutedEventArgs()), Fold(Loc.T("Seçimi temizle") + " clear")));
-        return list;
+        if (_navView is null) return;
+        var words = Fold(SearchBox.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        _navView.Filter = words.Length == 0 ? null
+            : o => o is NavItem n && words.All(w => Fold(n.Title + " " + n.Group + " " + n.Key).Contains(w));
+        NavEmpty.Visibility = _navView.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
+        // Süzgeç seçili sayfayı gizleyip geri getirince seçimi geri koy (sayfa değişmez).
+        if (Nav.SelectedItem is null && _current is not null && _navView.Contains(_current)) Nav.SelectedItem = _current;
+        UpdateSearchChrome();
+    }
+
+    private void OnSearchFocus(object sender, KeyboardFocusChangedEventArgs e) => UpdateSearchChrome();
+
+    private void UpdateSearchChrome()
+    {
+        bool empty = SearchBox.Text.Length == 0;
+        SearchPlaceholder.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+        SearchShortcut.Visibility = empty && !SearchBox.IsKeyboardFocusWithin ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnSearchKey(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Enter when _navView is { IsEmpty: false }:
+                var first = _navView.Cast<NavItem>().First();
+                SearchBox.Text = "";
+                Navigate(first.Key);
+                FocusSelectedNav();
+                e.Handled = true;
+                break;
+            case Key.Down when Nav.Items.Count > 0:
+                if (Nav.SelectedItem is null || !Nav.Items.Contains(Nav.SelectedItem)) Nav.SelectedIndex = 0;
+                FocusSelectedNav();
+                e.Handled = true;
+                break;
+            case Key.Escape:
+                if (SearchBox.Text.Length > 0) SearchBox.Text = ""; else FocusSelectedNav();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void FocusSelectedNav()
+    {
+        Nav.UpdateLayout();
+        if (Nav.SelectedItem is not null) Nav.ScrollIntoView(Nav.SelectedItem);
+        (Nav.ItemContainerGenerator.ContainerFromItem(Nav.SelectedItem) as UIElement)?.Focus();
+    }
+
+    public void FocusSearch()
+    {
+        SearchBox.Focus();
+        Keyboard.Focus(SearchBox);
+        SearchBox.SelectAll();
     }
 
     /// <summary>Türkçe harfleri ve büyük/küçük harfi yok sayan arama anahtarı.</summary>
@@ -296,78 +347,10 @@ public partial class MainWindow : Window
     {
         if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
         {
-            if (Palette.Visibility == Visibility.Visible) ClosePalette(); else OpenPalette();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape && Palette.Visibility == Visibility.Visible)
-        {
-            ClosePalette();
+            FocusSearch();
             e.Handled = true;
         }
     }
-
-    public void OpenPalette()
-    {
-        Palette.Visibility = Visibility.Visible;
-        PaletteQuery.Text = "";
-        FilterPalette();
-        PaletteQuery.Focus();
-        Keyboard.Focus(PaletteQuery);
-    }
-
-    private void ClosePalette()
-    {
-        Palette.Visibility = Visibility.Collapsed;
-        (Nav.ItemContainerGenerator.ContainerFromItem(Nav.SelectedItem) as UIElement)?.Focus();
-    }
-
-    private void OnOpenPalette(object sender, RoutedEventArgs e) => OpenPalette();
-
-    private void FilterPalette()
-    {
-        var words = Fold(PaletteQuery.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var items = PaletteItems().Where(i => words.All(w => i.Search.Contains(w))).ToList();
-        PaletteList.ItemsSource = items;
-        PaletteEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (items.Count > 0) PaletteList.SelectedIndex = 0;
-    }
-
-    private void OnPaletteQuery(object sender, System.Windows.Controls.TextChangedEventArgs e) => FilterPalette();
-
-    private void OnPaletteKey(object sender, KeyEventArgs e)
-    {
-        int n = PaletteList.Items.Count;
-        switch (e.Key)
-        {
-            case Key.Down when n > 0:
-                PaletteList.SelectedIndex = (PaletteList.SelectedIndex + 1) % n;
-                PaletteList.ScrollIntoView(PaletteList.SelectedItem);
-                e.Handled = true;
-                break;
-            case Key.Up when n > 0:
-                PaletteList.SelectedIndex = (PaletteList.SelectedIndex - 1 + n) % n;
-                PaletteList.ScrollIntoView(PaletteList.SelectedItem);
-                e.Handled = true;
-                break;
-            case Key.Enter:
-                RunPaletteSelection();
-                e.Handled = true;
-                break;
-        }
-    }
-
-    private void RunPaletteSelection()
-    {
-        if (PaletteList.SelectedItem is not PaletteItem item) return;
-        ClosePalette();
-        item.Run();
-    }
-
-    private void OnPaletteClick(object sender, MouseButtonEventArgs e) => RunPaletteSelection();
-
-    private void OnPaletteBackdrop(object sender, MouseButtonEventArgs e) => ClosePalette();
-
-    private void OnPaletteBox(object sender, MouseButtonEventArgs e) => e.Handled = true;
 
     // ---- seçim düzenleme ----
 

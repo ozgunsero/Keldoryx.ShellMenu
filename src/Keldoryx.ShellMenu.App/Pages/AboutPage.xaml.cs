@@ -40,7 +40,7 @@ public partial class AboutPage : PageBase
         ("Klasör", ["Klasör Boyutu Analizi", "Klasör Simgesi", "Klasör Rengi ve Açıklaması"]),
         ("Yol, pano ve doğrulama", ["Akıllı Yol Kopyalama", "İçeriği Panoya Kopyala", "Hash"]),
         ("Sistem", ["Yetkiler", "Öznitelikler", "Bağlantılar", "Terminal ve Araçlar", "Güvenlik ve Yönetici İşlemleri"]),
-        ("Uygulama", ["Günlük ve Geri Al", "Komut Paleti", "Sağ Tık Menüsü ve Dil", "Güncellemeler", "Görünüm"]),
+        ("Uygulama", ["Günlük ve Geri Al", "Hızlı Arama", "Sağ Tık Menüsü ve Dil", "Güncellemeler", "Görünüm"]),
     ];
 
     private static (int Order, string Group) GroupOf(Feature f)
@@ -191,11 +191,11 @@ public partial class AboutPage : PageBase
                 "Açıklama Explorer'da fareyle üzerine gelince görünür.",
                 "Önceki desktop.ini yedeklenir ve geri alınabilir.",
             ]),
-        new("\uE721", "Komut Paleti",
-            "Ctrl+K ile herhangi bir özelliğe hızla gidin.",
+        new("\uE721", "Hızlı Arama",
+            "Kenar çubuğundaki arama kutusuyla (Ctrl+K) herhangi bir özelliğe hızla gidin.",
             [
-                "Yazarken süzülür; Türkçe karakterler ve büyük/küçük harf yok sayılır.",
-                "Ok tuşları ve Enter ile seçilir, Esc ile kapanır.",
+                "Yazarken menü süzülür; Türkçe karakterler ve büyük/küçük harf yok sayılır.",
+                "Enter ilk sonucu açar, ↓ listeye geçer, Esc aramayı temizler.",
             ]),
         new("\uE700", "Sağ Tık Menüsü ve Dil",
             "Menü komutlarını ve arayüz dilini ayarlayın.",
@@ -229,7 +229,7 @@ public partial class AboutPage : PageBase
     public AboutPage()
     {
         InitializeComponent();
-        string version = Updater.CurrentVersion.ToString(3);
+        string version = Updater.CurrentVersion.ToString();
         VersionText.Text = Loc.T($"Sürüm {version}  •  .NET {Environment.Version}  •  {RuntimeInformation.OSDescription}");
         RepoText.Text = "github.com/" + Updater.Repository;
         Resources["KDetailsLabel"] = Loc.T("Ayrıntılar");

@@ -65,7 +65,8 @@ if ($Mode -eq 'Classic') {
 }
 else {
     [xml]$props = Get-Content (Join-Path $root 'Directory.Build.props') -Raw
-    $version = ($props.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1) + '.0'
+    $version = ($props.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+    $version = ($version + '.0.0.0').Split('.')[0..3] -join '.'   # MSIX dört parçalı sürüm ister
     $publisher = 'CN=Sero Teknoloji Keldoryx Dev'
 
     $stage = Join-Path ([IO.Path]::GetTempPath()) "Keldoryx.ShellMenu.pkg.$PID"

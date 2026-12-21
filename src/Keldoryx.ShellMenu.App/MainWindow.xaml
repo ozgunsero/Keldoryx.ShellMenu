@@ -31,21 +31,27 @@
         </StackPanel>
       </StackPanel>
 
-      <!-- Arama kutusu görünümlü düğme: komut paletini açar. -->
-      <Button x:Name="SearchButton" DockPanel.Dock="Top" Margin="0,0,0,12" Click="OnOpenPalette"
-              HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip="Özellik ara (Ctrl+K)"
-              AutomationProperties.Name="Özellik ara">
-        <DockPanel>
-          <TextBlock Style="{StaticResource KIcon}" Text="&#xE721;" FontSize="14" DockPanel.Dock="Left"
-                     Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-          <Border DockPanel.Dock="Right" CornerRadius="4" Padding="6,1" BorderThickness="1"
-                  BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <TextBlock Text="Ctrl+K" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-          </Border>
-          <TextBlock Text="Ara…" Margin="10,0,0,0" VerticalAlignment="Center"
-                     Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-        </DockPanel>
-      </Button>
+      <!-- Arama kutusu: yazdıkça kenar çubuğundaki özellikleri süzer (Ctrl+K odaklar). -->
+      <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+        <TextBox x:Name="SearchBox" Padding="34,6,64,6" VerticalContentAlignment="Center" MinHeight="34"
+                 TextChanged="OnSearchChanged" PreviewKeyDown="OnSearchKey"
+                 GotKeyboardFocus="OnSearchFocus" LostKeyboardFocus="OnSearchFocus"
+                 ToolTip="Özellik ara (Ctrl+K)" AutomationProperties.Name="Özellik ara" />
+        <TextBlock Style="{StaticResource KIcon}" Text="&#xE721;" FontSize="14" Margin="12,0,0,0" IsHitTestVisible="False"
+                   HorizontalAlignment="Left" VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <TextBlock x:Name="SearchPlaceholder" Text="Ara…" Margin="36,0,0,0" IsHitTestVisible="False"
+                   HorizontalAlignment="Left" VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Border x:Name="SearchShortcut" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0"
+                CornerRadius="4" Padding="6,1" BorderThickness="1" IsHitTestVisible="False"
+                BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+          <TextBlock Text="Ctrl+K" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+        </Border>
+      </Grid>
+
+      <TextBlock x:Name="NavEmpty" DockPanel.Dock="Top" Text="Eşleşen özellik yok." Visibility="Collapsed"
+                 Margin="12,4" Style="{StaticResource KSecondary}" />
 
       <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" Padding="0"
                ItemContainerStyle="{StaticResource KNavItem}"
@@ -181,62 +187,6 @@
                    AutomationProperties.LiveSetting="Polite" />
       </DockPanel>
     </Border>
-
-    <!-- ===== Komut paleti (Ctrl+K) ===== -->
-    <Grid x:Name="Palette" Grid.RowSpan="3" Grid.ColumnSpan="2" Visibility="Collapsed"
-          Background="{DynamicResource SmokeFillColorDefaultBrush}" MouseLeftButtonDown="OnPaletteBackdrop">
-      <Border Width="560" VerticalAlignment="Top" Margin="0,72,0,0" CornerRadius="10"
-              Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderThickness="1"
-              BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" MouseLeftButtonDown="OnPaletteBox">
-        <Border.Effect>
-          <DropShadowEffect BlurRadius="32" ShadowDepth="8" Direction="270" Opacity="0.2" />
-        </Border.Effect>
-        <DockPanel>
-          <DockPanel DockPanel.Dock="Top" Margin="16,12">
-            <TextBlock Style="{StaticResource KIcon}" Text="&#xE721;" Margin="0,0,12,0" DockPanel.Dock="Left"
-                       Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            <TextBox x:Name="PaletteQuery" TextChanged="OnPaletteQuery" PreviewKeyDown="OnPaletteKey" VerticalContentAlignment="Center"
-                     FontSize="15" AutomationProperties.Name="Özellik ara" />
-          </DockPanel>
-          <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" Padding="16,8"
-                  BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <TextBlock Style="{StaticResource KCaption}" Text="↑ ↓ gezin  ·  Enter aç  ·  Esc kapat" />
-          </Border>
-          <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
-            <Grid>
-              <ListBox x:Name="PaletteList" MaxHeight="360" BorderThickness="0" Background="Transparent" Margin="8,6"
-                       ItemContainerStyle="{StaticResource KNavItem}"
-                       MouseUp="OnPaletteClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemTemplate>
-                  <DataTemplate>
-                    <DockPanel Margin="0,4">
-                      <TextBlock DockPanel.Dock="Right" Text="{Binding Group}" Style="{StaticResource KCaption}"
-                                 VerticalAlignment="Center" Margin="12,0,0,0" />
-                      <Grid Width="20" Height="20">
-                        <Image Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality" />
-                        <TextBlock x:Name="Glyph" Style="{StaticResource KIcon}" Text="{Binding Glyph}" Visibility="Collapsed"
-                                   HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-                      </Grid>
-                      <TextBlock Text="{Binding Title}" Margin="12,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                    </DockPanel>
-                    <DataTemplate.Triggers>
-                      <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
-                        <Setter TargetName="Glyph" Property="Visibility" Value="Visible" />
-                      </DataTrigger>
-                      <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
-                        <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource KAccentBrush}" />
-                      </DataTrigger>
-                    </DataTemplate.Triggers>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-              <TextBlock x:Name="PaletteEmpty" Text="Eşleşen özellik yok." Visibility="Collapsed" Margin="16,18"
-                         Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
-            </Grid>
-          </Border>
-        </DockPanel>
-      </Border>
-    </Grid>
 
     <!-- ===== Sürükle-bırak göstergesi (yalnız görsel; bırakma altındaki öğelere gider) ===== -->
     <Grid x:Name="DropOverlay" Grid.RowSpan="3" Grid.ColumnSpan="2" Visibility="Collapsed" IsHitTestVisible="False"

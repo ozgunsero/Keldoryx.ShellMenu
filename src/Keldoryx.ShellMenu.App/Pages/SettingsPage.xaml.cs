@@ -141,8 +141,8 @@ public partial class SettingsPage : PageBase
         var last = AppHost.Settings.LastUpdateCheck;
         string lastText = last is { } l ? " " + Loc.F("Son denetim: {0}.", l.LocalDateTime.ToString("g")) : "";
         UpdateStatus.Text = (info is null
-            ? Loc.F("Sürüm {0} kullanıyorsunuz.", Updater.CurrentVersion.ToString(3)) + (Updater.CheckedThisSession ? " " + Loc.T("Güncel.") : "")
-            : Loc.F("Yeni sürüm hazır: {0} (kurulu: {1}).", info.LatestText, Updater.CurrentVersion.ToString(3))) + lastText;
+            ? Loc.F("Sürüm {0} kullanıyorsunuz.", Updater.CurrentVersion.ToString()) + (Updater.CheckedThisSession ? " " + Loc.T("Güncel.") : "")
+            : Loc.F("Yeni sürüm hazır: {0} (kurulu: {1}).", info.LatestText, Updater.CurrentVersion.ToString())) + lastText;
         var vis = info is null ? Visibility.Collapsed : Visibility.Visible;
         InstallButton.Visibility = NotesButton.Visibility = SkipButton.Visibility = vis;
         InstallButtonText.Text = info is null ? Loc.T("İndir ve kur") : Loc.F("{0} sürümünü indir ve kur", info.LatestText);
@@ -159,7 +159,7 @@ public partial class SettingsPage : PageBase
         try
         {
             var info = await Updater.CheckAsync();
-            if (info is null) Status($"Keldoryx güncel ({Updater.CurrentVersion.ToString(3)}).", StatusKind.Success);
+            if (info is null) Status($"Keldoryx güncel ({Updater.CurrentVersion.ToString()}).", StatusKind.Success);
             else Status($"Yeni sürüm bulundu: {info.LatestText}.", StatusKind.Info);
         }
         catch (Exception ex) when (ex is UpdateException or HttpRequestException or TaskCanceledException)

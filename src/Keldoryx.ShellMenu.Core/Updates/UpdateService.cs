@@ -102,7 +102,10 @@ public sealed class UpdateService
         return true;
     }
 
-    private static Version Normalize(Version v) => new(v.Major, v.Minor, Math.Max(v.Build, 0));
+    /// <summary>Üç parçaya indirger; dördüncü parça (ör. 1.5.0.1) yalnız sıfır değilse korunur.</summary>
+    private static Version Normalize(Version v) => v.Revision > 0
+        ? new(v.Major, v.Minor, Math.Max(v.Build, 0), v.Revision)
+        : new(v.Major, v.Minor, Math.Max(v.Build, 0));
 
     /// <summary>Release içinden Windows x64 paketini seçer.</summary>
     public static GitHubAsset? SelectPackage(GitHubRelease release)

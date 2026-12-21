@@ -25,7 +25,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidatePattern('^\d+\.\d+\.\d+$')] [string]$Version,
+    [ValidatePattern('^\d+\.\d+\.\d+(\.\d+)?$')] [string]$Version,
     [switch]$DryRun,
     [switch]$Prerelease,
     [switch]$SkipTests,
@@ -119,10 +119,10 @@ $versionFiles = @($propsPath, $rcPath)
 try {
     # ---- 2) Sürümü yaz ----
     Step 'Sürüm yazılıyor'
-    $n = $Version.Split('.')
+    $n = ($Version + '.0.0.0').Split('.')[0..3]   # dört parçalı: 1.5.0 -> 1.5.0.0, 1.5.0.1 aynen
     Edit-File $propsPath '<Version>[^<]+</Version>' "<Version>$Version</Version>"
-    Edit-File $rcPath '(FILEVERSION|PRODUCTVERSION) \d+,\d+,\d+,\d+' "`$1 $($n[0]),$($n[1]),$($n[2]),0"
-    Edit-File $rcPath '"(FileVersion|ProductVersion)", "[\d.]+"' "`"`$1`", `"$Version.0`""
+    Edit-File $rcPath '(FILEVERSION|PRODUCTVERSION) \d+,\d+,\d+,\d+' "`$1 $($n -join ',')"
+    Edit-File $rcPath '"(FileVersion|ProductVersion)", "[\d.]+"' "`"`$1`", `"$($n -join '.')`""
 
     # ---- 3) Derle ve test et ----
     $buildArgs = @{}
