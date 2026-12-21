@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+
+PackageIdentifier: SeroTeknoloji.KeldoryxShellMenu
+PackageVersion: 0.50.0
+PackageLocale: en-US
+Publisher: Sero Teknoloji
+PublisherUrl: https://github.com/ozgunsero
+PackageName: Keldoryx Shell Menu
+PackageUrl: https://github.com/ozgunsero/Keldoryx.ShellMenu
+License: Proprietary
+ShortDescription: Adds a "Special Features" entry with file and folder power tools to the Windows 11 right-click menu.
+Description: |-
+  Keldoryx Shell Menu adds a single entry to the Windows 11 right-click menu (optionally with a submenu) that opens a toolbox for the selected files and folders:
+  force delete, secure delete, who is locking a file, folder icons, permissions (ACL) with backup, path copy, SHA-256 and BLAKE3 hashing, bulk rename, file dates, folder size analysis, copying file contents to the clipboard, links, attributes, terminal launchers, and an operation log with undo.
+Tags:
+- context-menu
+- explorer
+- file-manager
+- force-delete
+- hash
+- rename
+- shell-extension
+- windows-11
+ReleaseNotesUrl: https://github.com/ozgunsero/Keldoryx.ShellMenu/releases/tag/v0.50.0
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0
