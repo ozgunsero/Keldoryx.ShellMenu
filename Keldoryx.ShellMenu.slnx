@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Keldoryx.ShellMenu.Core/Keldoryx.ShellMenu.Core.csproj" />
+    <Project Path="src/Keldoryx.ShellMenu.App/Keldoryx.ShellMenu.App.csproj" />
+    <Project Path="src/Keldoryx.ShellMenu.Elevated/Keldoryx.ShellMenu.Elevated.csproj" />
+    <Project Path="src/Keldoryx.ShellMenu.ShellExt/Keldoryx.ShellMenu.ShellExt.vcxproj" Id="b7c2a9e4-3f1d-4c8a-9e5b-6d2f1a0c7e31" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Keldoryx.ShellMenu.Core.Tests/Keldoryx.ShellMenu.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/packaging/">
+    <File Path="packaging/AppxManifest.xml" />
+    <File Path="scripts/register.ps1" />
+    <File Path="scripts/unregister.ps1" />
+    <File Path="build.ps1" />
+  </Folder>
+</Solution>

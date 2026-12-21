@@ -1,0 +1,25 @@
+using Keldoryx.ShellMenu.App.Infrastructure;
+
+namespace Keldoryx.ShellMenu.App;
+
+public static class Program
+{
+    [STAThread]
+    public static int Main(string[] args)
+    {
+        // Tek örnek: ikinci başlatma seçimini çalışan örneğe iletir ve hemen çıkar
+        // (Explorer'da art arda sağ tık > Özel Özellikler aynı pencereyi günceller).
+        using var instance = new SingleInstance("Keldoryx.ShellMenu.App");
+        if (!instance.IsPrimary)
+        {
+            return instance.ForwardToPrimary(args) ? 0 : 1;
+        }
+
+        var app = new App();
+        app.InitializeComponent();
+        instance.ArgumentsReceived += forwarded => app.Dispatcher.BeginInvoke(() => app.OnForwardedArguments(forwarded));
+        instance.StartListening();
+        app.StartupArgs = args;
+        return app.Run();
+    }
+}

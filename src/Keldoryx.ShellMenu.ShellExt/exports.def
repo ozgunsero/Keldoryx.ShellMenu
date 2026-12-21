@@ -1,0 +1,4 @@
+LIBRARY "Keldoryx.ShellMenu.ShellExt.dll"
+EXPORTS
+    DllGetClassObject PRIVATE
+    DllCanUnloadNow   PRIVATE

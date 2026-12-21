@@ -1,0 +1,52 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.HashPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Hash Hesapla ve Doğrula" />
+    <TextBlock Style="{StaticResource KHint}" Text="SHA-256 ve BLAKE3. Klasör seçilirse içindeki dosyalar (alt klasörler hariç) listelenir. .sha256 / .b3 kontrol dosyası seçerseniz içindeki tüm dosyalar doğrulanır." />
+    <WrapPanel Margin="0,0,0,8">
+      <RadioButton x:Name="AlgSha" Content="SHA-256" GroupName="alg" Margin="0,0,16,0" />
+      <RadioButton x:Name="AlgBlake" Content="BLAKE3" GroupName="alg" Margin="0,0,16,0" />
+      <Button Style="{StaticResource KAccentButton}" Content="Hesapla" Click="OnCompute" Margin="0,0,6,0" />
+      <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" />
+    </WrapPanel>
+    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" Maximum="1" />
+    <ListView x:Name="Results" MaxHeight="220">
+      <ListView.View>
+        <GridView>
+          <GridViewColumn Header="Dosya" Width="180" DisplayMemberBinding="{Binding Name}" />
+          <GridViewColumn Header="Hash" Width="300">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBox Text="{Binding Hash, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent" FontFamily="Cascadia Mono, Consolas" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Durum" Width="110">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+        </GridView>
+      </ListView.View>
+    </ListView>
+    <WrapPanel Margin="0,8,0,12">
+      <Button Content="Hash'leri kopyala" Click="OnCopy" Margin="0,0,6,0" />
+      <Button Content="Kontrol dosyası olarak kopyala" Click="OnCopyChecksum" Margin="0,0,6,0" />
+      <Button Content="Yan dosya yaz (.sha256 / .b3)" Click="OnSidecar" />
+    </WrapPanel>
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="Beklenen değerle doğrula" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="Doğrula" Click="OnVerify" Margin="6,0,0,0" />
+          <TextBox x:Name="Expected" FontFamily="Cascadia Mono, Consolas" ToolTip="Hash ya da 'hash  dosya' satırı yapıştırın" />
+        </DockPanel>
+        <TextBlock x:Name="VerifyText" Margin="0,6,0,0" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</local:PageBase>

@@ -1,0 +1,55 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.SettingsPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Ayarlar" />
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="Tema" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <WrapPanel>
+          <RadioButton x:Name="ThemeSystem" Content="Sistem (otomatik Gündüz/Gece)" GroupName="t" Margin="0,0,16,0" Checked="OnThemeChanged" />
+          <RadioButton x:Name="ThemeLight" Content="Açık" GroupName="t" Margin="0,0,16,0" Checked="OnThemeChanged" />
+          <RadioButton x:Name="ThemeDark" Content="Koyu" GroupName="t" Checked="OnThemeChanged" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="Vurgu rengi" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <ItemsControl x:Name="Accents">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Click="OnAccent" Tag="{Binding Choice}" Margin="0,0,8,8" Padding="8,6" ToolTip="{Binding Name}">
+                <StackPanel Orientation="Horizontal">
+                  <Border Width="28" Height="18" CornerRadius="4" Background="{Binding Swatch}" />
+                  <TextBlock Text="{Binding Name}" Margin="8,0,0,0" VerticalAlignment="Center" FontWeight="{Binding Weight}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="Davranış" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <CheckBox x:Name="ConfirmDelete" Content="Kalıcı silmeden önce onay iste" Checked="OnBehavior" Unchecked="OnBehavior" />
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource KCard}">
+      <DockPanel>
+        <Image Source="pack://application:,,,/Assets/logo.png" Width="72" Height="72" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="Keldoryx Shell Menu" FontSize="16" FontWeight="SemiBold" />
+          <TextBlock x:Name="VersionText" Opacity="0.75" />
+          <TextBlock Text="© Şero Teknoloji / Keldoryx" Opacity="0.75" />
+          <TextBlock x:Name="DataText" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </StackPanel>
+</local:PageBase>

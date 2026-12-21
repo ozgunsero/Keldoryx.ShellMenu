@@ -1,0 +1,62 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.LinksPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Symlink / Junction / Hard Link" />
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili öğenin bağlantı bilgisi, yeni bağlantı oluşturma ve kırık bağlantı taraması. Bağlantı kaldırmak hedefe asla dokunmaz." />
+
+    <Border Style="{StaticResource KCard}">
+      <ListView x:Name="InfoList" MaxHeight="150" BorderThickness="0">
+        <ListView.View>
+          <GridView>
+            <GridViewColumn Header="Öğe" Width="180" DisplayMemberBinding="{Binding Name}" />
+            <GridViewColumn Header="Tür" Width="170" DisplayMemberBinding="{Binding Kind}" />
+            <GridViewColumn Header="Hedef" Width="250" DisplayMemberBinding="{Binding Target}" />
+          </GridView>
+        </ListView.View>
+      </ListView>
+    </Border>
+
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="Bağlantı oluştur (hedef: seçili ilk öğe)" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <WrapPanel Margin="0,0,0,6">
+          <RadioButton x:Name="KindSym" Content="Sembolik bağlantı" GroupName="k" IsChecked="True" Margin="0,0,14,0" Checked="OnKindChanged" />
+          <RadioButton x:Name="KindJunction" Content="Junction (klasör)" GroupName="k" Margin="0,0,14,0" Checked="OnKindChanged" />
+          <RadioButton x:Name="KindHard" Content="Hard link (dosya)" GroupName="k" Checked="OnKindChanged" />
+        </WrapPanel>
+        <TextBlock x:Name="KindHint" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,6" />
+        <DockPanel Margin="0,0,0,6">
+          <TextBlock Text="Bağlantı yolu:" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <Button DockPanel.Dock="Right" Content="Konum…" Click="OnBrowseLink" Margin="6,0,0,0" />
+          <TextBox x:Name="LinkPath" />
+        </DockPanel>
+        <WrapPanel>
+          <CheckBox x:Name="Relative" Content="Göreli hedef (symlink)" Margin="0,0,14,0" VerticalAlignment="Center" />
+          <Button Style="{StaticResource KAccentButton}" Content="Oluştur" Click="OnCreate" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <WrapPanel Margin="0,0,0,6">
+          <TextBlock Text="Kırık bağlantılar" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+          <CheckBox x:Name="ScanRecursive" Content="Alt klasörlerde de ara" IsChecked="True" Margin="0,0,12,0" VerticalAlignment="Center" />
+          <Button Content="Seçili klasörleri tara" Click="OnScan" Margin="0,0,6,0" />
+          <Button Content="İşaretli kırık bağlantıları kaldır" Click="OnRemoveBroken" />
+        </WrapPanel>
+        <ListView x:Name="BrokenList" MaxHeight="160" SelectionMode="Extended">
+          <ListView.View>
+            <GridView>
+              <GridViewColumn Header="Bağlantı" Width="300" DisplayMemberBinding="{Binding Path}" />
+              <GridViewColumn Header="Tür" Width="120" DisplayMemberBinding="{Binding KindDisplay}" />
+              <GridViewColumn Header="Kayıp hedef" Width="200" DisplayMemberBinding="{Binding Target}" />
+            </GridView>
+          </ListView.View>
+        </ListView>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</local:PageBase>

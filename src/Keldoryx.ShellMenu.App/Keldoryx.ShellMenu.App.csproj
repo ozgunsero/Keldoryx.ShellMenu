@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Keldoryx.ShellMenu.App</RootNamespace>
+    <AssemblyName>Keldoryx.ShellMenu.App</AssemblyName>
+    <ApplicationIcon>..\..\packaging\Assets\keldoryx.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Keldoryx.ShellMenu.App.Program</StartupObject>
+    <AssemblyTitle>Keldoryx Shell Menu - Özel Özellikler</AssemblyTitle>
+    <OutputPath>$(KeldoryxBinDir)</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- WPF Fluent ThemeMode API'si .NET 10'da hâlâ deneysel işaretli. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="..\..\packaging\Assets\app-icon.png" Link="Assets\app-icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Keldoryx.ShellMenu.Core\Keldoryx.ShellMenu.Core.csproj" />
+    <ProjectReference Include="..\Keldoryx.ShellMenu.Elevated\Keldoryx.ShellMenu.Elevated.csproj">
+      <!-- Yalnızca derleme sırası; çıktı aynı klasöre düşer. -->
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+</Project>

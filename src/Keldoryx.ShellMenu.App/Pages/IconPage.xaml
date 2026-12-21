@@ -1,0 +1,42 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.IconPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Klasör Simgesini Değiştir" />
+    <TextBlock Style="{StaticResource KHint}" Text="desktop.ini yazılır (UTF-16, gizli+sistem), klasör salt okunur işaretlenir ve Explorer simge önbelleği yenilenir. Önceki durum yedeklenir; Günlük sayfasından geri alınabilir." />
+    <TextBlock x:Name="CurrentText" TextWrapping="Wrap" Margin="0,0,0,10" />
+
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <DockPanel Margin="0,0,0,8">
+          <Button DockPanel.Dock="Right" Content="Gözat…" Click="OnBrowse" Margin="6,0,0,0" />
+          <TextBox x:Name="IconFile" KeyDown="OnIconFileKey" ToolTip="ICO, DLL, EXE ya da ICL dosyası" />
+        </DockPanel>
+        <WrapPanel Margin="0,0,0,8">
+          <Button Content="shell32.dll" Click="OnPreset" Tag="%SystemRoot%\System32\shell32.dll" Margin="0,0,6,0" Padding="8,2" />
+          <Button Content="imageres.dll" Click="OnPreset" Tag="%SystemRoot%\System32\imageres.dll" Margin="0,0,6,0" Padding="8,2" />
+          <Button Content="ddores.dll" Click="OnPreset" Tag="%SystemRoot%\System32\ddores.dll" Margin="0,0,6,0" Padding="8,2" />
+          <Button Content="Keldoryx" Click="OnPresetSelf" Padding="8,2" />
+        </WrapPanel>
+        <ListBox x:Name="Icons" Height="220" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ListBox.ItemsPanel>
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Image Source="{Binding Image}" Width="32" Height="32" Margin="4" ToolTip="{Binding Index}" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="IconCount" Opacity="0.7" Margin="0,4,0,0" />
+      </StackPanel>
+    </Border>
+
+    <CheckBox x:Name="DeepRefresh" Content="Derin simge önbelleği yenilemesi (ie4uinit -show)" Margin="0,0,0,10" />
+    <StackPanel Orientation="Horizontal">
+      <Button Style="{StaticResource KAccentButton}" Content="Simgeyi uygula" Click="OnApply" />
+      <Button Content="Varsayılan simgeye dön" Margin="8,0,0,0" Click="OnClear" />
+    </StackPanel>
+  </StackPanel>
+</local:PageBase>

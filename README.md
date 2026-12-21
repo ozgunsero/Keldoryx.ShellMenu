@@ -1,0 +1,89 @@
+# Keldoryx Shell Menu — "Özel Özellikler"
+
+Şero Teknoloji / Keldoryx. Windows 11 Explorer sağ tık menüsüne **tek bir "Özel Özellikler"** girdisi ekler.
+Tıklandığında seçili dosya, klasör ve sürücüler kompakt bir yönetim penceresinde açılır.
+
+## Mimari
+
+```
+Explorer sağ tık
+   │  IExplorerCommand (COM, CLSID {7394CFC1-E3FC-4FD6-9153-F281A3186D9A})
+   ▼
+Keldoryx.ShellMenu.ShellExt.dll   C++20 / WRL, CRT statik bağlı, simge gömülü (~280 KB)
+   │  seçimi %TEMP%\Keldoryx\ShellMenu\sel-*.json dosyasına yazar
+   │  → Keldoryx.ShellMenu.App.exe --selection-file <json>
+   ▼
+Keldoryx.ShellMenu.App.exe         .NET 10 WPF (Fluent), tek örnek: Mutex + adlandırılmış kanal (CurrentUserOnly)
+   │  OperationRunner ile işlemi normal yetkide dener
+   │  erişim reddi → kullanıcı onayı → UAC
+   ▼
+Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 özeti, beyaz listeli işlemler
+   └─ hepsi aynı çekirdeği kullanır: Keldoryx.ShellMenu.Core (servisler, işlem günlüğü, geri alma)
+```
+
+| Proje | İçerik |
+|---|---|
+| `src/Keldoryx.ShellMenu.ShellExt` | `IExplorerCommand` + `IObjectWithSite`. Klasör arka planında da çalışır (etkin görünümün klasörünü alır). Sanal öğelerde (Denetim Masası vb.) gizlenir. |
+| `src/Keldoryx.ShellMenu.Core` | Delete, FolderIcon, Permission, Hash, Link, Attribute ve Launcher servisleri; `OperationRunner`, JSONL işlem günlüğü, geri alma, yükseltme protokolü. AOT uyumlu (`IsAotCompatible`, kaynak üretimli JSON). |
+| `src/Keldoryx.ShellMenu.App` | WPF Fluent arayüz. Sistem/Açık/Koyu tema (Sistem modu Windows Gündüz/Gece ayarını canlı izler); Turuncu / Mavi / Yeşil / Mor-Siyan / Windows aksanları. |
+| `src/Keldoryx.ShellMenu.Elevated` | UAC yardımcısı (`ElevatedHost`): istek dosyası onaydan sonra değiştirilirse reddeder. |
+| `tests/Keldoryx.ShellMenu.Core.Tests` | xUnit v3, 74 test (Microsoft.Testing.Platform). |
+| `packaging/` | Sparse MSIX manifesti ve logolar. Logolar `source/logo.webp` dosyasından, exe/DLL simgesi `source/app-icon.webp` dosyasından üretilir. |
+
+## Özellikler
+
+- **Silmeye Zorla:** Explorer'ın silemediği öğeleri kaldırır.
+  - Kilitli dosyalar: Restart Manager ile kilitleyen işlemi bulur, isteğe bağlı kapatır.
+  - ReadOnly, Hidden ve System öznitelikleri temizlenir.
+  - 260 karakteri aşan yollar ve sonu nokta/boşluk olan ya da `con`/`aux` gibi adlar `\\?\` ile silinir.
+  - "Erişim engellendi" durumunda yönetici modda sahiplik alınır, tam denetim verilir ve yeniden denenir.
+  - Kullanımdaki öğeler yeniden başlatmada silinmek üzere zamanlanabilir.
+  - Junction ve symlink hedeflerine asla inilmez.
+  - Kalıcı silmeden önce onay istenir; Geri Dönüşüm Kutusu seçeneği de var.
+- **Klasör Simgesi:** ICO/DLL/EXE seçici ve simge ızgarası. `desktop.ini` UTF-16 olarak, gizli+sistem öznitelikle yazılır ve diğer ayarlar korunur. Explorer'a bildirim gönderilir, isteğe bağlı `ie4uinit -show` çalıştırılır. Önceki durum yedeklenir ve geri alınabilir.
+- **Yetkiler:** Sahiplik alma (özyinelemeli, SeTakeOwnership). İzin ekleme/kaldırma, kalıtımı açma/kapatma ve varsayılana sıfırlama (`icacls /reset` benzeri). Her değişiklikten önce SDDL tabanlı ACL yedeği alınır; tek tıkla geri yüklenir.
+- **Akıllı Yol Kopyalama:** Windows, `/`, tırnaklı, `\\?\`, kaçışlı, WSL, `file://` ve yalnızca ad biçimleri.
+- **Hash:** SHA-256 ve BLAKE3 (akışlı, ilerlemeli, iptal edilebilir). Doğrulamada diğer algoritma da denenir. `sha256sum`/`b3sum` biçimli kontrol dosyaları okunur ve yan dosya yazılabilir.
+- **Bağlantılar:** Symlink (göreli seçeneğiyle), Junction (`FSCTL_SET_REPARSE_POINT`) ve Hard link. Bağlantı inceleme, hard link'in diğer adlarını listeleme, kırık bağlantı taraması ve kaldırma.
+- **Öznitelikler:** Üç durumlu Hidden/System/ReadOnly, özyinelemeli uygulama ve geri alma.
+- **Terminal / Araçlar:** Windows Terminal, PowerShell 7, Windows PowerShell, cmd ve VS Code; yönetici olarak açma seçeneği. Araç listesi `settings.json` içinden düzenlenir.
+- **Günlük ve Geri Al:** Tüm işlemler `%LOCALAPPDATA%\Keldoryx\ShellMenu\logs\operations.jsonl` dosyasına yazılır. Simge, ACL, öznitelik ve bağlantı işlemleri tek tıkla geri alınır.
+
+## Derleme
+
+Gereksinimler: .NET 10 SDK, Visual Studio 2026 (MSVC v145, "C++ ile masaüstü geliştirme") ve Windows SDK 10.0.26100.
+
+```powershell
+pwsh ./build.ps1                 # C++ + .NET + testler → artifacts\bin\Release
+pwsh ./build.ps1 -Register       # derle, test et, Classic kayıt
+```
+
+## Kayıt / kaldırma
+
+**Classic (önerilen geliştirme modu, yönetici gerekmez):** HKCU'ya COM sınıfı ve `*`, `Directory`, `Directory\Background`, `Drive` fiilleri yazılır. Windows 11'de girdi "Daha fazla seçenek göster" menüsünde görünür.
+
+```powershell
+pwsh scripts/register.ps1
+pwsh scripts/unregister.ps1 -Verify               # kalıntı kontrolüyle kaldır
+pwsh scripts/unregister.ps1 -RestartExplorer      # DLL Explorer'da yüklüyse kilidi bırak
+pwsh scripts/unregister.ps1 -RemoveUserData       # günlük, yedekler ve ayarları da sil
+```
+
+**Sparse MSIX (Windows 11'in yeni, üst seviye menüsü):** Paket kimliği gerekir. Windows imzasız paketlerde `Executable`'a izin vermediği için paket kendinden imzalı bir geliştirici sertifikasıyla imzalanır. Sertifikaya güven eklemek bir kez yönetici PowerShell'i gerektirir:
+
+```powershell
+pwsh scripts/register.ps1 -Mode Sparse -TrustCertificate
+```
+
+Üretimde paketi güvenilir bir kod imzalama sertifikasıyla imzalayın. `desktop5:ItemType` sürücüleri kapsamadığından sparse modda sürücü kökleri için klasik `Drive` fiili de kaydedilir.
+
+Dosyalar `%LOCALAPPDATA%\Programs\Keldoryx\ShellMenu` klasörüne kopyalanır. Böylece Explorer'ın yüklediği DLL derleme çıktısını kilitlemez. DLL Explorer'da yüklüyken yeniden derlemek için önce `unregister.ps1 -RestartExplorer` çalıştırın.
+
+## Komut satırı
+
+```powershell
+Keldoryx.ShellMenu.App.exe "C:\yol\bir" "D:\yol\iki"            # doğrudan yollar
+Keldoryx.ShellMenu.App.exe --selection-file sel.json --page hash   # shell eklentisinin kullandığı biçim
+```
+
+`--page` değerleri: `delete`, `icon`, `acl`, `path`, `hash`, `links`, `attrs`, `tools`, `log`, `settings`. Pencere açıkken yapılan ikinci başlatma, seçimi çalışan pencereye iletir.

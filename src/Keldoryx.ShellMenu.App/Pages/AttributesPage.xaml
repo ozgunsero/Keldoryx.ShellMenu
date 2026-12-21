@@ -1,0 +1,32 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.AttributesPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Dosya Öznitelikleri" />
+    <TextBlock Style="{StaticResource KHint}" Text="Kutular üç durumludur: işaretli = ekle, boş = kaldır, karışık (■) = dokunma. Uzun yollar (\\?\) desteklenir; önceki öznitelikler kaydedilir ve geri alınabilir." />
+    <Border Style="{StaticResource KCard}">
+      <ListView x:Name="ItemList" MaxHeight="180" BorderThickness="0">
+        <ListView.View>
+          <GridView>
+            <GridViewColumn Header="Öğe" Width="220" DisplayMemberBinding="{Binding Name}" />
+            <GridViewColumn Header="Öznitelikler" Width="220" DisplayMemberBinding="{Binding Attributes}" />
+            <GridViewColumn Header="Yol uzunluğu" Width="100" DisplayMemberBinding="{Binding Length}" />
+          </GridView>
+        </ListView.View>
+      </ListView>
+    </Border>
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <CheckBox x:Name="Hidden" IsThreeState="True" Content="Gizli (Hidden)" Margin="0,2" />
+        <CheckBox x:Name="SystemAttr" IsThreeState="True" Content="Sistem (System)" Margin="0,2" />
+        <CheckBox x:Name="ReadOnly" IsThreeState="True" Content="Salt okunur (ReadOnly)" Margin="0,2" />
+        <CheckBox x:Name="Recursive" Content="Klasörlerde tüm alt öğelere uygula" Margin="0,10,0,0" />
+      </StackPanel>
+    </Border>
+    <StackPanel Orientation="Horizontal">
+      <Button Style="{StaticResource KAccentButton}" Content="Uygula" Click="OnApply" />
+      <Button Content="Gizli + Sistem'i kaldır" Margin="8,0,0,0" Click="OnUnhide" ToolTip="Virüslerin gizlediği dosyaları kurtarmak için sık kullanılır" />
+    </StackPanel>
+  </StackPanel>
+</local:PageBase>

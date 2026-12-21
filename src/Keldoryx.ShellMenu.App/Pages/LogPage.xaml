@@ -1,0 +1,43 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.LogPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="İşlem Günlüğü ve Geri Al" />
+    <TextBlock Style="{StaticResource KHint}" Text="Tüm değişiklikler burada kaydedilir. Simge, yetki (ACL yedeği), öznitelik ve bağlantı işlemleri geri alınabilir; kalıcı silme geri alınamaz." />
+    <WrapPanel Margin="0,0,0,8">
+      <Button x:Name="UndoButton" Style="{StaticResource KAccentButton}" Click="OnUndo" IsEnabled="False" Margin="0,0,6,4">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource KIcon}" Text="&#xE7A7;" Margin="0,0,6,0" />
+          <TextBlock Text="Seçileni geri al" />
+        </StackPanel>
+      </Button>
+      <Button Content="Yenile" Click="OnRefresh" Margin="0,0,6,4" />
+      <Button Content="Günlük dosyasını aç" Click="OnOpenLog" Margin="0,0,6,4" />
+      <Button Content="Yedek klasörü" Click="OnOpenBackups" Margin="0,0,6,4" />
+      <CheckBox x:Name="OnlyUndoable" Content="Yalnızca geri alınabilenler" Checked="OnRefresh" Unchecked="OnRefresh" VerticalAlignment="Center" />
+    </WrapPanel>
+    <ListView x:Name="Records" Height="330" SelectionMode="Single" SelectionChanged="OnSelected">
+      <ListView.View>
+        <GridView>
+          <GridViewColumn Header="Zaman" Width="120" DisplayMemberBinding="{Binding Time}" />
+          <GridViewColumn Header="İşlem" Width="150" DisplayMemberBinding="{Binding Operation}" />
+          <GridViewColumn Header="Sonuç" Width="90">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Result}" Foreground="{Binding ResultBrush}" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Hedef / mesaj" Width="300">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Detail}" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+        </GridView>
+      </ListView.View>
+    </ListView>
+  </StackPanel>
+</local:PageBase>
