@@ -11,15 +11,7 @@
       "helpLink": "https://github.com/ozgunsero/Keldoryx.ShellMenu"
     },
     "prerequisites": [
-      {
-        "id": "dotnet-desktop-10",
-        "displayName": ".NET 10 Masaüstü Çalışma Zamanı",
-        "detectPath": "%ProgramFiles%\\dotnet\\shared\\Microsoft.WindowsDesktop.App",
-        "detectSubdirectoryPrefix": "10.",
-        "downloadUrl": "https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe",
-        "silentArguments": "/install /quiet /norestart",
-        "requiresAdmin": true
-      }
+      { "id": "dotnet-desktop-10" }
     ],
     "install": {
       "defaultInstallPath": "{LocalAppData}\\Programs\\Keldoryx\\ShellMenu",
