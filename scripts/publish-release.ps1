@@ -42,7 +42,7 @@ $rcPath = Join-Path $root 'src\Keldoryx.ShellMenu.ShellExt\resource.rc'
 $releaseDir = Join-Path $root 'artifacts\release'
 
 function Step([string]$m) { Write-Host "`n==> $m" -ForegroundColor Cyan }
-function Git { & git -C $root @args; if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') başarısız ($LASTEXITCODE)" } }
+function Git { & git.exe -C $root @args; if ($LASTEXITCODE -ne 0) { throw "git $($args -join ' ') başarısız ($LASTEXITCODE)" } }
 function Get-CurrentVersion {
     [xml]$p = Get-Content $propsPath -Raw
     $p.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1
