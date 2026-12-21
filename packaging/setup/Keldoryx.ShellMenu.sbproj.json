@@ -1,0 +1,103 @@
+{
+  "projectVersion": 3,
+  "manifest": {
+    "schemaVersion": 1,
+    "product": {
+      "name": "Keldoryx Shell Menu",
+      "publisher": "Şero Teknoloji",
+      "version": "__VERSION__",
+      "productCode": "921bc964-5b33-4e4f-82ea-dd0ae339f128",
+      "description": "Windows sağ tık menüsüne tek bir \"Özel Özellikler\" girdisi ekler: zorla silme, klasör simgesi, yetkiler, yol kopyalama, hash, bağlantılar, öznitelikler ve daha fazlası.",
+      "helpLink": "https://github.com/ozgunsero/Keldoryx.ShellMenu"
+    },
+    "install": {
+      "defaultInstallPath": "{LocalAppData}\\Programs\\Keldoryx\\ShellMenu",
+      "allowUserPathChange": true,
+      "mainExecutable": "Keldoryx.ShellMenu.App.exe",
+      "scope": "PerUser",
+      "architecture": "X64",
+      "registerInAddRemovePrograms": true,
+      "createUninstaller": true,
+      "createUninstallShortcut": true,
+      "offerRunAfterInstall": true,
+      "allowOverwriteExisting": true,
+      "allowPortableMode": false,
+      "closeRunningApplications": true,
+      "additionalProcessesToClose": [],
+      "postInstallCommands": [
+        { "fileName": "Keldoryx.ShellMenu.App.exe", "arguments": "--register", "timeoutSeconds": 180, "ignoreFailure": false }
+      ],
+      "preUninstallCommands": [
+        { "fileName": "Keldoryx.ShellMenu.App.exe", "arguments": "--unregister --release", "timeoutSeconds": 180, "ignoreFailure": true }
+      ]
+    },
+    "shortcuts": {
+      "offerDesktopShortcut": true,
+      "desktopShortcutDefaultChecked": false,
+      "offerStartMenuShortcut": true,
+      "startMenuShortcutDefaultChecked": true,
+      "startMenuFolderName": "Keldoryx",
+      "shortcutDisplayName": "Keldoryx Shell Menu"
+    },
+    "ui": {
+      "windowTitle": "Keldoryx Shell Menu Kurulumu",
+      "accentColor": "#7A4FD1",
+      "language": "tr",
+      "theme": {
+        "windowBackground": "#0E1020",
+        "headerBackground": "#0E1020",
+        "headerTitleColor": "#FFFFFF",
+        "headerSubtitleColor": "#C3B4E4",
+        "bodyTextColor": "#EFEAF9",
+        "mutedTextColor": "#A093BE",
+        "footerBackground": "#0A0C19",
+        "separatorColor": "#221C3A",
+        "accentColor": "#22C3E6",
+        "primaryButtonBackground": "#7A4FD1",
+        "primaryButtonForeground": "#FFFFFF",
+        "secondaryButtonBackground": "#191631",
+        "secondaryButtonForeground": "#E0D8F2",
+        "headerImageFit": "Cover",
+        "headerImageOverlay": true,
+        "headerOverlayOpacity": 35,
+        "fullBackgroundImageFit": "Cover",
+        "fullBackgroundOverlayOpacity": 16,
+        "transparentChrome": true,
+        "backgroundImageFit": "Cover",
+        "titleFontFamily": "Segoe UI Semibold",
+        "titleFontSize": 17,
+        "titleBold": true,
+        "bodyFontFamily": "Segoe UI",
+        "bodyFontSize": 9.75,
+        "windowWidth": 760,
+        "windowHeight": 560,
+        "headerHeight": 150,
+        "buttonStyle": "Flat",
+        "buttonCornerRadius": 6,
+        "buttonHeight": 34,
+        "buttonWidth": 112,
+        "showHeaderIcon": true
+      },
+      "screenshotsTitle": "Keldoryx Shell Menu'ye Göz Atın",
+      "screenshotsSubtitle": "Sağ tık > Özel Özellikler ile tek pencerede."
+    },
+    "payload": {
+      "compression": "Brotli"
+    }
+  },
+  "sourceDirectory": "__STAGE__",
+  "engineTemplatePath": "__ENGINE__",
+  "outputSetupPath": "__OUTPUT__",
+  "iconSourcePath": "__ROOT__\\packaging\\Assets\\keldoryx.ico",
+  "uninstallIconSourcePath": "__SB__\\assets\\uninstall.ico",
+  "setupIconSourcePath": "__ROOT__\\packaging\\Assets\\keldoryx.ico",
+  "screenshots": [
+    { "sourcePath": "__ROOT__\\docs\\screenshots\\silmeye-zorla.png", "caption": "Silmeye Zorla: Explorer'ın silemediği kilitli, uzun yollu ve korumalı öğeler" },
+    { "sourcePath": "__ROOT__\\docs\\screenshots\\ayarlar.png", "caption": "Gündüz/gece teması, vurgu renkleri ve GitHub'dan güncelleme" },
+    { "sourcePath": "__ROOT__\\docs\\screenshots\\hakkinda.png", "caption": "Tüm özelliklerin ayrıntılı açıklaması" }
+  ],
+  "themeImages": {
+    "fullBackgroundImage": "__SB__\\assets\\temalar\\05-mor-ufuk.png"
+  },
+  "excludePatterns": "*.pdb"
+}

@@ -104,3 +104,20 @@ Yeni sürüm yayımlamak için:
 2. İki yoldan birini kullanın:
    - Etiketleyip gönderin: `git tag v1.1.0; git push origin v1.1.0`. GitHub Actions paketi derleyip release'i oluşturur.
    - Ya da yerelde: `pwsh scripts/package-release.ps1 -Publish` (gh CLI gerekir).
+
+## Kurulum paketi (Setup.exe)
+
+Son kullanıcı için tek dosyalık kurulum paketi, Setup Builder ile üretilir:
+
+```powershell
+pwsh scripts/build-setup.ps1            # derle, paketle: artifacts\release\Keldoryx.ShellMenu-<sürüm>-Setup.exe
+pwsh scripts/build-setup.ps1 -Upload    # Setup.exe'yi mevcut v<sürüm> release'ine de yükle
+```
+
+- **Kurulum yeri ve yetki:** Kurulum kullanıcıya özeldir: `%LOCALAPPDATA%\Programs\Keldoryx\ShellMenu`. Yönetici izni gerekmez. Güncelleyici de bu klasöre yönetici izni olmadan yazabilir.
+- **Kurulumdan sonra:** `Keldoryx.ShellMenu.App.exe --register` menüyü kaydeder. Paket içinde imzalı sparse paket (`Keldoryx.ShellMenu.Sparse.msix`) varsa ve imzası bu makinede güvenilirse girdi Windows 11'in yeni menüsünde üst seviyede görünür. Yoksa klasik menüye ("Daha fazla seçenek göster") kaydolur.
+- **Kaldırmadan önce:** `--unregister --release` kaydı siler. Explorer'ın kilitli tuttuğu DLL'i kurulum klasöründen çıkarır; böylece klasör tamamen silinir.
+- **Sessiz kurulum:** `Keldoryx.ShellMenu-<sürüm>-Setup.exe /silent [--dir=<klasör>]`
+- **Sessiz kaldırma:** `"%LOCALAPPDATA%\Programs\Keldoryx\ShellMenu\Uninstall.exe" --uninstall /silent`
+- **Setup Builder'ın yeri:** Betik Setup Builder'ı bu deponun yanındaki `SetupBuilder` klasöründe arar. Başka bir yerdeyse `-SetupBuilderDir` parametresini ya da `KELDORYX_SETUPBUILDER` ortam değişkenini kullanın.
+- **.NET gereksinimi:** Uygulama .NET 10 Desktop Runtime gerektirir. Kurulum motoru bağımsızdır, ama uygulamanın kendisi çalışma zamanını içermez.

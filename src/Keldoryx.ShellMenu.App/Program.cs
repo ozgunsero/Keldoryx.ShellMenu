@@ -10,6 +10,9 @@ public static class Program
         // Güncelleme: hazırlık klasöründen başlatılan yeni sürüm dosyaları uygular ve çıkar (tek örnek kilidine girmez).
         if (Updater.IsApplyMode(args)) return Updater.RunApplyMode(args);
 
+        // Kurulum paketi: menü kaydı / kaydı kaldırma (pencere açmaz, tek örnek kilidine girmez).
+        if (RegistrationCommands.IsRequested(args)) return RegistrationCommands.Run(args);
+
         // Tek örnek: ikinci başlatma seçimini çalışan örneğe iletir ve hemen çıkar
         // (Explorer'da art arda sağ tık > Özel Özellikler aynı pencereyi günceller).
         using var instance = new SingleInstance("Keldoryx.ShellMenu.App");

@@ -20,7 +20,11 @@ param(
     [switch]$SkipBuild,
     [string]$PlatformToolset,
     [switch]$Publish,
-    [switch]$Prerelease
+    [switch]$Prerelease,
+    # Hazırlık klasörünü (artifacts\release\pkg) silme; kurulum paketi betiği bunu kaynak olarak kullanır.
+    [switch]$KeepStage,
+    # İmzalı sparse paket (Windows 11 üst menü) üretme.
+    [switch]$NoSparse
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -47,6 +51,36 @@ $exclude = '.pdb', '.exp', '.lib', '.ilk', '.iobj', '.ipdb'
 Get-ChildItem $bin -File | Where-Object { $_.Extension -notin $exclude } | Copy-Item -Destination $stage
 Copy-Item (Join-Path $root 'packaging\Assets\*.png') (Join-Path $stage 'Assets')
 
+# İmzalı sparse paket: kurulumda Windows 11'in yeni menüsüne üst seviye girdi için
+# (Keldoryx.ShellMenu.App.exe --register onu bulursa kullanır). Geliştirici sertifikası
+# (register.ps1 -Mode Sparse ile oluşur) ve Windows SDK yoksa atlanır; uygulama klasik menüye kaydolur.
+if (-not $NoSparse) {
+    . (Join-Path $PSScriptRoot 'common.ps1')
+    $publisher = 'CN=Sero Teknoloji Keldoryx Dev'
+    $cert = Get-ChildItem Cert:\CurrentUser\My -ErrorAction SilentlyContinue |
+        Where-Object { $_.Subject -eq $publisher -and $_.HasPrivateKey -and $_.NotAfter -gt (Get-Date) } | Select-Object -First 1
+    try {
+        if (-not $cert) { throw "imzalama sertifikası ($publisher) yok" }
+        $pkgDir = Join-Path $outDir 'sparse'
+        Remove-Item $pkgDir -Recurse -Force -ErrorAction SilentlyContinue
+        New-Item -ItemType Directory -Force (Join-Path $pkgDir 'Assets') | Out-Null
+        $manifest = (Get-Content (Join-Path $root 'packaging\AppxManifest.xml') -Raw -Encoding UTF8).
+            Replace('__PUBLISHER__', [Security.SecurityElement]::Escape($publisher)).Replace('__VERSION__', '1.0.0.0')
+        [IO.File]::WriteAllText((Join-Path $pkgDir 'AppxManifest.xml'), $manifest, [Text.UTF8Encoding]::new($false))
+        Copy-Item (Join-Path $root 'packaging\Assets\*.png') (Join-Path $pkgDir 'Assets')
+        $msix = Join-Path $stage 'Keldoryx.ShellMenu.Sparse.msix'
+        & (Get-SdkTool 'makeappx.exe') pack /d $pkgDir /p $msix /nv /o | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "makeappx başarısız ($LASTEXITCODE)" }
+        & (Get-SdkTool 'signtool.exe') sign /fd SHA256 /sha1 $cert.Thumbprint /s My $msix | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "signtool başarısız ($LASTEXITCODE)" }
+        Remove-Item $pkgDir -Recurse -Force
+        Write-Host "Sparse paket imzalandı: $(Split-Path $msix -Leaf)"
+    } catch {
+        Remove-Item (Join-Path $stage 'Keldoryx.ShellMenu.Sparse.msix') -ErrorAction SilentlyContinue
+        Write-Warning "Sparse paket atlandı ($($_.Exception.Message)). Menü klasik modda kaydolur."
+    }
+}
+
 $required = 'Keldoryx.ShellMenu.App.exe', 'Keldoryx.ShellMenu.Core.dll', 'Keldoryx.ShellMenu.Elevated.exe', 'Keldoryx.ShellMenu.ShellExt.dll'
 $missing = $required | Where-Object { -not (Test-Path (Join-Path $stage $_)) }
 if ($missing) { throw "Paket eksik: $($missing -join ', ')" }
@@ -57,7 +91,7 @@ Remove-Item $zip, "$zip.sha256" -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
 $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
 [IO.File]::WriteAllText("$zip.sha256", "$hash  $name`n", [Text.UTF8Encoding]::new($false))
-Remove-Item $stage -Recurse -Force
+if (-not $KeepStage) { Remove-Item $stage -Recurse -Force }
 
 Write-Host "Paket: $zip"
 Write-Host "SHA-256: $hash"
