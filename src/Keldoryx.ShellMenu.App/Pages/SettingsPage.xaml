@@ -41,15 +41,34 @@
       </StackPanel>
     </Border>
     <Border Style="{StaticResource KCard}">
-      <DockPanel>
-        <Image Source="pack://application:,,,/Assets/logo.png" Width="72" Height="72" Margin="0,0,14,0" RenderOptions.BitmapScalingMode="HighQuality" />
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="Keldoryx Shell Menu" FontSize="16" FontWeight="SemiBold" />
-          <TextBlock x:Name="VersionText" Opacity="0.75" />
-          <TextBlock Text="© Şero Teknoloji / Keldoryx" Opacity="0.75" />
-          <TextBlock x:Name="DataText" Opacity="0.6" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
-        </StackPanel>
-      </DockPanel>
+      <StackPanel>
+        <DockPanel Margin="0,0,0,6">
+          <TextBlock Text="Güncellemeler" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock x:Name="RepoText" Opacity="0.6" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        </DockPanel>
+        <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <WrapPanel>
+          <Button x:Name="CheckButton" Style="{StaticResource KAccentButton}" Click="OnCheckUpdates" Margin="0,0,8,8" Padding="12,6">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" Foreground="{DynamicResource KAccentForegroundBrush}" />
+              <TextBlock Text="Güncellemeleri denetle" Margin="8,0,0,0" Foreground="{DynamicResource KAccentForegroundBrush}" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="InstallButton" Visibility="Collapsed" Click="OnInstallUpdate" Margin="0,0,8,8" Padding="12,6">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE896;" />
+              <TextBlock x:Name="InstallButtonText" Text="İndir ve kur" Margin="8,0,0,0" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="NotesButton" Visibility="Collapsed" Content="Sürüm sayfası" Click="OnReleasePage" Margin="0,0,8,8" Padding="12,6" />
+          <Button x:Name="SkipButton" Visibility="Collapsed" Content="Bu sürümü atla" Click="OnSkipVersion" Margin="0,0,8,8" Padding="12,6" />
+        </WrapPanel>
+        <ProgressBar x:Name="UpdateProgress" Height="4" Maximum="1" Visibility="Collapsed" Margin="0,0,0,8" />
+        <TextBox x:Name="ReleaseNotes" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="140"
+                 VerticalScrollBarVisibility="Auto" Margin="0,0,0,8" FontSize="12" />
+        <CheckBox x:Name="AutoCheck" Content="Açılışta günde bir kez otomatik denetle" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
+        <CheckBox x:Name="Prerelease" Content="Ön sürümleri (beta) de dahil et" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
+      </StackPanel>
     </Border>
   </StackPanel>
 </local:PageBase>

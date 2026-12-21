@@ -14,7 +14,9 @@ param(
     [ValidateSet('Release', 'Debug')] [string]$Configuration = 'Release',
     [switch]$SkipTests,
     [switch]$Register,
-    [ValidateSet('Classic', 'Sparse')] [string]$Mode = 'Classic'
+    [ValidateSet('Classic', 'Sparse')] [string]$Mode = 'Classic',
+    # Varsayılan v145 (VS 2026). GitHub Actions'taki VS 2022 için: -PlatformToolset v143
+    [string]$PlatformToolset
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
@@ -24,12 +26,13 @@ function Step([string]$m) { Write-Host "`n==> $m" -ForegroundColor Cyan }
 Step 'MSBuild bulunuyor'
 $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-if (-not $vs) { throw 'C++ (MSVC v145) araç takımı yüklü Visual Studio bulunamadı.' }
+if (-not $vs) { throw 'C++ (MSVC) araç takımı yüklü Visual Studio bulunamadı.' }
 $msbuild = Join-Path $vs 'MSBuild\Current\Bin\amd64\MSBuild.exe'
 
 Step "Shell eklentisi (C++/WRL, $Configuration|x64)"
+$toolsetArg = if ($PlatformToolset) { "/p:PlatformToolset=$PlatformToolset" } else { $null }
 & $msbuild (Join-Path $root 'src\Keldoryx.ShellMenu.ShellExt\Keldoryx.ShellMenu.ShellExt.vcxproj') `
-    /p:Configuration=$Configuration /p:Platform=x64 /nologo /v:m /m
+    /p:Configuration=$Configuration /p:Platform=x64 /nologo /v:m /m $toolsetArg
 if ($LASTEXITCODE -ne 0) {
     throw "Shell eklentisi derlenemedi. DLL Explorer'da yüklüyse: pwsh scripts/unregister.ps1 -RestartExplorer"
 }

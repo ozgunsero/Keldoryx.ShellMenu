@@ -47,6 +47,8 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
 - **Bağlantılar:** Symlink (göreli seçeneğiyle), Junction (`FSCTL_SET_REPARSE_POINT`) ve Hard link. Bağlantı inceleme, hard link'in diğer adlarını listeleme, kırık bağlantı taraması ve kaldırma.
 - **Öznitelikler:** Üç durumlu Hidden/System/ReadOnly, özyinelemeli uygulama ve geri alma.
 - **Terminal / Araçlar:** Windows Terminal, PowerShell 7, Windows PowerShell, cmd ve VS Code; yönetici olarak açma seçeneği. Araç listesi `settings.json` içinden düzenlenir.
+- **Güncellemeler:** GitHub Releases üzerinden. Açılışta günde bir kez otomatik denetim ve Ayarlar > Güncellemeler bölümünde "Güncellemeleri denetle" düğmesi. İndirilen paketin SHA-256 özeti doğrulanmadan kurulmaz.
+- **Hakkında:** Tüm özelliklerin ayrıntılı açıklaması, sürüm ve kurulum bilgileri.
 - **Günlük ve Geri Al:** Tüm işlemler `%LOCALAPPDATA%\Keldoryx\ShellMenu\logs\operations.jsonl` dosyasına yazılır. Simge, ACL, öznitelik ve bağlantı işlemleri tek tıkla geri alınır.
 
 ## Derleme
@@ -87,3 +89,18 @@ Keldoryx.ShellMenu.App.exe --selection-file sel.json --page hash   # shell eklen
 ```
 
 `--page` değerleri: `delete`, `icon`, `acl`, `path`, `hash`, `links`, `attrs`, `tools`, `log`, `settings`. Pencere açıkken yapılan ikinci başlatma, seçimi çalışan pencereye iletir.
+
+## Güncellemeler ve sürüm yayımlama
+
+Uygulama `github.com/ozgunsero/Keldoryx.ShellMenu` deposunun en son sürümünü denetler. Release'te `Keldoryx.ShellMenu-<sürüm>-win-x64.zip` paketi ve özeti (GitHub varlık özeti ya da `.sha256` yan dosyası) bulunmalıdır.
+
+Güncelleme akışı:
+1. Paket `%TEMP%\Keldoryx\ShellMenu\updates` altına indirilir, özeti doğrulanır ve açılır.
+2. Pencere kapanır. Paketteki yeni sürüm dosyaları kurulum klasörüne kopyalar ve uygulamayı yeniden açar.
+3. Explorer'ın yüklediği menü DLL'inin üzerine yazılamaz. Bu yüzden eski DLL yeniden adlandırılıp kenara alınır; yeni menü Explorer yeniden başlayınca devreye girer. Kenara alınan dosya sonraki açılışta silinir.
+
+Yeni sürüm yayımlamak için:
+1. `Directory.Build.props` içindeki `<Version>` değerini artırıp commit edin.
+2. İki yoldan birini kullanın:
+   - Etiketleyip gönderin: `git tag v1.1.0; git push origin v1.1.0`. GitHub Actions paketi derleyip release'i oluşturur.
+   - Ya da yerelde: `pwsh scripts/package-release.ps1 -Publish` (gh CLI gerekir).

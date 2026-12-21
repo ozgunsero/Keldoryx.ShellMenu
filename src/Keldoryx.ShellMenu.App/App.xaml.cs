@@ -20,6 +20,13 @@ public partial class App : Application
         window.LoadSelection(SelectionPayload.FromArgs(StartupArgs));
         if (PageArg(StartupArgs) is { } page) window.Navigate(page);
         window.Show();
+
+        Updater.AvailableChanged += () => Dispatcher.BeginInvoke(() => window.ShowUpdateBadge(Updater.Available));
+        if (Updater.PostUpdateMessage(StartupArgs) is { } updated)
+            window.SetStatus(updated, StatusKind.Success);
+        else
+            _ = Updater.CheckOnStartupAsync();
+        Updater.CleanupInBackground();
     }
 
     public void OnForwardedArguments(string[] args)

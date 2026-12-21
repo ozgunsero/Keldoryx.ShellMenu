@@ -33,6 +33,7 @@ public partial class MainWindow : Window
             new("tools", "Terminal / Araçlar", "", () => new ToolsPage()),
             new("log", "Günlük ve Geri Al", "", () => new LogPage()),
             new("settings", "Ayarlar", "", () => new SettingsPage()),
+            new("about", "Hakkında", "\uE946", () => new AboutPage()),
         };
         ElevatedBadge.Visibility = Privileges.IsElevated ? Visibility.Visible : Visibility.Collapsed;
         Nav.SelectedIndex = 0;
@@ -81,6 +82,17 @@ public partial class MainWindow : Window
             _ => ("", (Brush)FindResource("KAccentBrush")),
         };
     }
+
+    public void ShowUpdateBadge(Keldoryx.ShellMenu.Core.Updates.UpdateInfo? info)
+    {
+        UpdateBadge.Visibility = info is null ? Visibility.Collapsed : Visibility.Visible;
+        if (info is null) return;
+        UpdateBadgeText.Text = $"Güncelleme: {info.LatestText}";
+        UpdateBadge.ToolTip = $"Keldoryx {info.LatestText} yayımlandı — Ayarlar > Güncellemeler";
+        SetStatus($"Yeni sürüm var: {info.LatestText}. Ayarlar > Güncellemeler bölümünden kurabilirsiniz.");
+    }
+
+    private void OnUpdateBadge(object sender, RoutedEventArgs e) => Navigate("settings");
 
     public void Navigate(string key)
     {

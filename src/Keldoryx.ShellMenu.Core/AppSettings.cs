@@ -16,6 +16,13 @@ public sealed class AppSettings
     public bool ConfirmPermanentDelete { get; set; } = true;
     public List<ToolDefinition> Tools { get; set; } = LauncherService.DefaultTools();
 
+    // Güncellemeler (GitHub Releases)
+    public string UpdateRepository { get; set; } = Updates.UpdateService.DefaultRepository;
+    public bool CheckUpdatesOnStartup { get; set; } = true;
+    public bool IncludePrereleases { get; set; }
+    public DateTimeOffset? LastUpdateCheck { get; set; }
+    public string? SkippedVersion { get; set; }
+
     public static AppSettings Load(string file)
     {
         try

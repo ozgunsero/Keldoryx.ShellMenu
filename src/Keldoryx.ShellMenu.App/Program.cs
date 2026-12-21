@@ -7,6 +7,9 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Güncelleme: hazırlık klasöründen başlatılan yeni sürüm dosyaları uygular ve çıkar (tek örnek kilidine girmez).
+        if (Updater.IsApplyMode(args)) return Updater.RunApplyMode(args);
+
         // Tek örnek: ikinci başlatma seçimini çalışan örneğe iletir ve hemen çıkar
         // (Explorer'da art arda sağ tık > Özel Özellikler aynı pencereyi günceller).
         using var instance = new SingleInstance("Keldoryx.ShellMenu.App");

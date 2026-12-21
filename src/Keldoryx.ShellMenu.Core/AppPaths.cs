@@ -17,6 +17,7 @@ public sealed class AppPaths
     public string IconBackupDir => Path.Combine(Root, "backups", "icon");
     public string SettingsFile => Path.Combine(Root, "settings.json");
     public string TempDir => Path.Combine(Path.GetTempPath(), "Keldoryx", "ShellMenu");
+    public string UpdatesDir => Path.Combine(TempDir, "updates");
 
     public string EnsureDir(string dir)
     {

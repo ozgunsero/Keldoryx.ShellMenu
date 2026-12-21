@@ -1,0 +1,64 @@
+name: Derleme ve sürüm
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      # Yerelde VS 2026 (v145) kullanılır; barındırılan çalıştırıcıdaki Visual Studio'nun araç takımı seçilir.
+      - name: Derle ve test et
+        shell: pwsh
+        run: ./build.ps1 -PlatformToolset v143
+
+      - name: Güncelleme paketini üret
+        shell: pwsh
+        run: ./scripts/package-release.ps1 -SkipBuild
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keldoryx-shellmenu
+          path: artifacts/release/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: keldoryx-shellmenu
+          path: dist
+
+      - name: Etiket sürümle eşleşiyor mu
+        run: |
+          version=$(grep -oP '(?<=<Version>)[^<]+' Directory.Build.props)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "Etiket $GITHUB_REF_NAME, Directory.Build.props sürümü $version ile eşleşmiyor." >&2
+            exit 1
+          fi
+
+      - name: Release oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.sha256 \
+            --title "Keldoryx Shell Menu ${GITHUB_REF_NAME#v}" --generate-notes

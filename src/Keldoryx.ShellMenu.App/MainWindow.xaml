@@ -23,6 +23,13 @@
         <Image Source="pack://application:,,,/Assets/logo.png" Width="44" Height="44" Margin="0,0,12,0"
                RenderOptions.BitmapScalingMode="HighQuality" DockPanel.Dock="Left" />
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="UpdateBadge" Visibility="Collapsed" Style="{StaticResource KAccentButton}" Click="OnUpdateBadge"
+                  Margin="0,0,8,0" Padding="10,4">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE896;" Foreground="{DynamicResource KAccentForegroundBrush}" />
+              <TextBlock x:Name="UpdateBadgeText" Margin="6,0,0,0" FontSize="12" Foreground="{DynamicResource KAccentForegroundBrush}" />
+            </StackPanel>
+          </Button>
           <Border x:Name="ElevatedBadge" Visibility="Collapsed" CornerRadius="4" Padding="6,2" Margin="0,0,8,0"
                   Background="{DynamicResource KWarningBrush}">
             <TextBlock Text="Yönetici" Foreground="White" FontSize="11" FontWeight="SemiBold" />
