@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.10.0.schema.json
+
+PackageIdentifier: SeroTeknoloji.KeldoryxShellMenu
+PackageVersion: 1.1.1
+PackageLocale: tr-TR
+Publisher: Şero Teknoloji
+PackageName: Keldoryx Shell Menu
+License: MIT
+ShortDescription: Windows 11 sağ tık menüsüne dosya ve klasörler için güçlü araçlar içeren "Özel Özellikler" girdisi ekler.
+ManifestType: locale
+ManifestVersion: 1.10.0
