@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Keldoryx.ShellMenu.App.Infrastructure;
 using Keldoryx.ShellMenu.Core;
+using Keldoryx.ShellMenu.Core.Localization;
 using Keldoryx.ShellMenu.Core.Operations;
 
 namespace Keldoryx.ShellMenu.App.Pages;
@@ -61,19 +62,19 @@ public abstract class PageBase : UserControl
         if (!r.Success && r.Errors.Count > 0)
         {
             string details = string.Join(Environment.NewLine, r.Errors.Take(12));
-            if (r.Errors.Count > 12) details += $"{Environment.NewLine}… ve {r.Errors.Count - 12} hata daha (Günlük sayfasına bakın).";
-            MessageBox.Show(Main, $"{r.Message}{Environment.NewLine}{Environment.NewLine}{details}", "İşlem tamamlanamadı",
+            if (r.Errors.Count > 12) details += Environment.NewLine + Loc.F("… ve {0} hata daha (Günlük sayfasına bakın).", r.Errors.Count - 12);
+            MessageBox.Show(Main, $"{Loc.T(r.Message)}{Environment.NewLine}{Environment.NewLine}{details}", Loc.T("İşlem tamamlanamadı"),
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
     protected bool Confirm(string message, string title, MessageBoxImage image = MessageBoxImage.Question)
-        => MessageBox.Show(Main, message, title, MessageBoxButton.YesNo, image, MessageBoxResult.No) == MessageBoxResult.Yes;
+        => MessageBox.Show(Main, Loc.T(message), Loc.T(title), MessageBoxButton.YesNo, image, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     protected bool RequireSelection(IReadOnlyCollection<string> items, string what)
     {
         if (items.Count > 0) return true;
-        Status($"Önce {what} seçin (Explorer'da sağ tık ya da üstteki ekle düğmeleri).", StatusKind.Warning);
+        Status(Loc.F("Önce {0} seçin (Explorer'da sağ tık ya da üstteki ekle düğmeleri).", Loc.T(what)), StatusKind.Warning);
         return false;
     }
 

@@ -21,11 +21,11 @@ public partial class AttributesPage : PageBase
             {
                 var a = File.GetAttributes(PathUtil.ToLongPath(p));
                 states.Add(a);
-                return new Row(name, Describe(a), p.Length >= 260 ? $"{p.Length} (uzun)" : p.Length.ToString());
+                return new Row(name, Describe(a), p.Length >= 260 ? Loc.F("{0} (uzun)", p.Length) : p.Length.ToString());
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return new Row(name, "Okunamadı", p.Length.ToString());
+                return new Row(name, Loc.T("Okunamadı"), p.Length.ToString());
             }
         }).ToList();
 
@@ -53,7 +53,7 @@ public partial class AttributesPage : PageBase
         if (a.HasFlag(FileAttributes.ReparsePoint)) parts.Add("Bağlantı");
         if (a.HasFlag(FileAttributes.Compressed)) parts.Add("Sıkıştırılmış");
         if (a.HasFlag(FileAttributes.Encrypted)) parts.Add("Şifreli");
-        return parts.Count == 0 ? "Normal" : string.Join(", ", parts);
+        return parts.Count == 0 ? Loc.T("Normal") : string.Join(", ", parts.Select(Loc.T));
     }
 
     private async void OnApply(object sender, RoutedEventArgs e) => await Apply(Hidden.IsChecked, SystemAttr.IsChecked, ReadOnly.IsChecked);

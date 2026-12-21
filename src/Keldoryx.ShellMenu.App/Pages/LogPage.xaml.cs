@@ -37,9 +37,9 @@ public partial class LogPage : PageBase
 
         Records.ItemsSource = records.Take(1000).Select(r =>
         {
-            string result = r.IsUndone ? "Geri alındı" : r.Success ? (r.CanUndo ? "Başarılı ↺" : "Başarılı") : "Hata";
+            string result = Loc.T(r.IsUndone ? "Geri alındı" : r.Success ? (r.CanUndo ? "Başarılı ↺" : "Başarılı") : "Hata");
             Brush brush = r.IsUndone ? muted : r.Success ? ok : bad;
-            string op = Ops.Display(r.Operation) + (r.Elevated ? " 🛡" : "");
+            string op = Loc.T(Ops.Display(r.Operation)) + (r.Elevated ? " 🛡" : "");
             string targets = string.Join(", ", r.Targets.Take(3).Select(t => Path.GetFileName(t.TrimEnd('\\')) is { Length: > 0 } n ? n : t));
             string summary = string.IsNullOrEmpty(targets) ? r.Message ?? "" : $"{targets} — {r.Message}";
             string detail = $"{r.Time:G}\n{string.Join("\n", r.Targets)}\n{r.Message}";

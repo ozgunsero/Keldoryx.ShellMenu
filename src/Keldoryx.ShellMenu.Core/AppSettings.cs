@@ -16,6 +16,16 @@ public sealed class AppSettings
     public bool ConfirmPermanentDelete { get; set; } = true;
     public List<ToolDefinition> Tools { get; set; } = LauncherService.DefaultTools();
 
+    /// <summary>Arayüz dili: "auto" (Windows diline göre), "tr" ya da "en".</summary>
+    public string Language { get; set; } = Localization.Loc.Auto;
+
+    // Sağ tık menüsü: alt menü ve komut sırası / görünürlüğü
+    public bool MenuSubmenu { get; set; } = true;
+    public List<Menu.MenuItemSetting> MenuItems { get; set; } = Menu.MenuCatalog.Defaults();
+
+    // Güvenli silme
+    public int SecureDeletePasses { get; set; } = 1;
+
     // Güncellemeler (GitHub Releases)
     public string UpdateRepository { get; set; } = Updates.UpdateService.DefaultRepository;
     public bool CheckUpdatesOnStartup { get; set; } = true;

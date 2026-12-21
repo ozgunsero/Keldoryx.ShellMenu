@@ -27,7 +27,7 @@ public partial class PermissionsPage : PageBase
     public PermissionsPage()
     {
         InitializeComponent();
-        Rights.ItemsSource = RightOptions.Select(r => r.Name).ToList();
+        Rights.ItemsSource = RightOptions.Select(r => Loc.T(r.Name)).ToList();
         Rights.SelectedIndex = 0;
         string me = WindowsIdentity.GetCurrent().Name;
         Identity.ItemsSource = new[] { me, "Herkes", "Users", "Administrators", "Authenticated Users", "SYSTEM" };
@@ -38,7 +38,7 @@ public partial class PermissionsPage : PageBase
     {
         Target.ItemsSource = Paths.ToList();
         Target.SelectedIndex = Paths.Count > 0 ? 0 : -1;
-        if (Paths.Count == 0) { OwnerText.Text = "Bir dosya veya klasör seçin."; Entries.ItemsSource = null; }
+        if (Paths.Count == 0) { OwnerText.Text = Loc.T("Bir dosya veya klasör seçin."); Entries.ItemsSource = null; }
     }
 
     private void OnTargetChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => Refresh();
@@ -51,12 +51,12 @@ public partial class PermissionsPage : PageBase
         try
         {
             var s = _svc.Read(path);
-            OwnerText.Text = $"Sahip: {s.Owner ?? "?"}   •   Kalıtım: {(s.InheritanceEnabled ? "açık" : "kapalı")}   •   {s.Entries.Count} kural";
-            Entries.ItemsSource = s.Entries.Select(e => new EntryRow(e.Identity, e.Sid, e.TypeDisplay, e.RightsDisplay, e.IsInherited ? "Evet" : "Hayır")).ToList();
+            OwnerText.Text = Loc.T($"Sahip: {s.Owner ?? "?"}   •   Kalıtım: {(s.InheritanceEnabled ? "açık" : "kapalı")}   •   {s.Entries.Count} kural");
+            Entries.ItemsSource = s.Entries.Select(e => new EntryRow(e.Identity, e.Sid, Loc.T(e.TypeDisplay), Loc.T(e.RightsDisplay), Loc.T(e.IsInherited ? "Evet" : "Hayır"))).ToList();
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or PrivilegeNotHeldException)
         {
-            OwnerText.Text = $"İzinler okunamadı: {ex.Message}. 'Sahipliği al' ile erişim kazanabilirsiniz.";
+            OwnerText.Text = Loc.F("İzinler okunamadı: {0}. 'Sahipliği al' ile erişim kazanabilirsiniz.", ex.Message);
             Entries.ItemsSource = null;
         }
     }
@@ -134,9 +134,9 @@ public partial class PermissionsPage : PageBase
     {
         var dlg = new OpenFileDialog
         {
-            Title = "ACL yedeği seç",
+            Title = Loc.T("ACL yedeği seç"),
             InitialDirectory = AppHost.Paths.EnsureDir(AppHost.Paths.AclBackupDir),
-            Filter = "ACL yedeği (*.json)|*.json",
+            Filter = Loc.T("ACL yedeği (*.json)|*.json"),
         };
         if (dlg.ShowDialog(Main) != true) return;
         var backup = PermissionService.LoadBackup(dlg.FileName);

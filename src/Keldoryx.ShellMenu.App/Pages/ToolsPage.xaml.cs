@@ -16,11 +16,11 @@ public partial class ToolsPage : PageBase
 
     protected override void OnSelectionChanged()
     {
-        DirText.Text = $"Çalışma klasörü: {LauncherService.ResolveWorkingDirectory(Paths)}";
+        DirText.Text = Loc.F("Çalışma klasörü: {0}", LauncherService.ResolveWorkingDirectory(Paths));
         ToolList.ItemsSource = AppHost.Settings.Tools.Select(t =>
         {
             bool ok = LauncherService.IsAvailable(t);
-            return new ToolRow(t, t.Name, ok ? $"{t.FileName} {t.Arguments}" : $"{t.FileName} bulunamadı", t.Glyph ?? "", ok);
+            return new ToolRow(t, t.Name, ok ? $"{t.FileName} {t.Arguments}" : Loc.F("{0} bulunamadı", t.FileName), t.Glyph ?? "", ok);
         }).ToList();
     }
 

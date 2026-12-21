@@ -61,15 +61,15 @@ public partial class DeletePage : PageBase
         {
             Path = a.Path,
             Name = Path.GetFileName(a.Path.TrimEnd('\\')) is { Length: > 0 } n ? n : a.Path,
-            Kind = !a.Exists ? "—" : a.IsReparsePoint ? "Bağlantı" : a.IsDirectory ? "Klasör" : "Dosya",
+            Kind = !a.Exists ? "—" : a.IsReparsePoint ? Loc.T("Bağlantı") : a.IsDirectory ? Loc.T("Klasör") : Loc.T("Dosya"),
             Content = !a.Exists ? "" : a.IsDirectory && !a.IsReparsePoint
-                ? $"{a.FileCount} dosya, {FormatSize(a.TotalBytes)}{(a.ScanTruncated ? "+" : "")}"
+                ? Loc.T($"{a.FileCount} dosya, ") + $"{FormatSize(a.TotalBytes)}{(a.ScanTruncated ? "+" : "")}"
                 : FormatSize(a.TotalBytes),
-            State = !a.Exists ? "Bulunamadı"
+            State = Loc.T(!a.Exists ? "Bulunamadı"
                 : a.LockedFileCount > 0 ? $"{a.LockedFileCount} kilitli dosya"
                 : HasBlockingAttrs(a.Attributes) ? "Korumalı öznitelikler (temizlenecek)"
                 : PathUtil.Format(a.Path, PathFormat.Windows).Length >= 260 ? "Uzun yol (\\\\?\\ ile silinecek)"
-                : "Silinebilir",
+                : "Silinebilir"),
             StateBrush = a.Exists && (a.LockedFileCount > 0 || HasBlockingAttrs(a.Attributes)) ? warn : ok,
             Detail = a.Path,
         }).ToList();
@@ -77,8 +77,8 @@ public partial class DeletePage : PageBase
         var lockers = analysis.SelectMany(a => a.Lockers).DistinctBy(l => l.ProcessId).ToList();
         if (lockers.Count > 0)
         {
-            LockersText.Text = "Kullanan programlar: " + string.Join(", ", lockers.Select(l => $"{l.Name} (PID {l.ProcessId}{(l.ServiceName is null ? "" : ", hizmet " + l.ServiceName)})")) +
-                               ". 'Dosyayı kullanan programları kapat' seçeneğiyle kapatılabilir.";
+            LockersText.Text = Loc.T("Kullanan programlar: ") + string.Join(", ", lockers.Select(l => $"{l.Name} (PID {l.ProcessId}{(l.ServiceName is null ? "" : ", " + Loc.T("hizmet") + " " + l.ServiceName)})")) +
+                               Loc.T(". 'Dosyayı kullanan programları kapat' seçeneğiyle kapatılabilir.");
             LockersText.Visibility = Visibility.Visible;
             OptCloseLockers.IsChecked = false;
         }
@@ -94,7 +94,7 @@ public partial class DeletePage : PageBase
         (a & (FileAttributes.ReadOnly | FileAttributes.System | FileAttributes.Hidden)) != 0;
 
     private void OnRecycleChanged(object sender, RoutedEventArgs e)
-        => DeleteButtonText.Text = OptRecycle.IsChecked == true ? "Geri Dönüşüm Kutusu'na gönder" : "Kalıcı olarak zorla sil";
+        => DeleteButtonText.Text = Loc.T(OptRecycle.IsChecked == true ? "Geri Dönüşüm Kutusu'na gönder" : "Kalıcı olarak zorla sil");
 
     private void OnDelete(object sender, RoutedEventArgs e) => _ = DeleteAsync(forceElevated: OptReboot.IsChecked == true);
 
@@ -142,7 +142,7 @@ public partial class DeletePage : PageBase
             var remaining = Paths.Where(p => !gone.Contains(p)).ToList();
             if (remaining.Count != Paths.Count) Main.LoadSelection(new SelectionPayload { Paths = remaining });
             if (d.Items.Any(i => i.Status == DeleteStatus.ScheduledOnReboot))
-                MessageBox.Show(Main, "Bazı öğeler kullanımda olduğundan bilgisayar yeniden başlatıldığında silinecek.", "Yeniden başlatmada silinecek",
+                MessageBox.Show(Main, Core.Localization.Loc.T("Bazı öğeler kullanımda olduğundan bilgisayar yeniden başlatıldığında silinecek."), Core.Localization.Loc.T("Yeniden başlatmada silinecek"),
                     MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }

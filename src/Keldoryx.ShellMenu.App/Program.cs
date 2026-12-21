@@ -7,6 +7,8 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        Core.Localization.Loc.SetLanguage(AppHost.Settings.Language);
+
         // Güncelleme: hazırlık klasöründen başlatılan yeni sürüm dosyaları uygular ve çıkar (tek örnek kilidine girmez).
         if (Updater.IsApplyMode(args)) return Updater.RunApplyMode(args);
 

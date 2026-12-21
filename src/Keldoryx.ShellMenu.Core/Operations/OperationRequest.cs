@@ -68,12 +68,15 @@ public static class Ops
     public const string LinkJunction = "link.junction";
     public const string LinkHard = "link.hardlink";
     public const string LinkRemove = "link.remove";
+    public const string RenameBatch = "rename.batch";
+    public const string SecureDelete = "delete.secure";
+    public const string DatesSet = "dates.set";
     public const string Undo = "undo";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>
     {
         Delete, IconSet, IconClear, AclTakeOwnership, AclGrant, AclRemove, AclInheritance, AclReset, AclRestore,
-        AttributesSet, LinkSymbolic, LinkJunction, LinkHard, LinkRemove, Undo,
+        AttributesSet, LinkSymbolic, LinkJunction, LinkHard, LinkRemove, RenameBatch, SecureDelete, DatesSet, Undo,
     };
 
     public static string Display(string op) => op switch
@@ -92,6 +95,9 @@ public static class Ops
         LinkJunction => "Junction oluştur",
         LinkHard => "Hard link oluştur",
         LinkRemove => "Bağlantıyı kaldır",
+        RenameBatch => "Toplu yeniden adlandır",
+        SecureDelete => "Güvenli sil",
+        DatesSet => "Dosya tarihlerini değiştir",
         Undo => "Geri al",
         _ => op,
     };

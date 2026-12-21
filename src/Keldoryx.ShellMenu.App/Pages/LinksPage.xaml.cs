@@ -34,7 +34,7 @@ public partial class LinksPage : PageBase
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return new InfoRow(name, "Okunamadı", ex.Message);
+                return new InfoRow(name, Loc.T("Okunamadı"), ex.Message);
             }
         }).ToList();
         SuggestLinkPath();
@@ -49,9 +49,9 @@ public partial class LinksPage : PageBase
     private void UpdateKindHint()
     {
         if (KindHint is null) return;
-        KindHint.Text = KindJunction.IsChecked == true ? "Yalnızca yerel klasörler; yetki gerektirmez."
+        KindHint.Text = Loc.T(KindJunction.IsChecked == true ? "Yalnızca yerel klasörler; yetki gerektirmez."
             : KindHard.IsChecked == true ? "Yalnızca aynı birimdeki dosyalar; veri iki ad arasında paylaşılır."
-            : "Dosya veya klasör, ağ yolu olabilir. Geliştirici Modu kapalıysa yönetici yetkisi gerekir.";
+            : "Dosya veya klasör, ağ yolu olabilir. Geliştirici Modu kapalıysa yönetici yetkisi gerekir.");
         if (Relative is not null) Relative.IsEnabled = KindSym.IsChecked == true;
     }
 
@@ -64,12 +64,12 @@ public partial class LinksPage : PageBase
         if (parent is null || name.Length == 0) { LinkPath.Text = ""; return; }
         string ext = Directory.Exists(target) ? "" : Path.GetExtension(name);
         string stem = Directory.Exists(target) ? name : Path.GetFileNameWithoutExtension(name);
-        LinkPath.Text = Path.Combine(parent, $"{stem} - Bağlantı{ext}");
+        LinkPath.Text = Path.Combine(parent, $"{stem} - {Loc.T("Bağlantı")}{ext}");
     }
 
     private void OnBrowseLink(object sender, RoutedEventArgs e)
     {
-        var dlg = new OpenFolderDialog { Title = "Bağlantının oluşturulacağı klasör" };
+        var dlg = new OpenFolderDialog { Title = Loc.T("Bağlantının oluşturulacağı klasör") };
         if (dlg.ShowDialog(Main) != true) return;
         string name = Path.GetFileName(LinkPath.Text) is { Length: > 0 } n ? n : "Bağlantı";
         LinkPath.Text = Path.Combine(dlg.FolderName, name);

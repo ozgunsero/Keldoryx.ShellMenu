@@ -1,0 +1,29 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.LocksPage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Dosyayı Kim Kilitliyor?" />
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili dosyaları (klasörlerde içindeki dosyaları) kullanan programları Windows Yeniden Başlatma Yöneticisi ile bulur. Programı düzgünce kapatabilir ya da işlemi sonlandırabilirsiniz; kaydedilmemiş veriler kaybolabilir." />
+    <WrapPanel Margin="0,0,0,8">
+      <Button x:Name="ScanButton" Style="{StaticResource KAccentButton}" Content="Yeniden tara" Click="OnScan" Margin="0,0,6,0" />
+      <Button Content="Seçili programı kapat" Click="OnClose" Margin="0,0,6,0" ToolTip="Restart Manager ile kapatma isteği gönderir" />
+      <Button Style="{StaticResource KDangerButton}" Content="İşlemi sonlandır" Click="OnKill" Margin="0,0,6,0" Foreground="White" />
+      <Button Content="Silmeye Zorla sayfasına git" Click="OnGoDelete" />
+    </WrapPanel>
+    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" />
+    <TextBlock x:Name="Summary" TextWrapping="Wrap" Margin="0,0,0,8" FontWeight="SemiBold" />
+    <ListView x:Name="Processes" MaxHeight="240">
+      <ListView.View>
+        <GridView>
+          <GridViewColumn Header="Program" Width="230" DisplayMemberBinding="{Binding Name}" />
+          <GridViewColumn Header="PID" Width="70" DisplayMemberBinding="{Binding ProcessId}" />
+          <GridViewColumn Header="Hizmet" Width="120" DisplayMemberBinding="{Binding Service}" />
+          <GridViewColumn Header="Yol" Width="300" DisplayMemberBinding="{Binding ExePath}" />
+        </GridView>
+      </ListView.View>
+    </ListView>
+    <TextBlock Text="Kilitli dosyalar" FontWeight="SemiBold" Margin="0,12,0,4" />
+    <ListBox x:Name="LockedFiles" MaxHeight="160" />
+  </StackPanel>
+</local:PageBase>

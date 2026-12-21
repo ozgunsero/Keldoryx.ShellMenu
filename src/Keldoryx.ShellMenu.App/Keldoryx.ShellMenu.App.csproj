@@ -25,4 +25,7 @@
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>
+  <ItemGroup>
+    <Using Include="Keldoryx.ShellMenu.Core.Localization" />
+  </ItemGroup>
 </Project>

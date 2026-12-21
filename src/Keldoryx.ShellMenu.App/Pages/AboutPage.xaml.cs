@@ -81,6 +81,50 @@ public partial class AboutPage : PageBase
                 "Simge, yetki (ACL), öznitelik ve bağlantı işlemleri geri alınabilir.",
                 "Günlük JSONL olarak saklanır; yedekler veri klasöründedir.",
             ]),
+        new("\uE72E", "Güvenli Silme",
+            "Dosyaların üzerine rastgele veri yazıp adlarını gizleyerek siler.",
+            [
+                "1, 3 ya da 7 geçiş; Geri Dönüşüm Kutusu kullanılmaz.",
+                "Junction ve sembolik bağlantıların hedefine dokunulmaz.",
+                "SSD'lerde etkisi sınırlıdır (aşınma dengeleme, TRIM); orada BitLocker önerilir.",
+            ]),
+        new("\uE9F5", "Dosyayı Kim Kilitliyor?",
+            "Seçili dosyaları kullanan programları Restart Manager ile listeler.",
+            [
+                "Program adı, PID, hizmet ve dosya yolu.",
+                "Seçili programa kapatma isteği gönderme ya da işlemi sonlandırma.",
+            ]),
+        new("\uEB05", "Klasör Boyutu Analizi",
+            "Alt klasörleri ve en büyük dosyaları boyuta göre sıralar.",
+            [
+                "Oran çubukları, dosya ve klasör sayıları; çift tıkla alt klasöre inme.",
+                "Bağlantıların hedeflerine inmez, erişilemeyen klasörleri atlar.",
+            ]),
+        new("\uE8AC", "Toplu Yeniden Adlandırma",
+            "Kalıp, bul/değiştir ve sıra numarasıyla çok sayıda öğeyi yeniden adlandırır.",
+            [
+                "{name}, {n:3}, {date:yyyyMMdd}, {parent} gibi belirteçler; düzenli ifade desteği.",
+                "Canlı önizleme ve çakışma denetimi; ad değiş tokuşu güvenle yapılır.",
+                "İşlem tek tıkla geri alınabilir.",
+            ]),
+        new("\uE787", "Dosya Tarihleri",
+            "Oluşturulma, değiştirilme ve erişim tarihlerini toplu değiştirir.",
+            [
+                "Yalnızca işaretli tarihler değişir; alt öğelere de uygulanabilir.",
+                "Eski tarihler kaydedilir ve geri alınabilir.",
+            ]),
+        new("\uE77F", "İçeriği Panoya Kopyala",
+            "Metin dosyasının içeriğini ya da resmi açmadan panoya kopyalar.",
+            [
+                "UTF-8, UTF-16 ve Türkçe ANSI kodlamaları tanınır.",
+                "Birden çok metin dosyası art arda, isteğe bağlı başlıklarla eklenir.",
+            ]),
+        new("\uE700", "Sağ Tık Menüsü ve Dil",
+            "Menü komutlarını ve arayüz dilini ayarlayın.",
+            [
+                "Komutlar alt menüde gösterilebilir; hangilerinin görüneceği ve sırası Ayarlar'dan seçilir.",
+                "Türkçe ve İngilizce arayüz; otomatik seçenek Windows dilini izler.",
+            ]),
         new("", "Güvenlik ve Yönetici İşlemleri",
             "Yönetici yetkisi yalnızca gerektiğinde ve sizin onayınızla istenir.",
             [
@@ -108,17 +152,20 @@ public partial class AboutPage : PageBase
     {
         InitializeComponent();
         string version = Updater.CurrentVersion.ToString(3);
-        VersionText.Text = $"Sürüm {version}  •  .NET {Environment.Version}  •  {RuntimeInformation.OSDescription}";
+        VersionText.Text = Loc.T($"Sürüm {version}  •  .NET {Environment.Version}  •  {RuntimeInformation.OSDescription}");
         RepoText.Text = "github.com/" + Updater.Repository;
-        Features.ItemsSource = AllFeatures;
-        TechText.Text = string.Join(Environment.NewLine,
-        [
+        Features.ItemsSource = AllFeatures.Select(f => f with
+        {
+            Title = Loc.T(f.Title), Summary = Loc.T(f.Summary), Points = f.Points.Select(Loc.T).ToList(),
+        }).ToList();
+        TechText.Text = string.Join(Environment.NewLine, new[]
+        {
             "Menü eklentisi: IExplorerCommand (C++/WRL), Windows 11 yeni menüsü için sparse MSIX, klasik menü için HKCU kaydı.",
             $"Uygulama: .NET {Environment.Version.Major} WPF (Fluent), tek örnek, yönetici yardımcısı Keldoryx.ShellMenu.Elevated.",
             $"Kurulum klasörü: {Updater.InstallDir.TrimEnd('\\')}",
             $"Veri klasörü: {AppHost.Paths.Root}",
-            $"Yönetici olarak çalışıyor: {(Privileges.IsElevated ? "evet" : "hayır")}",
-        ]);
+            $"Yönetici olarak çalışıyor: {(Privileges.IsElevated ? Loc.T("evet") : Loc.T("hayır"))}",
+        }.Select(Loc.T));
     }
 
     private void OnGitHub(object sender, RoutedEventArgs e)

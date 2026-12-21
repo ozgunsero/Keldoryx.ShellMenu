@@ -27,11 +27,11 @@ public partial class IconPage : PageBase
     protected override void OnSelectionChanged()
     {
         var folders = Folders;
-        if (folders.Count == 0) { CurrentText.Text = "Bu özellik için bir veya daha fazla klasör seçin."; return; }
+        if (folders.Count == 0) { CurrentText.Text = Loc.T("Bu özellik için bir veya daha fazla klasör seçin."); return; }
         var info = _svc.Get(folders[0]);
-        CurrentText.Text = folders.Count == 1
+        CurrentText.Text = Loc.T(folders.Count == 1
             ? $"Klasör: {folders[0]}\nGeçerli simge: {info.IconResource ?? "varsayılan"}"
-            : $"{folders.Count} klasör seçili. İlki: {folders[0]} (simge: {info.IconResource ?? "varsayılan"})";
+            : $"{folders.Count} klasör seçili. İlki: {folders[0]} (simge: {info.IconResource ?? "varsayılan"})");
     }
 
     private void OnPreset(object sender, RoutedEventArgs e)
@@ -50,8 +50,8 @@ public partial class IconPage : PageBase
     {
         var dlg = new OpenFileDialog
         {
-            Title = "Simge kaynağı seç",
-            Filter = "Simge kaynakları (*.ico;*.dll;*.exe;*.icl)|*.ico;*.dll;*.exe;*.icl|Tüm dosyalar|*.*",
+            Title = Loc.T("Simge kaynağı seç"),
+            Filter = Loc.T("Simge kaynakları (*.ico;*.dll;*.exe;*.icl)|*.ico;*.dll;*.exe;*.icl|Tüm dosyalar|*.*"),
         };
         if (dlg.ShowDialog(Main) != true) return;
         IconFile.Text = dlg.FileName;
@@ -86,7 +86,7 @@ public partial class IconPage : PageBase
         }
         Icons.ItemsSource = items;
         if (items.Count > 0) Icons.SelectedIndex = 0;
-        IconCount.Text = count == 0 ? "Bu dosyada simge bulunamadı." : $"{count} simge{(count > max ? $" (ilk {max} gösteriliyor)" : "")}";
+        IconCount.Text = count == 0 ? Loc.T("Bu dosyada simge bulunamadı.") : Loc.F("{0} simge", count) + (count > max ? Loc.F(" (ilk {0} gösteriliyor)", max) : "");
     }
 
     private async void OnApply(object sender, RoutedEventArgs e)

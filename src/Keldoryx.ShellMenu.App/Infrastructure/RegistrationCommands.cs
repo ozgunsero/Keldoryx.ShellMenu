@@ -31,10 +31,13 @@ public static class RegistrationCommands
             {
                 // --release yalnızca kaldırıcıdan gelir: imza sertifikasına verilen güven de geri alınır.
                 ShellRegistration.Default.Unregister(installDir, releaseInstallDir: Has("--release"), removeTrust: Has("--release"));
+                if (Has("--release")) Core.Menu.ShellMenuConfig.Default.Remove();
                 Log($"Kayıt kaldırıldı: {installDir}");
                 return 0;
             }
 
+            // Menü düzeni önce yazılsın: klasik kayıt alt menü değerini buna göre ekler.
+            MenuSync.TryApply(AppHost.Settings);
             var result = ShellRegistration.Default.Register(installDir, trySparse: !Has("--classic"));
             Log(result.Mode == RegistrationMode.Sparse
                 ? $"Kaydedildi (Windows 11 üst menü, sparse paket): {installDir}"

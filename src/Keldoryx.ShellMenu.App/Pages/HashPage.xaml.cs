@@ -103,7 +103,7 @@ public partial class HashPage : PageBase
         {
             foreach (var row in _rows)
             {
-                row.State = "Hesaplanıyor…";
+                row.State = Loc.T("Hesaplanıyor…");
                 row.StateBrush = null;
                 int index = done;
                 var progress = new Progress<double>(v => Progress.Value = (index + v) / _rows.Count);
@@ -111,12 +111,12 @@ public partial class HashPage : PageBase
                 {
                     row.Hash = await _svc.ComputeAsync(row.Path, alg, progress, _cts.Token);
                     if (row.Expected is null) { row.State = HashService.DisplayName(alg); }
-                    else if (row.Expected == row.Hash) { row.State = "Eşleşti"; row.StateBrush = ok; }
-                    else { row.State = "EŞLEŞMEDİ"; row.StateBrush = bad; mismatches++; }
+                    else if (row.Expected == row.Hash) { row.State = Loc.T("Eşleşti"); row.StateBrush = ok; }
+                    else { row.State = Loc.T("EŞLEŞMEDİ"); row.StateBrush = bad; mismatches++; }
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
-                    row.State = "Okunamadı";
+                    row.State = Loc.T("Okunamadı");
                     row.StateBrush = bad;
                     row.Hash = ex.Message;
                 }
@@ -164,7 +164,7 @@ public partial class HashPage : PageBase
         foreach (var r in files)
         {
             try { await _svc.WriteSidecarAsync(r.Path, Algorithm); written++; }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { r.State = "Yazılamadı"; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { r.State = Loc.T("Yazılamadı"); }
         }
         Status($"{written} yan dosya yazıldı ({HashService.Extension(Algorithm)}).", StatusKind.Success);
     }
@@ -181,15 +181,15 @@ public partial class HashPage : PageBase
             if (r.Match)
             {
                 VerifyText.Foreground = (Brush)FindResource("KSuccessBrush");
-                VerifyText.Text = r.MatchedAlgorithm == Algorithm
+                VerifyText.Text = Loc.T(r.MatchedAlgorithm == Algorithm
                     ? $"✓ {target.Name}: {HashService.DisplayName(Algorithm)} eşleşti."
-                    : $"✓ {target.Name}: değer {HashService.DisplayName(r.MatchedAlgorithm!.Value)} ile eşleşti (seçili algoritma değil).";
+                    : $"✓ {target.Name}: değer {HashService.DisplayName(r.MatchedAlgorithm!.Value)} ile eşleşti (seçili algoritma değil).");
                 Status("Doğrulama başarılı.", StatusKind.Success);
             }
             else
             {
                 VerifyText.Foreground = (Brush)FindResource("KDangerBrush");
-                VerifyText.Text = $"✗ {target.Name}: eşleşmedi. Hesaplanan {HashService.DisplayName(Algorithm)}: {r.ComputedSelected}";
+                VerifyText.Text = Loc.T($"✗ {target.Name}: eşleşmedi. Hesaplanan {HashService.DisplayName(Algorithm)}: {r.ComputedSelected}");
                 Status("Hash eşleşmedi.", StatusKind.Error);
             }
         }

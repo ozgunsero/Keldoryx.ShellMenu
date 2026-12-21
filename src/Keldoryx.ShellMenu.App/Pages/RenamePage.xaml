@@ -1,0 +1,82 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.RenamePage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Toplu Yeniden Adlandırma" />
+    <TextBlock Style="{StaticResource KHint}" Text="Kalıp uzantısız ada uygulanır, uzantı korunur. Belirteçler: {name} ad, {n} sıra no ({n:3} = 001), {date} değiştirilme tarihi, {created} oluşturulma, {now} şimdi (ör. {date:yyyyMMdd}), {parent} üst klasör, {ext} uzantı. Uygulamadan önce önizleme gösterilir; işlem geri alınabilir." />
+    <Border Style="{StaticResource KCard}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Kalıp" VerticalAlignment="Center" Margin="0,0,8,6" />
+        <TextBox x:Name="Pattern" Grid.Column="1" Grid.ColumnSpan="3" Text="{}{name}" Margin="0,0,0,6" TextChanged="OnOptionsChanged"
+                 FontFamily="Cascadia Mono, Consolas" />
+        <TextBlock Grid.Row="1" Text="Bul" VerticalAlignment="Center" Margin="0,0,8,6" />
+        <TextBox x:Name="Find" Grid.Row="1" Grid.Column="1" Margin="0,0,8,6" TextChanged="OnOptionsChanged" />
+        <TextBlock Grid.Row="1" Grid.Column="2" Text="Değiştir" VerticalAlignment="Center" Margin="0,0,8,6" />
+        <TextBox x:Name="Replace" Grid.Row="1" Grid.Column="3" Margin="0,0,0,6" TextChanged="OnOptionsChanged" />
+        <TextBlock Grid.Row="2" Text="Harf" VerticalAlignment="Center" Margin="0,0,8,6" />
+        <ComboBox x:Name="CaseBox" Grid.Row="2" Grid.Column="1" Margin="0,0,8,6" SelectionChanged="OnOptionsChanged">
+          <ComboBoxItem Content="Olduğu gibi" IsSelected="True" />
+          <ComboBoxItem Content="küçük harf" />
+          <ComboBoxItem Content="BÜYÜK HARF" />
+          <ComboBoxItem Content="Baş Harfler Büyük" />
+        </ComboBox>
+        <TextBlock Grid.Row="2" Grid.Column="2" Text="Sıralama" VerticalAlignment="Center" Margin="0,0,8,6" />
+        <ComboBox x:Name="SortBox" Grid.Row="2" Grid.Column="3" Margin="0,0,0,6" SelectionChanged="OnOptionsChanged">
+          <ComboBoxItem Content="Ada göre" IsSelected="True" />
+          <ComboBoxItem Content="Seçim sırası" />
+          <ComboBoxItem Content="Değiştirilme tarihine göre" />
+        </ComboBox>
+        <TextBlock Grid.Row="3" Text="Başlangıç" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+          <TextBox x:Name="Start" Text="1" Width="60" TextChanged="OnOptionsChanged" />
+          <TextBlock Text="Artış" VerticalAlignment="Center" Margin="12,0,8,0" />
+          <TextBox x:Name="Step" Text="1" Width="60" TextChanged="OnOptionsChanged" />
+        </StackPanel>
+        <WrapPanel Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" VerticalAlignment="Center">
+          <CheckBox x:Name="UseRegex" Content="Düzenli ifade" Margin="0,0,12,0" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+          <CheckBox x:Name="MatchCase" Content="Büyük/küçük harf duyarlı" Margin="0,0,12,0" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+          <CheckBox x:Name="LowerExt" Content="Uzantıyı küçült" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged" />
+        </WrapPanel>
+      </Grid>
+    </Border>
+    <ListView x:Name="Preview" MaxHeight="260">
+      <ListView.View>
+        <GridView>
+          <GridViewColumn Header="Şimdiki ad" Width="210" DisplayMemberBinding="{Binding OldName}" />
+          <GridViewColumn Header="Yeni ad" Width="230">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding NewName}" FontWeight="{Binding Weight}" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+          <GridViewColumn Header="Durum" Width="190">
+            <GridViewColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding State}" Foreground="{Binding StateBrush}" ToolTip="{Binding State}" />
+              </DataTemplate>
+            </GridViewColumn.CellTemplate>
+          </GridViewColumn>
+        </GridView>
+      </ListView.View>
+    </ListView>
+    <TextBlock x:Name="PlanSummary" Margin="0,6,0,8" Opacity="0.8" />
+    <StackPanel Orientation="Horizontal">
+      <Button x:Name="ApplyButton" Style="{StaticResource KAccentButton}" Content="Yeniden adlandır" Click="OnApply" />
+      <Button x:Name="UndoButton" Content="Son adlandırmayı geri al" Margin="8,0,0,0" Click="OnUndo" IsEnabled="False" />
+    </StackPanel>
+  </StackPanel>
+</local:PageBase>

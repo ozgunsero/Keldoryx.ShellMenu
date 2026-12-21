@@ -14,6 +14,7 @@ public partial class App : Application
         base.OnStartup(e);
         DispatcherUnhandledException += OnUnhandled;
         ThemeManager.Apply(AppHost.Settings);
+        MenuSync.TryApply(AppHost.Settings);   // menü düzenini (dil ve yeni komutlar dahil) kayıtla eşitle
 
         var window = new MainWindow();
         MainWindow = window;
@@ -37,7 +38,7 @@ public partial class App : Application
         w.BringToFront();
     }
 
-    /// <summary>--page &lt;delete|icon|acl|path|hash|links|attrs|tools|log|settings&gt;</summary>
+    /// <summary>--page &lt;delete|securedelete|locks|icon|acl|path|clipboard|hash|rename|dates|size|links|attrs|tools|log|settings|about&gt;</summary>
     private static string? PageArg(string[] args)
     {
         int i = Array.FindIndex(args, a => a.Equals("--page", StringComparison.OrdinalIgnoreCase));
@@ -46,7 +47,7 @@ public partial class App : Application
 
     private static void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        MessageBox.Show(e.Exception.Message, "Keldoryx — beklenmeyen hata", MessageBoxButton.OK, MessageBoxImage.Error);
+        MessageBox.Show(e.Exception.Message, Core.Localization.Loc.T("Keldoryx — beklenmeyen hata"), MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }
 }

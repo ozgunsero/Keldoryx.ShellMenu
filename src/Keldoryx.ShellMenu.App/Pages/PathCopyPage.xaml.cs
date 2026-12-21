@@ -28,13 +28,13 @@ public partial class PathCopyPage : PageBase
         string sample = Paths.Count > 0 ? Paths[0] : @"C:\Örnek Klasör\dosya.txt";
         Formats.ItemsSource = All
             .OrderByDescending(f => f.Format == AppHost.Settings.LastPathFormat)
-            .Select(f => new FormatRow(f.Format, f.Title, SafeFormat(sample, f.Format))).ToList();
+            .Select(f => new FormatRow(f.Format, Loc.T(f.Title), SafeFormat(sample, f.Format))).ToList();
     }
 
     private static string SafeFormat(string p, PathFormat f)
     {
         try { return PathUtil.Format(p, f); }
-        catch (Exception ex) when (ex is UriFormatException or ArgumentException) { return "(bu yol için uygun değil)"; }
+        catch (Exception ex) when (ex is UriFormatException or ArgumentException) { return Loc.T("(bu yol için uygun değil)"); }
     }
 
     private void OnCopy(object sender, RoutedEventArgs e)

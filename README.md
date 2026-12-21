@@ -27,7 +27,7 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
 | `src/Keldoryx.ShellMenu.Core` | Delete, FolderIcon, Permission, Hash, Link, Attribute ve Launcher servisleri; `OperationRunner`, JSONL işlem günlüğü, geri alma, yükseltme protokolü. AOT uyumlu (`IsAotCompatible`, kaynak üretimli JSON). |
 | `src/Keldoryx.ShellMenu.App` | WPF Fluent arayüz. Sistem/Açık/Koyu tema (Sistem modu Windows Gündüz/Gece ayarını canlı izler); Turuncu / Mavi / Yeşil / Mor-Siyan / Windows aksanları. |
 | `src/Keldoryx.ShellMenu.Elevated` | UAC yardımcısı (`ElevatedHost`): istek dosyası onaydan sonra değiştirilirse reddeder. |
-| `tests/Keldoryx.ShellMenu.Core.Tests` | xUnit v3, 74 test (Microsoft.Testing.Platform). |
+| `tests/Keldoryx.ShellMenu.Core.Tests` | xUnit v3, 129 test (Microsoft.Testing.Platform). |
 | `packaging/` | Sparse MSIX manifesti ve logolar. Logolar `source/logo.webp` dosyasından, exe/DLL simgesi `source/app-icon.webp` dosyasından üretilir. |
 
 ## Özellikler
@@ -40,6 +40,14 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
   - Kullanımdaki öğeler yeniden başlatmada silinmek üzere zamanlanabilir.
   - Junction ve symlink hedeflerine asla inilmez.
   - Kalıcı silmeden önce onay istenir; Geri Dönüşüm Kutusu seçeneği de var.
+- **Güvenli Silme:** Dosyaların üzerine 1, 3 ya da 7 geçişle rastgele veri yazılır, adları rastgele bir adla değiştirilir ve silinir. **SSD notu:** aşınma dengeleme ve TRIM nedeniyle eski veri diskin başka bir bölgesinde kalabilir; SSD'de en güvenli yöntem BitLocker ya da üreticinin güvenli silme aracıdır. Bu yöntem en çok HDD ve USB belleklerde etkilidir.
+- **Dosyayı Kim Kilitliyor?:** Seçili dosyaları (klasörlerde içindeki dosyaları) kullanan programları Restart Manager ile listeler; programa kapatma isteği gönderir ya da işlemi sonlandırır.
+- **Klasör Boyutu Analizi:** Alt klasörleri ve en büyük dosyaları boyuta göre sıralar; çift tıkla alt klasöre inilir. Bağlantıların hedeflerine inmez.
+- **Toplu Yeniden Adlandırma:** `{name}`, `{n:3}`, `{date:yyyyMMdd}`, `{created}`, `{now}`, `{parent}`, `{ext}` belirteçleri; bul/değiştir (düzenli ifade), harf dönüşümü, canlı önizleme, çakışma denetimi ve geri alma.
+- **Dosya Tarihleri:** Oluşturulma, değiştirilme ve erişim tarihlerini toplu (isteğe bağlı özyinelemeli) değiştirir; eski tarihler geri alınabilir.
+- **İçeriği Panoya Kopyala:** Metin dosyasının içeriğini (UTF-8, UTF-16, Türkçe ANSI) ya da resmi dosyayı açmadan panoya kopyalar.
+- **Sağ tık menüsünü özelleştirme:** Ayarlar > Sağ tık menüsü bölümünde komutlar alt menüde gösterilebilir; hangilerinin görüneceği ve sırası seçilir. Ayar `HKCU\Software\Keldoryx\ShellMenu\Menu` altında tutulur ve menü her açılışta okur.
+- **Dil:** Türkçe ve İngilizce arayüz (Ayarlar > Dil). "Otomatik" Windows dilini izler.
 - **Klasör Simgesi:** ICO/DLL/EXE seçici ve simge ızgarası. `desktop.ini` UTF-16 olarak, gizli+sistem öznitelikle yazılır ve diğer ayarlar korunur. Explorer'a bildirim gönderilir, isteğe bağlı `ie4uinit -show` çalıştırılır. Önceki durum yedeklenir ve geri alınabilir.
 - **Yetkiler:** Sahiplik alma (özyinelemeli, SeTakeOwnership). İzin ekleme/kaldırma, kalıtımı açma/kapatma ve varsayılana sıfırlama (`icacls /reset` benzeri). Her değişiklikten önce SDDL tabanlı ACL yedeği alınır; tek tıkla geri yüklenir.
 - **Akıllı Yol Kopyalama:** Windows, `/`, tırnaklı, `\\?\`, kaçışlı, WSL, `file://` ve yalnızca ad biçimleri.
@@ -133,3 +141,7 @@ pwsh scripts/build-setup.ps1 -Upload    # Setup.exe'yi mevcut v<sürüm> release
 - **Setup Builder'ın yeri:** Betik Setup Builder'ı bu deponun yanındaki `SetupBuilder` klasöründe arar. Başka bir yerdeyse `-SetupBuilderDir` parametresini ya da `KELDORYX_SETUPBUILDER` ortam değişkenini kullanın.
 - **.NET gereksinimi:** Uygulama .NET 10 Desktop Runtime gerektirir. Kurulum sihirbazı bunu denetler; eksikse Microsoft'un resmî adresinden indirip (yönetici onayıyla) kurar.
 - **İmza sertifikası:** Yükseltilmiş yardımcı yalnızca parmak izi `KeldoryxCertificate.Thumbprint` (Core\Registration\CertificateTrust.cs) olan sertifikayı ekler/kaldırır. `package-release.ps1` sparse paketi yalnızca bu sertifikayla imzalanmışsa pakete koyar. Sertifika yenilenirse bu sabiti güncelleyin.
+
+## winget
+
+Yayımlanan her sürüm için `pwsh scripts/winget-manifest.ps1 [-Version x.y.z]` winget manifestlerini `packaging/winget/manifests/s/SeroTeknoloji/KeldoryxShellMenu/<sürüm>/` klasörüne yazar (Setup.exe'nin SHA-256 özetiyle). Klasör, microsoft/winget-pkgs deposundaki yolla aynıdır. Yerelde denemek için: `winget install --manifest <klasör>`. Kurulum kullanıcıya özeldir (`/silent`); .NET 10 Desktop Runtime bağımlılık olarak tanımlıdır.

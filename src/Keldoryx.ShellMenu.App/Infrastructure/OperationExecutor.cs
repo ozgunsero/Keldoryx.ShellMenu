@@ -28,8 +28,8 @@ public static class OperationExecutor
             {
                 Log(result);
                 var answer = MessageBox.Show(owner!,
-                    $"{result.Message}\n\nBu işlem için yönetici yetkisi gerekiyor. Yönetici olarak yeniden denensin mi?",
-                    "Yönetici yetkisi gerekli", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                    $"{Core.Localization.Loc.T(result.Message)}\n\n{Core.Localization.Loc.T("Bu işlem için yönetici yetkisi gerekiyor. Yönetici olarak yeniden denensin mi?")}",
+                    Core.Localization.Loc.T("Yönetici yetkisi gerekli"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (answer != MessageBoxResult.Yes) return result;
                 adjustForElevation?.Invoke(request);
                 result = await AppHost.Elevation.RunAsync(request);

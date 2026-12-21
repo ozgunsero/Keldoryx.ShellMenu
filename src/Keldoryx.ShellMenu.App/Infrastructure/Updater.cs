@@ -120,8 +120,9 @@ public static class Updater
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"Güncelleme uygulanamadı:\n{ex.Message}\n\nKurulu sürüm değiştirilmeden bırakıldıysa yeniden deneyebilirsiniz.",
-                "Keldoryx — güncelleme", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(Core.Localization.Loc.T("Güncelleme uygulanamadı:") + $"\n{ex.Message}\n\n" +
+                Core.Localization.Loc.T("Kurulu sürüm değiştirilmeden bırakıldıysa yeniden deneyebilirsiniz."),
+                Core.Localization.Loc.T("Keldoryx — güncelleme"), MessageBoxButton.OK, MessageBoxImage.Error);
             return 1;
         }
     }

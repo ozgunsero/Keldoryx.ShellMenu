@@ -18,6 +18,9 @@ public sealed class OperationRunner
     private readonly PermissionService _acl = new();
     private readonly AttributeService _attrs = new();
     private readonly LinkService _links = new();
+    private readonly BulkRenameService _rename = new();
+    private readonly SecureDeleteService _secure = new();
+    private readonly FileDateService _dates = new();
 
     public OperationResult Execute(OperationRequest req)
     {
@@ -36,6 +39,9 @@ public sealed class OperationRunner
                 Ops.AttributesSet => Attributes(req),
                 Ops.LinkSymbolic or Ops.LinkJunction or Ops.LinkHard => Link(req),
                 Ops.LinkRemove => RemoveLinks(req),
+                Ops.RenameBatch => Rename(req),
+                Ops.SecureDelete => SecureDelete(req),
+                Ops.DatesSet => Dates(req),
                 Ops.Undo => Undo(req, paths),
                 _ => OperationResult.Fail("Desteklenmiyor."),
             };
@@ -229,6 +235,51 @@ public sealed class OperationRunner
         return Finish(req, null, errors, access, $"{req.Paths.Count - errors.Count} bağlantı kaldırıldı (hedeflere dokunulmadı).");
     }
 
+    // ---------------- Toplu yeniden adlandırma ----------------
+
+    /// <summary>Paths: kaynaklar; Args["names"]: aynı sırada yeni adlar ('\n' ile ayrılmış).</summary>
+    private OperationResult Rename(OperationRequest req)
+    {
+        var names = req.Arg("names").Split('\n');
+        if (names.Length != req.Paths.Count) return OperationResult.Fail("Ad listesi seçimle eşleşmiyor.");
+        var pairs = new List<(string, string)>();
+        for (int i = 0; i < names.Length; i++)
+        {
+            if (BulkRenameService.Validate(names[i]) is { } invalid) return OperationResult.Fail($"{names[i]}: {invalid}");
+            pairs.Add((req.Paths[i], Path.Combine(Path.GetDirectoryName(req.Paths[i].TrimEnd('\\'))!, names[i])));
+        }
+        var errors = new List<string>();
+        var done = _rename.Apply(pairs, errors);
+        return Finish(req, done.Count > 0 ? BulkRenameService.ToUndo(done) : null, errors,
+            errors.Any(e => e.Contains("denied", StringComparison.OrdinalIgnoreCase) || e.Contains("reddedildi", StringComparison.OrdinalIgnoreCase)),
+            $"{done.Count} öğe yeniden adlandırıldı.");
+    }
+
+    // ---------------- Güvenli silme ----------------
+
+    private OperationResult SecureDelete(OperationRequest req)
+    {
+        int passes = int.TryParse(req.Arg("passes", "1"), out int p) ? p : 1;
+        var res = _secure.Delete(req.Paths, passes);
+        string msg = $"Güvenli silme: {res.ItemsDeleted} öğe silindi ({res.FilesWiped} dosyanın üzerine {Math.Clamp(passes, 1, 7)} kez yazıldı).";
+        return Finish(req, null, res.Errors, res.AccessDenied, msg);
+    }
+
+    // ---------------- Dosya tarihleri ----------------
+
+    private OperationResult Dates(OperationRequest req)
+    {
+        static DateTime? Parse(string v) => string.IsNullOrEmpty(v) ? null
+            : DateTime.Parse(v, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind);
+        var change = new DateChange(Parse(req.Arg("created")), Parse(req.Arg("modified")), Parse(req.Arg("accessed")));
+        if (change.IsEmpty) return OperationResult.Fail("Değiştirilecek tarih seçilmedi.");
+        var errors = new List<string>();
+        var undo = _dates.Apply(req.Paths, change, req.Flag("recursive"), errors);
+        return Finish(req, undo.Count > 0 ? FileDateService.ToUndo(undo) : null, errors,
+            errors.Any(e => e.Contains("denied", StringComparison.OrdinalIgnoreCase) || e.Contains("reddedildi", StringComparison.OrdinalIgnoreCase)),
+            $"{undo.Count} öğenin tarihleri değiştirildi.");
+    }
+
     // ---------------- Geri alma ----------------
 
     private OperationResult Undo(OperationRequest req, AppPaths paths)
@@ -251,6 +302,12 @@ public sealed class OperationRunner
                 break;
             case UndoKinds.AttributesRestore:
                 _attrs.Restore(record.Undo.Items, errors);
+                break;
+            case UndoKinds.RenameRestore:
+                _rename.Restore(record.Undo.Items, errors);
+                break;
+            case UndoKinds.DatesRestore:
+                _dates.Restore(record.Undo.Items, errors);
                 break;
             case UndoKinds.LinkRemove:
                 foreach (var item in record.Undo.Items)

@@ -36,6 +36,49 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
+        <TextBlock Text="Dil / Language" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <WrapPanel>
+          <ComboBox x:Name="LanguageBox" Width="240" SelectionChanged="OnLanguageChanged" Margin="0,0,8,0">
+            <ComboBoxItem Content="Otomatik (Windows dili)" Tag="auto" />
+            <ComboBoxItem Content="Türkçe" Tag="tr" />
+            <ComboBoxItem Content="English" Tag="en" />
+          </ComboBox>
+          <Button x:Name="RestartButton" Content="Yeniden başlat" Click="OnRestart" Visibility="Collapsed" />
+        </WrapPanel>
+        <TextBlock x:Name="LanguageHint" Style="{StaticResource KHint}" Margin="0,6,0,0" Visibility="Collapsed"
+                   Text="Dil, uygulama yeniden başlatıldığında tümüyle uygulanır. Sağ tık menüsü hemen güncellendi." />
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="Sağ tık menüsü" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <CheckBox x:Name="SubmenuBox" Content="Komutları alt menüde göster" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
+        <TextBlock Style="{StaticResource KHint}" Margin="0,4,0,8"
+                   Text="Kapalıysa menüde tek bir 'Özel Özellikler' girdisi olur ve uygulamayı açar. Açıksa işaretli komutlar aşağıdaki sırayla alt menüde görünür ve ilgili sayfayı doğrudan açar. Değişiklikler hemen uygulanır." />
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0">
+            <Button Click="OnMenuUp" Margin="0,0,0,4" Padding="8,4" ToolTip="Yukarı taşı">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE70E;" />
+            </Button>
+            <Button Click="OnMenuDown" Margin="0,0,0,4" Padding="8,4" ToolTip="Aşağı taşı">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE70D;" />
+            </Button>
+            <Button Click="OnMenuReset" Padding="8,4" ToolTip="Varsayılana dön">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE777;" />
+            </Button>
+          </StackPanel>
+          <ListBox x:Name="MenuList" MaxHeight="260">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <CheckBox Content="{Binding Title}" IsChecked="{Binding Visible, Mode=TwoWay}" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
         <TextBlock Text="Davranış" FontWeight="SemiBold" Margin="0,0,0,6" />
         <CheckBox x:Name="ConfirmDelete" Content="Kalıcı silmeden önce onay iste" Checked="OnBehavior" Unchecked="OnBehavior" />
       </StackPanel>

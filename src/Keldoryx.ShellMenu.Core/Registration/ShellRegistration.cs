@@ -165,6 +165,9 @@ public sealed class ShellRegistration
         k.SetValue("ExplorerCommandHandler", Clsid);
         k.SetValue("MultiSelectModel", "Player");   // 15 öğe sınırını kaldırır
         k.SetValue("Position", "Middle");
+        // Menü özelleştirmesi alt menü istiyorsa klasik menüde de alt komutlar sorulsun.
+        if (new Menu.ShellMenuConfig(_root, Menu.ShellMenuConfig.KeyPath, _classesPath).IsSubmenuEnabled())
+            k.SetValue("SubCommands", "");
     }
 
     private bool KeyExists(string path)

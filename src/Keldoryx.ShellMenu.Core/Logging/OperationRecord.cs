@@ -42,4 +42,6 @@ public static class UndoKinds
     public const string IconRestore = "icon.restore";
     public const string AttributesRestore = "attributes.restore";
     public const string LinkRemove = "link.remove";
+    public const string RenameRestore = "rename.restore";
+    public const string DatesRestore = "dates.restore";
 }
