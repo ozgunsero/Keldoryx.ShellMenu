@@ -64,7 +64,8 @@ if ($Mode -eq 'Classic') {
     Write-Host "Klasik kayıt tamamlandı (HKCU). Windows 11'de 'Daha fazla seçenek göster' menüsünde görünür."
 }
 else {
-    $version = '0.10.0.0'
+    [xml]$props = Get-Content (Join-Path $root 'Directory.Build.props') -Raw
+    $version = ($props.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1) + '.0'
     $publisher = 'CN=Sero Teknoloji Keldoryx Dev'
 
     $stage = Join-Path ([IO.Path]::GetTempPath()) "Keldoryx.ShellMenu.pkg.$PID"

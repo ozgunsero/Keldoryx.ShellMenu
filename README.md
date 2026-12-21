@@ -99,11 +99,22 @@ Güncelleme akışı:
 2. Pencere kapanır. Paketteki yeni sürüm dosyaları kurulum klasörüne kopyalar ve uygulamayı yeniden açar.
 3. Explorer'ın yüklediği menü DLL'inin üzerine yazılamaz. Bu yüzden eski DLL yeniden adlandırılıp kenara alınır; yeni menü Explorer yeniden başlayınca devreye girer. Kenara alınan dosya sonraki açılışta silinir.
 
-Yeni sürüm yayımlamak için:
-1. `Directory.Build.props` içindeki `<Version>` değerini artırıp commit edin.
-2. İki yoldan birini kullanın:
-   - Etiketleyip gönderin: `git tag v1.1.0; git push origin v1.1.0`. GitHub Actions paketi derleyip release'i oluşturur.
-   - Ya da yerelde: `pwsh scripts/package-release.ps1 -Publish` (gh CLI gerekir).
+Yeni sürüm yayımlamak için tek komut:
+
+```powershell
+pwsh scripts/publish-release.ps1 -Version 0.11.0           # yayımla
+pwsh scripts/publish-release.ps1 -Version 0.11.0 -DryRun   # her şeyi üret ama commit/gönderim yapma
+```
+
+Betik sırasıyla şunları yapar:
+1. Denetler: `master` dalı, temiz çalışma ağacı, `origin` ile eşit, etiket ve release yok, sürüm büyük.
+2. Sürümü `Directory.Build.props` ve eklenti DLL'inin sürüm bilgisine (`resource.rc`) yazar.
+3. Derler, testleri çalıştırır, güncelleme zip'ini ve Setup.exe'yi üretir.
+4. Zip'te imzalı sparse paket yoksa durur (`-AllowNoSparse` ile geçilebilir).
+5. "Sürüm X" commit'ini ve `vX` etiketini gönderir. GitHub Actions release'i oluşturur.
+6. CI bitince onun imzasız zip'ini yerel imzalı zip ile değiştirir, Setup.exe'yi ekler ve boyutları doğrular.
+
+Gönderimden sonra bir adım başarısız olursa, düzeltip `pwsh scripts/publish-release.ps1 -UploadOnly` ile yalnızca yüklemeyi tekrarlayın. `-Prerelease` ön sürüm olarak işaretler; güncelleyici ön sürümleri görmez.
 
 ## Kurulum paketi (Setup.exe)
 
