@@ -6,7 +6,7 @@
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Ayarlar" />
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Tema" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Tema" />
         <WrapPanel>
           <RadioButton x:Name="ThemeSystem" Content="Sistem (otomatik Gündüz/Gece)" GroupName="t" Margin="0,0,16,0" Checked="OnThemeChanged" />
           <RadioButton x:Name="ThemeLight" Content="Açık" GroupName="t" Margin="0,0,16,0" Checked="OnThemeChanged" />
@@ -16,7 +16,7 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Vurgu rengi" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Vurgu rengi" />
         <ItemsControl x:Name="Accents">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -36,7 +36,7 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Dil / Language" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Dil / Language" />
         <WrapPanel>
           <ComboBox x:Name="LanguageBox" Width="240" SelectionChanged="OnLanguageChanged" Margin="0,0,8,0">
             <ComboBoxItem Content="Otomatik (Windows dili)" Tag="auto" />
@@ -51,7 +51,7 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Sağ tık menüsü" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Sağ tık menüsü" />
         <CheckBox x:Name="SubmenuBox" Content="Komutları alt menüde göster" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
         <TextBlock Style="{StaticResource KHint}" Margin="0,4,0,8"
                    Text="Kapalıysa menüde tek bir 'Özel Özellikler' girdisi olur ve uygulamayı açar. Açıksa işaretli komutlar aşağıdaki sırayla alt menüde görünür ve ilgili sayfayı doğrudan açar. Değişiklikler hemen uygulanır." />
@@ -79,14 +79,14 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Davranış" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Davranış" />
         <CheckBox x:Name="ConfirmDelete" Content="Kalıcı silmeden önce onay iste" Checked="OnBehavior" Unchecked="OnBehavior" />
       </StackPanel>
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
         <DockPanel Margin="0,0,0,6">
-          <TextBlock Text="Güncellemeler" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Style="{StaticResource KCardTitle}" Text="Güncellemeler" VerticalAlignment="Center" Margin="0" />
           <TextBlock x:Name="RepoText" Opacity="0.6" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
         </DockPanel>
         <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Margin="0,0,0,8" />

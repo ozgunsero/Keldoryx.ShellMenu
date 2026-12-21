@@ -7,7 +7,7 @@
     <TextBlock Style="{StaticResource KHint}" Text="Büyük bir dosyayı ad.001, ad.002 … parçalarına ayırır ve yanına SHA-256 özetini içeren ad.sha256 dosyasını yazar. Birleştirmede parçalardan birini seçmeniz yeterlidir; özet dosyası varsa sonuç doğrulanır. Özgün dosyaya dokunulmaz." />
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Böl" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Böl" />
         <TextBlock x:Name="SplitInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
         <WrapPanel>
           <TextBlock Text="Parça boyutu" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -29,7 +29,7 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Birleştir" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Birleştir" />
         <TextBlock x:Name="JoinInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
         <WrapPanel>
           <Button x:Name="JoinButton" Style="{StaticResource KAccentButton}" Content="Birleştir" Click="OnJoin" />

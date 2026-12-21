@@ -821,5 +821,17 @@
   "Komut Paleti": "Command Palette",
   "Ctrl+K ile herhangi bir özelliğe hızla gidin.": "Jump to any feature with Ctrl+K.",
   "Yazarken süzülür; Türkçe karakterler ve büyük/küçük harf yok sayılır.": "Filters as you type; Turkish characters and letter case are ignored.",
-  "Ok tuşları ve Enter ile seçilir, Esc ile kapanır.": "Choose with the arrow keys and Enter, close with Esc."
+  "Ok tuşları ve Enter ile seçilir, Esc ile kapanır.": "Choose with the arrow keys and Enter, close with Esc.",
+  "Ara…": "Search…",
+  "↑ ↓ gezin  ·  Enter aç  ·  Esc kapat": "↑ ↓ navigate  ·  Enter open  ·  Esc close",
+  "Eşleşen özellik yok.": "No matching feature.",
+  "Silme ve kilitler": "Deleting and locks",
+  "Dosya işlemleri": "File operations",
+  "Yol, pano ve doğrulama": "Paths, clipboard and checks",
+  "Seçim yok": "Nothing selected",
+  "Explorer'da sağ tıklayın ya da dosyaları buraya sürükleyin.": "Right-click in Explorer or drag files here.",
+  "{0} öğe": "{0} items",
+  "{0} klasör": "{0} folders",
+  "Seçim": "Selection",
+  "Uygulama": "App"
 }

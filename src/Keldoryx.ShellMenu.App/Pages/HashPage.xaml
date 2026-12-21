@@ -40,7 +40,7 @@
     </WrapPanel>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Beklenen değerle doğrula" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Beklenen değerle doğrula" />
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="Doğrula" Click="OnVerify" Margin="6,0,0,0" />
           <TextBox x:Name="Expected" FontFamily="Cascadia Mono, Consolas" ToolTip="Hash ya da 'hash  dosya' satırı yapıştırın" />

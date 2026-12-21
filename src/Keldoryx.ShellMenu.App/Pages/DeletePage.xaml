@@ -11,7 +11,7 @@
       <StackPanel>
         <DockPanel Margin="0,0,0,8">
           <Button DockPanel.Dock="Right" Content="Analiz et" Click="OnAnalyze" Padding="12,4" />
-          <TextBlock Text="Seçili öğeler" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Style="{StaticResource KCardTitle}" Text="Seçili öğeler" VerticalAlignment="Center" Margin="0" />
         </DockPanel>
         <ListView x:Name="Items" MaxHeight="210" BorderThickness="0">
           <ListView.View>
@@ -36,7 +36,7 @@
 
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Seçenekler" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Seçenekler" />
         <CheckBox x:Name="OptCloseLockers" Content="Dosyayı kullanan programları kapat (kaydedilmemiş veriler kaybolabilir)" Margin="0,2" />
         <CheckBox x:Name="OptTakeOwnership" IsChecked="True" Content="Erişim reddedilirse sahipliği al ve tam denetim ver (yönetici)" Margin="0,2" />
         <CheckBox x:Name="OptReboot" Content="Silinemeyenleri yeniden başlatmada sil (yönetici)" Margin="0,2" />

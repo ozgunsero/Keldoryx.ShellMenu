@@ -7,7 +7,7 @@
     <TextBlock Style="{StaticResource KHint}" Text="Resimleri başka biçime çevirir ve küçültür; metin dosyalarının kodlamasını ve satır sonlarını değiştirir. Resimlerde özgün dosyaya dokunulmaz, yeni dosya yanına yazılır. Metin dönüştürmede özgünler yedeklenir ve işlem Günlük sayfasından geri alınabilir." />
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Resimler" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Resimler" />
         <TextBlock x:Name="ImageInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
         <WrapPanel Margin="0,0,0,8">
           <TextBlock Text="Biçim" VerticalAlignment="Center" Margin="0,0,6,0" />
@@ -35,7 +35,7 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Metin dosyaları" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Metin dosyaları" />
         <ListView x:Name="TextList" MaxHeight="150" Margin="0,0,0,8">
           <ListView.View>
             <GridView>

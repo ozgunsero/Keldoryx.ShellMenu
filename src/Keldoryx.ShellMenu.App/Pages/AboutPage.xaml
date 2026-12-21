@@ -80,7 +80,7 @@
     <!-- Teknik bilgiler -->
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Teknik bilgiler" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Teknik bilgiler" />
         <TextBlock x:Name="TechText" TextWrapping="Wrap" Opacity="0.8" FontSize="12.5" LineHeight="20" />
       </StackPanel>
     </Border>

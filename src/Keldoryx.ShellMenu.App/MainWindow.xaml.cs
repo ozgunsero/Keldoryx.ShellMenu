@@ -1,9 +1,11 @@
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Interop;
+using System.Windows.Media.Animation;
 using System.Windows.Media;
 using Keldoryx.ShellMenu.App.Infrastructure;
 using Keldoryx.ShellMenu.App.Pages;
@@ -14,7 +16,7 @@ using Microsoft.Win32;
 
 namespace Keldoryx.ShellMenu.App;
 
-public sealed record NavItem(string Key, string Title, string Glyph, Func<PageBase> Factory, bool Danger = false);
+public sealed record NavItem(string Key, string Title, string Glyph, string Group, Func<PageBase> Factory, bool Danger = false);
 
 public partial class MainWindow : Window
 {
@@ -26,30 +28,38 @@ public partial class MainWindow : Window
         InitializeComponent();
         var items = new List<NavItem>
         {
-            new("delete", "Silmeye Zorla", "", () => new DeletePage(), Danger: true),
-            new("securedelete", "Güvenli Silme", "\uE72E", () => new SecureDeletePage(), Danger: true),
-            new("locks", "Kim Kilitliyor?", "\uE9F5", () => new LocksPage()),
-            new("icon", "Klasör Simgesi", "", () => new IconPage()),
-            new("acl", "Yetkiler", "", () => new PermissionsPage()),
-            new("path", "Yol Kopyala", "", () => new PathCopyPage()),
-            new("clipboard", "İçeriği Panoya", "\uE77F", () => new ClipboardPage()),
-            new("hash", "Hash", "", () => new HashPage()),
-            new("rename", "Toplu Ad Değiştir", "\uE8AC", () => new RenamePage()),
-            new("dates", "Dosya Tarihleri", "\uE787", () => new DatesPage()),
-            new("size", "Klasör Boyutu", "\uEB05", () => new SizePage()),
-            new("favorites", "Kopyala / Taşı", "\uE8C8", () => new FavoritesPage()),
-            new("archive", "Arşiv", "\uF012", () => new ArchivePage()),
-            new("convert", "Dönüştür", "\uE8AB", () => new ConvertPage()),
-            new("split", "Böl / Birleştir", "\uE8C6", () => new SplitPage()),
-            new("colors", "Klasör Rengi", "\uE790", () => new ColorsPage()),
-            new("links", "Bağlantılar", "", () => new LinksPage()),
-            new("attrs", "Öznitelikler", "", () => new AttributesPage()),
-            new("tools", "Terminal / Araçlar", "", () => new ToolsPage()),
-            new("log", "Günlük ve Geri Al", "", () => new LogPage()),
-            new("settings", "Ayarlar", "", () => new SettingsPage()),
-            new("about", "Hakkında", "\uE946", () => new AboutPage()),
+            // Silme ve kilitler
+            new("delete", "Silmeye Zorla", "", "Silme ve kilitler", () => new DeletePage(), Danger: true),
+            new("securedelete", "Güvenli Silme", "\uE72E", "Silme ve kilitler", () => new SecureDeletePage(), Danger: true),
+            new("locks", "Kim Kilitliyor?", "\uE9F5", "Silme ve kilitler", () => new LocksPage()),
+            // Dosya işlemleri
+            new("favorites", "Kopyala / Taşı", "\uE8C8", "Dosya işlemleri", () => new FavoritesPage()),
+            new("archive", "Arşiv", "\uF012", "Dosya işlemleri", () => new ArchivePage()),
+            new("convert", "Dönüştür", "\uE8AB", "Dosya işlemleri", () => new ConvertPage()),
+            new("split", "Böl / Birleştir", "\uE8C6", "Dosya işlemleri", () => new SplitPage()),
+            new("rename", "Toplu Ad Değiştir", "\uE8AC", "Dosya işlemleri", () => new RenamePage()),
+            new("dates", "Dosya Tarihleri", "\uE787", "Dosya işlemleri", () => new DatesPage()),
+            // Klasör
+            new("size", "Klasör Boyutu", "\uEB05", "Klasör", () => new SizePage()),
+            new("icon", "Klasör Simgesi", "", "Klasör", () => new IconPage()),
+            new("colors", "Klasör Rengi", "\uE790", "Klasör", () => new ColorsPage()),
+            // Yol, pano ve doğrulama
+            new("path", "Yol Kopyala", "", "Yol, pano ve doğrulama", () => new PathCopyPage()),
+            new("clipboard", "İçeriği Panoya", "\uE77F", "Yol, pano ve doğrulama", () => new ClipboardPage()),
+            new("hash", "Hash", "", "Yol, pano ve doğrulama", () => new HashPage()),
+            // Sistem
+            new("acl", "Yetkiler", "", "Sistem", () => new PermissionsPage()),
+            new("attrs", "Öznitelikler", "", "Sistem", () => new AttributesPage()),
+            new("links", "Bağlantılar", "", "Sistem", () => new LinksPage()),
+            new("tools", "Terminal / Araçlar", "", "Sistem", () => new ToolsPage()),
+            // Uygulama
+            new("log", "Günlük ve Geri Al", "", "Uygulama", () => new LogPage()),
+            new("settings", "Ayarlar", "", "Uygulama", () => new SettingsPage()),
+            new("about", "Hakkında", "\uE946", "Uygulama", () => new AboutPage()),
         };
-        Nav.ItemsSource = new ObservableCollection<NavItem>(items.Select(i => i with { Title = Loc.T(i.Title) }));
+        var view = new ListCollectionView(items.Select(i => i with { Title = Loc.T(i.Title), Group = Loc.T(i.Group) }).ToList());
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(NavItem.Group)));
+        Nav.ItemsSource = view;
         UiLocalizer.Apply(this);
         ElevatedBadge.Visibility = Privileges.IsElevated ? Visibility.Visible : Visibility.Collapsed;
         Nav.SelectedIndex = 0;
@@ -83,12 +93,28 @@ public partial class MainWindow : Window
 
     private void OnSelectionUpdated()
     {
-        SelectionSummary.Text = _selection.Count switch
+        static string NameOf(string p) => Path.GetFileName(p.TrimEnd('\\')) is { Length: > 0 } n ? n : p;
+        int folders = _selection.Count(Directory.Exists);
+        switch (_selection.Count)
         {
-            0 => Loc.T("Seçim yok — Explorer'da sağ tıklayın ya da dosyaları buraya sürükleyin."),
-            1 => _selection[0],
-            _ => $"{Loc.F("{0} öğe", _selection.Count)}: {string.Join(", ", _selection.Take(3).Select(p => Path.GetFileName(p.TrimEnd('\\')) is { Length: > 0 } n ? n : p))}{(_selection.Count > 3 ? "…" : "")}",
-        };
+            case 0:
+                SelectionTitle.Text = Loc.T("Seçim yok");
+                SelectionSummary.Text = Loc.T("Explorer'da sağ tıklayın ya da dosyaları buraya sürükleyin.");
+                SelectionGlyph.Text = "\uE8B7";
+                break;
+            case 1:
+                SelectionTitle.Text = NameOf(_selection[0]);
+                SelectionSummary.Text = _selection[0];
+                SelectionGlyph.Text = folders == 1 ? "\uE8B7" : "\uE8A5";
+                break;
+            default:
+                SelectionTitle.Text = Loc.F("{0} öğe", _selection.Count)
+                    + (folders > 0 ? " · " + Loc.F("{0} klasör", folders) : "");
+                SelectionSummary.Text = string.Join(", ", _selection.Take(4).Select(NameOf)) + (_selection.Count > 4 ? "…" : "");
+                SelectionGlyph.Text = "\uE8F1";
+                break;
+        }
+        ClearButton.IsEnabled = _selection.Count > 0;
         SelectionSummary.ToolTip = string.Join(Environment.NewLine, _selection);
         foreach (var page in _pages.Values) page.NotifySelectionChanged();
     }
@@ -135,22 +161,67 @@ public partial class MainWindow : Window
             page.Attach(this);
             _pages[item.Key] = page;
         }
+        ShowHeader(item, page);
         PageHost.Content = page;
+        PageScroll.ScrollToTop();
+        AnimatePageIn();
         page.OnShown();
+    }
+
+    // ---- sabit sayfa başlığı ----
+
+    private readonly Dictionary<PageBase, (string Title, string Hint)> _headers = [];
+
+    /// <summary>
+    /// Sayfaların ilk iki öğesi (KSectionTitle + KHint) ana penceredeki sabit başlığa taşınır;
+    /// böylece başlık kaydırmada görünür kalır ve tüm sayfalarda aynı hizada durur.
+    /// </summary>
+    private void ShowHeader(NavItem item, PageBase page)
+    {
+        if (!_headers.TryGetValue(page, out var h))
+        {
+            h = (item.Title, "");
+            if (page.Content is Panel panel)
+            {
+                var titleStyle = (Style)FindResource("KSectionTitle");
+                var hintStyle = (Style)FindResource("KHint");
+                foreach (var tb in panel.Children.OfType<TextBlock>().Take(2).ToList())
+                {
+                    if (tb.Style == titleStyle) { h.Title = tb.Text; tb.Visibility = Visibility.Collapsed; }
+                    else if (tb.Style == hintStyle && string.IsNullOrEmpty(tb.Name)) { h.Hint = tb.Text; tb.Visibility = Visibility.Collapsed; }
+                }
+            }
+            _headers[page] = h;
+        }
+        HeaderGlyph.Text = item.Glyph;
+        HeaderGlyph.Foreground = (Brush)FindResource(item.Danger ? "KDangerBrush" : "KAccentBrush");
+        HeaderGroup.Text = item.Group;
+        HeaderTitle.Text = h.Title;
+        HeaderHint.Text = h.Hint;
+        HeaderHint.Visibility = h.Hint.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Kısa giriş geçişi; Windows'ta animasyonlar kapalıysa (azaltılmış hareket) atlanır.</summary>
+    private void AnimatePageIn()
+    {
+        if (!SystemParameters.ClientAreaAnimation) return;
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180)) { EasingFunction = ease });
+        PageShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, TimeSpan.FromMilliseconds(220)) { EasingFunction = ease });
     }
 
     // ---- komut paleti (Ctrl+K) ----
 
-    private sealed record PaletteItem(string Title, string Glyph, Action Run, string Search);
+    private sealed record PaletteItem(string Title, string Glyph, string Group, Action Run, string Search);
 
     private List<PaletteItem> PaletteItems()
     {
         var list = Nav.Items.Cast<NavItem>()
-            .Select(n => new PaletteItem(n.Title, n.Glyph, () => Navigate(n.Key), Fold(n.Title + " " + Loc.T(n.Title) + " " + n.Key)))
+            .Select(n => new PaletteItem(n.Title, n.Glyph, n.Group, () => Navigate(n.Key), Fold(n.Title + " " + n.Group + " " + n.Key)))
             .ToList();
-        list.Add(new(Loc.T("Seçime dosya ekle"), "\uE8E5", () => OnAddFiles(this, new RoutedEventArgs()), Fold(Loc.T("Seçime dosya ekle") + " file")));
-        list.Add(new(Loc.T("Seçime klasör ekle"), "\uE8F4", () => OnAddFolder(this, new RoutedEventArgs()), Fold(Loc.T("Seçime klasör ekle") + " folder")));
-        list.Add(new(Loc.T("Seçimi temizle"), "\uE894", () => OnClearSelection(this, new RoutedEventArgs()), Fold(Loc.T("Seçimi temizle") + " clear")));
+        list.Add(new(Loc.T("Seçime dosya ekle"), "\uE8E5", Loc.T("Seçim"), () => OnAddFiles(this, new RoutedEventArgs()), Fold(Loc.T("Seçime dosya ekle") + " file")));
+        list.Add(new(Loc.T("Seçime klasör ekle"), "\uE8F4", Loc.T("Seçim"), () => OnAddFolder(this, new RoutedEventArgs()), Fold(Loc.T("Seçime klasör ekle") + " folder")));
+        list.Add(new(Loc.T("Seçimi temizle"), "\uE894", Loc.T("Seçim"), () => OnClearSelection(this, new RoutedEventArgs()), Fold(Loc.T("Seçimi temizle") + " clear")));
         return list;
     }
 
@@ -186,13 +257,20 @@ public partial class MainWindow : Window
         Keyboard.Focus(PaletteQuery);
     }
 
-    private void ClosePalette() => Palette.Visibility = Visibility.Collapsed;
+    private void ClosePalette()
+    {
+        Palette.Visibility = Visibility.Collapsed;
+        (Nav.ItemContainerGenerator.ContainerFromItem(Nav.SelectedItem) as UIElement)?.Focus();
+    }
+
+    private void OnOpenPalette(object sender, RoutedEventArgs e) => OpenPalette();
 
     private void FilterPalette()
     {
         var words = Fold(PaletteQuery.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var items = PaletteItems().Where(i => words.All(w => i.Search.Contains(w))).ToList();
         PaletteList.ItemsSource = items;
+        PaletteEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         if (items.Count > 0) PaletteList.SelectedIndex = 0;
     }
 

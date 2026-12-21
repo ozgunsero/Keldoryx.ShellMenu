@@ -5,7 +5,11 @@
              ShutdownMode="OnMainWindowClose">
   <Application.Resources>
     <ResourceDictionary>
-      <!-- Aksan kaynakları ThemeManager tarafından çalışma anında doldurulur. -->
+      <!--
+        Keldoryx tasarım sistemi (1.1): sade, ızgaraya dayalı "Swiss" düzen + WPF Fluent.
+        Renk tokenları: aksan ThemeManager'dan; yüzey/metin tonları Fluent tema fırçalarından
+        (açık/koyu temada kendiliğinden değişir). Aralık ölçeği: 4 · 8 · 12 · 16 · 24 · 32.
+      -->
       <SolidColorBrush x:Key="KAccentBrush" Color="#8B5CF6" />
       <SolidColorBrush x:Key="KAccentForegroundBrush" Color="White" />
       <LinearGradientBrush x:Key="KAccentGradientBrush" StartPoint="0,0" EndPoint="1,0">
@@ -16,35 +20,101 @@
       <SolidColorBrush x:Key="KSuccessBrush" Color="#0F9D58" />
       <SolidColorBrush x:Key="KWarningBrush" Color="#C47F00" />
       <FontFamily x:Key="KIconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+      <CornerRadius x:Key="KRadius">8</CornerRadius>
+      <CornerRadius x:Key="KRadiusSmall">6</CornerRadius>
 
+      <!-- Klavye odağı: her etkileşimli öğede görünür halka. -->
+      <Style x:Key="KFocusVisual">
+        <Setter Property="Control.Template">
+          <Setter.Value>
+            <ControlTemplate>
+              <Border Margin="-2" CornerRadius="8" BorderThickness="2"
+                      BorderBrush="{DynamicResource TextFillColorPrimaryBrush}" SnapsToDevicePixels="True" />
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- Düğmeler -->
       <Style x:Key="KAccentButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource KAccentBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource KAccentForegroundBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="Padding" Value="16,6" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontWeight" Value="SemiBold" />
       </Style>
       <Style x:Key="KDangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="{DynamicResource KDangerBrush}" />
         <Setter Property="Foreground" Value="White" />
         <Setter Property="BorderBrush" Value="Transparent" />
-        <Setter Property="Padding" Value="14,6" />
+        <Setter Property="Padding" Value="16,6" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontWeight" Value="SemiBold" />
       </Style>
-      <Style x:Key="KSectionTitle" TargetType="TextBlock">
-        <Setter Property="FontSize" Value="20" />
+      <!-- Yalnız simgeli araç düğmesi: kenarlıksız, üzerine gelince hafif dolgu. -->
+      <Style x:Key="KToolButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource KFocusVisual}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.4" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- Tipografi -->
+      <Style x:Key="KPageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="0,0,0,2" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      </Style>
+      <Style x:Key="KCaption" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+      </Style>
+      <!-- Sayfa içi başlık ve açıklama: ana penceredeki sabit sayfa başlığına taşınır. -->
+      <Style x:Key="KSectionTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,4" />
       </Style>
       <Style x:Key="KHint" TargetType="TextBlock">
-        <Setter Property="Opacity" Value="0.72" />
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
-        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Margin" Value="0,0,0,12" />
       </Style>
+      <Style x:Key="KCardTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,8" />
+      </Style>
+
+      <!-- Yüzeyler -->
       <Style x:Key="KCard" TargetType="Border">
-        <Setter Property="CornerRadius" Value="8" />
-        <Setter Property="Padding" Value="12" />
-        <Setter Property="Margin" Value="0,0,0,10" />
+        <Setter Property="CornerRadius" Value="{StaticResource KRadius}" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="Margin" Value="0,0,0,12" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
         <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
@@ -53,6 +123,46 @@
         <Setter Property="FontFamily" Value="{StaticResource KIconFont}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+      <!-- Simge kutucuğu: sayfa başlığında ve paletteki öğelerde. -->
+      <Style x:Key="KIconTile" TargetType="Border">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="CornerRadius" Value="{StaticResource KRadius}" />
+        <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+      </Style>
+
+      <!-- Kenar çubuğu gezinme öğesi: seçili öğede soldaki aksan çizgisi (Windows 11 NavigationView gibi). -->
+      <Style x:Key="KNavItem" TargetType="ListBoxItem">
+        <Setter Property="Margin" Value="0,1" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource KFocusVisual}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ListBoxItem">
+              <Grid>
+                <Border x:Name="Bd" Background="Transparent" CornerRadius="6" />
+                <Border x:Name="Pill" Width="3" Height="16" CornerRadius="1.5" HorizontalAlignment="Left"
+                        Background="{DynamicResource KAccentBrush}" Visibility="Collapsed" />
+                <ContentPresenter Margin="{TemplateBinding Padding}" VerticalAlignment="Center" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                  <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+                  <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
       </Style>
     </ResourceDictionary>
   </Application.Resources>

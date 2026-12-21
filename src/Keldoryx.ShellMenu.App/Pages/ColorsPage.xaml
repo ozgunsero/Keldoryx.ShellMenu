@@ -7,7 +7,7 @@
     <TextBlock Style="{StaticResource KHint}" Text="Seçili klasörlere hazır renkli bir simge atar ve Explorer'da fareyle üzerine gelince görünen bir açıklama (etiket) yazar. Ayarlar desktop.ini dosyasına yazılır; önceki hâl yedeklenir ve Günlük sayfasından geri alınabilir." />
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Renk" FontWeight="SemiBold" Margin="0,0,0,8" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Renk" />
         <ItemsControl x:Name="Swatches">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -30,7 +30,7 @@
     </Border>
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Açıklama / etiket" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Açıklama / etiket" />
         <TextBox x:Name="Comment" MaxLength="260" Margin="0,0,0,8" VerticalContentAlignment="Center" />
         <WrapPanel>
           <Button Style="{StaticResource KAccentButton}" Content="Açıklamayı kaydet" Click="OnSaveComment" Margin="0,0,6,0" />

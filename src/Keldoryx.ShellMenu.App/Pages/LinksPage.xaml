@@ -20,7 +20,7 @@
 
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Bağlantı oluştur (hedef: seçili ilk öğe)" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Bağlantı oluştur (hedef: seçili ilk öğe)" />
         <WrapPanel Margin="0,0,0,6">
           <RadioButton x:Name="KindSym" Content="Sembolik bağlantı" GroupName="k" IsChecked="True" Margin="0,0,14,0" Checked="OnKindChanged" />
           <RadioButton x:Name="KindJunction" Content="Junction (klasör)" GroupName="k" Margin="0,0,14,0" Checked="OnKindChanged" />

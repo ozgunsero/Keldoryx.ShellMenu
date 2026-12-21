@@ -13,7 +13,7 @@
     </WrapPanel>
     <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" IsIndeterminate="False" />
     <TextBlock x:Name="Summary" TextWrapping="Wrap" Margin="0,0,0,8" FontWeight="SemiBold" />
-    <TextBlock Text="Alt öğeler" FontWeight="SemiBold" Margin="0,4,0,4" />
+    <TextBlock Style="{StaticResource KCardTitle}" Text="Alt öğeler" Margin="0,4,0,8" />
     <ListView x:Name="Children" MaxHeight="260" MouseDoubleClick="OnDrillDown">
       <ListView.View>
         <GridView>
@@ -44,7 +44,7 @@
         </GridView>
       </ListView.View>
     </ListView>
-    <TextBlock Text="En büyük dosyalar" FontWeight="SemiBold" Margin="0,12,0,4" />
+    <TextBlock Style="{StaticResource KCardTitle}" Text="En büyük dosyalar" Margin="0,12,0,8" />
     <ListView x:Name="Largest" MaxHeight="220" MouseDoubleClick="OnRevealFile">
       <ListView.View>
         <GridView>

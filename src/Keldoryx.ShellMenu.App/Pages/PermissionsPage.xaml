@@ -29,7 +29,7 @@
 
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Sahiplik" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Sahiplik" />
         <WrapPanel>
           <CheckBox x:Name="OwnRecursive" Content="Alt öğelere de uygula" Margin="0,0,14,4" />
           <CheckBox x:Name="OwnGrant" Content="Bana tam denetim ver" IsChecked="True" Margin="0,0,14,4" />
@@ -45,7 +45,7 @@
 
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="İzin kuralı" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="İzin kuralı" />
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -69,7 +69,7 @@
 
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Kalıtım ve sıfırlama" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Kalıtım ve sıfırlama" />
         <WrapPanel>
           <Button Content="Kalıtımı kapat (kuralları koru)" Click="OnDisableInheritance" Margin="0,0,6,4" />
           <Button Content="Kalıtımı aç" Click="OnEnableInheritance" Margin="0,0,6,4" />

@@ -7,7 +7,7 @@
     <TextBlock Style="{StaticResource KHint}" Text="Seçili öğeleri sık kullandığınız klasörlere tek tıkla kopyalar ya da taşır. Hedef listesi kaydedilir. Aynı sürücüde taşıma anında yapılır; farklı sürücüde önce kopyalanır, kopya bitince kaynak silinir." />
     <Border Style="{StaticResource KCard}">
       <StackPanel>
-        <TextBlock Text="Hedef klasörler" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock Style="{StaticResource KCardTitle}" Text="Hedef klasörler" />
         <ListBox x:Name="Targets" MinHeight="90" MaxHeight="200" Margin="0,0,0,8" MouseDoubleClick="OnCopy">
           <ListBox.ItemTemplate>
             <DataTemplate>
