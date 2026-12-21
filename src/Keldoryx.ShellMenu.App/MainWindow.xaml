@@ -5,7 +5,8 @@
         Width="860" Height="620" MinWidth="680" MinHeight="480"
         WindowStartupLocation="CenterScreen"
         AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver"
-        Icon="pack://application:,,,/Assets/app-icon.png">
+        Icon="pack://application:,,,/Assets/app-icon.png"
+        PreviewKeyDown="OnWindowKeyDown">
   <Grid>
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
@@ -86,5 +87,33 @@
         <TextBlock x:Name="StatusText" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Text="Hazır." />
       </DockPanel>
     </Border>
+
+    <!-- Komut paleti (Ctrl+K) -->
+    <Grid x:Name="Palette" Grid.RowSpan="3" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#66000000"
+          MouseLeftButtonDown="OnPaletteBackdrop">
+      <Border Width="460" VerticalAlignment="Top" Margin="0,70,0,0" CornerRadius="8" Padding="10"
+              Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderThickness="1"
+              BorderBrush="{DynamicResource KAccentBrush}" MouseLeftButtonDown="OnPaletteBox">
+        <StackPanel>
+          <DockPanel Margin="0,0,0,8">
+            <TextBlock Style="{StaticResource KIcon}" Text="&#xE721;" Margin="2,0,8,0" DockPanel.Dock="Left" />
+            <TextBlock Text="Esc" Opacity="0.6" FontSize="11" VerticalAlignment="Center" DockPanel.Dock="Right" Margin="8,0,2,0" />
+            <TextBox x:Name="PaletteQuery" TextChanged="OnPaletteQuery" PreviewKeyDown="OnPaletteKey" VerticalContentAlignment="Center"
+                     ToolTip="Özellik ara (Ctrl+K)" />
+          </DockPanel>
+          <ListBox x:Name="PaletteList" MaxHeight="320" BorderThickness="0" Background="Transparent"
+                   MouseUp="OnPaletteClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Orientation="Horizontal" Margin="2,3">
+                  <TextBlock Style="{StaticResource KIcon}" Text="{Binding Glyph}" Width="22" Foreground="{DynamicResource KAccentBrush}" />
+                  <TextBlock Text="{Binding Title}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+    </Grid>
   </Grid>
 </Window>

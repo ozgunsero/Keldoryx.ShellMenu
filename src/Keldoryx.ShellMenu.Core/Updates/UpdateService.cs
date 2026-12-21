@@ -252,7 +252,70 @@ public sealed class UpdateService
                 result.MovedAside.Add(rel);
             }
         }
+        RemoveObsolete(stagingDir, installDir, result);
         return result;
+    }
+
+    /// <summary>Kurulum klasöründeki uygulama dosyalarının listesi (bir sonraki güncellemede eskileri bulmak için).</summary>
+    public const string FileListName = "app-files.txt";
+
+    /// <summary>Kurulum programına ait olup güncelleme paketinde bulunmayan, asla silinmeyecek dosyalar.</summary>
+    public static readonly string[] KeepFiles = ["Uninstall.exe", "install.log.json", "uninstall.ico", "keldoryx.ico", FileListName];
+
+    /// <summary>
+    /// Önceki sürümde kurulmuş ama yeni pakette olmayan dosyaları kaldırır. Önceki liste app-files.txt'den,
+    /// yoksa kurulum programının install.log.json kaydından okunur; liste hiç yoksa hiçbir şey silinmez.
+    /// Yüklü olduğu için silinemeyen dosya kenara alınır ve sonra temizlenir.
+    /// </summary>
+    public static void RemoveObsolete(string stagingDir, string installDir, ApplyResult result)
+    {
+        var fresh = Directory.EnumerateFiles(stagingDir, "*", SearchOption.AllDirectories)
+            .Select(f => Path.GetRelativePath(stagingDir, f)).ToList();
+        var freshSet = new HashSet<string>(fresh, StringComparer.OrdinalIgnoreCase);
+        foreach (var rel in PreviousFiles(installDir))
+        {
+            if (freshSet.Contains(rel) || KeepFiles.Contains(Path.GetFileName(rel), StringComparer.OrdinalIgnoreCase)) continue;
+            if (rel.Contains(OldFileMarker, StringComparison.Ordinal)) continue;
+            string full = Path.GetFullPath(Path.Combine(installDir, rel));
+            if (!full.StartsWith(installDir.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase) || !File.Exists(full)) continue;
+            try
+            {
+                File.SetAttributes(full, FileAttributes.Normal);
+                File.Delete(full);
+                result.Removed.Add(rel);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                try { File.Move(full, full + OldFileMarker + DateTime.UtcNow.Ticks); result.Removed.Add(rel); }
+                catch (Exception ex2) when (ex2 is IOException or UnauthorizedAccessException) { }
+            }
+        }
+        // Boşalan alt klasörleri kaldır.
+        foreach (var dir in Directory.EnumerateDirectories(installDir, "*", SearchOption.AllDirectories).OrderByDescending(d => d.Length))
+        {
+            try { if (!Directory.EnumerateFileSystemEntries(dir).Any()) Directory.Delete(dir); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+        try { File.WriteAllLines(Path.Combine(installDir, FileListName), fresh); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    public static IEnumerable<string> PreviousFiles(string installDir)
+    {
+        string list = Path.Combine(installDir, FileListName);
+        if (File.Exists(list)) return File.ReadAllLines(list).Where(l => l.Trim().Length > 0).Select(l => l.Trim());
+        string log = Path.Combine(installDir, "install.log.json");
+        if (!File.Exists(log)) return [];
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(log));
+            if (!doc.RootElement.TryGetProperty("files", out var files)) return [];
+            string root = Path.GetFullPath(installDir).TrimEnd('\\') + "\\";
+            return files.EnumerateArray().Select(e => e.GetString() ?? "")
+                .Where(f => f.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                .Select(f => f[root.Length..]).ToList();
+        }
+        catch (System.Text.Json.JsonException) { return []; }
     }
 
     /// <summary>Önceki güncellemelerden kalan kenara alınmış dosyaları silmeyi dener (hâlâ yüklü olanlar kalır).</summary>
@@ -273,6 +336,7 @@ public sealed class ApplyResult
 {
     public List<string> Replaced { get; } = [];
     public List<string> MovedAside { get; } = [];
+    public List<string> Removed { get; } = [];
     public bool NeedsExplorerRestart => MovedAside.Any(f => f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
 }
 

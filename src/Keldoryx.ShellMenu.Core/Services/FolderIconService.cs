@@ -49,6 +49,38 @@ public sealed class FolderIconService
         return undo;
     }
 
+    /// <summary>Klasörün açıklamasını (Explorer ipucu, InfoTip) yazar; boş metin açıklamayı kaldırır.</summary>
+    public UndoItem SetInfoTip(string folder, string comment, string backupDir)
+    {
+        string dir = PathUtil.ToLongPath(folder);
+        if (!Directory.Exists(dir)) throw new DirectoryNotFoundException($"Klasör bulunamadı: {folder}");
+        comment = comment.Replace("\r", " ").Replace('\n', ' ').Trim();
+        var undo = Backup(folder, backupDir);
+        string ini = IniPath(folder);
+        var doc = File.Exists(ini) ? IniDocument.Load(ini) : new IniDocument();
+        if (comment.Length == 0) doc.Remove(Section, "InfoTip");
+        else doc.Set(Section, "InfoTip", comment);
+        if (doc.IsEmpty)
+        {
+            if (File.Exists(ini)) { File.SetAttributes(ini, FileAttributes.Normal); File.Delete(ini); }
+        }
+        else
+        {
+            WriteIni(ini, doc);
+            var attrs = File.GetAttributes(dir);
+            if ((attrs & (FileAttributes.ReadOnly | FileAttributes.System)) == 0)
+                File.SetAttributes(dir, attrs | FileAttributes.ReadOnly);
+        }
+        Refresh(folder);
+        return undo;
+    }
+
+    public static string? GetInfoTip(string folder)
+    {
+        string ini = IniPath(folder);
+        return File.Exists(ini) ? IniDocument.Load(ini).Get(Section, "InfoTip") : null;
+    }
+
     /// <summary>Özel simgeyi kaldırır; desktop.ini'de başka ayar yoksa dosyayı siler.</summary>
     public UndoItem Clear(string folder, string backupDir)
     {

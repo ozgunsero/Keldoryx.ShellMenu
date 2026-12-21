@@ -1,0 +1,40 @@
+<local:PageBase x:Class="Keldoryx.ShellMenu.App.Pages.ArchivePage"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:local="clr-namespace:Keldoryx.ShellMenu.App.Pages">
+  <StackPanel>
+    <TextBlock Style="{StaticResource KSectionTitle}" Text="Arşiv" />
+    <TextBlock Style="{StaticResource KHint}" Text="Seçili dosya ve klasörlerden ZIP oluşturur ya da ZIP, TAR ve TAR.GZ arşivlerini açar. Windows'un yerleşik sıkıştırması kullanılır; var olan dosyaların üzerine yazılmaz." />
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="ZIP oluştur" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock x:Name="CreateInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
+        <WrapPanel>
+          <CheckBox x:Name="Timestamp" Content="Ada tarih damgası ekle" VerticalAlignment="Center" Margin="0,0,12,0" Checked="OnOption" Unchecked="OnOption" />
+          <TextBlock Text="Sıkıştırma" VerticalAlignment="Center" Margin="0,0,6,0" />
+          <ComboBox x:Name="Level" Width="130" SelectedIndex="0" Margin="0,0,12,0">
+            <ComboBoxItem Content="En iyi" />
+            <ComboBoxItem Content="Hızlı" />
+            <ComboBoxItem Content="En küçük" />
+            <ComboBoxItem Content="Sıkıştırmasız" />
+          </ComboBox>
+          <Button x:Name="CreateButton" Style="{StaticResource KAccentButton}" Content="ZIP oluştur" Click="OnCreate" Margin="0,0,6,0" />
+          <Button Content="Farklı kaydet…" Click="OnCreateAs" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource KCard}">
+      <StackPanel>
+        <TextBlock Text="Arşivi aç" FontWeight="SemiBold" Margin="0,0,0,6" />
+        <TextBlock x:Name="ExtractInfo" TextWrapping="Wrap" Opacity="0.8" Margin="0,0,0,8" />
+        <WrapPanel>
+          <Button x:Name="ExtractButton" Style="{StaticResource KAccentButton}" Content="Buraya aç" Click="OnExtract" Margin="0,0,6,0"
+                  ToolTip="Arşivin yanına, arşivle aynı adlı yeni bir klasöre açar" />
+          <Button Content="Klasör seç ve aç…" Click="OnExtractTo" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+    <ProgressBar x:Name="Progress" Height="4" Margin="0,0,0,8" Maximum="1" />
+    <Button x:Name="CancelButton" Content="İptal" Click="OnCancel" IsEnabled="False" HorizontalAlignment="Left" />
+  </StackPanel>
+</local:PageBase>

@@ -27,7 +27,7 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
 | `src/Keldoryx.ShellMenu.Core` | Delete, FolderIcon, Permission, Hash, Link, Attribute ve Launcher servisleri; `OperationRunner`, JSONL işlem günlüğü, geri alma, yükseltme protokolü. AOT uyumlu (`IsAotCompatible`, kaynak üretimli JSON). |
 | `src/Keldoryx.ShellMenu.App` | WPF Fluent arayüz. Sistem/Açık/Koyu tema (Sistem modu Windows Gündüz/Gece ayarını canlı izler); Turuncu / Mavi / Yeşil / Mor-Siyan / Windows aksanları. |
 | `src/Keldoryx.ShellMenu.Elevated` | UAC yardımcısı (`ElevatedHost`): istek dosyası onaydan sonra değiştirilirse reddeder. |
-| `tests/Keldoryx.ShellMenu.Core.Tests` | xUnit v3, 129 test (Microsoft.Testing.Platform). |
+| `tests/Keldoryx.ShellMenu.Core.Tests` | xUnit v3, 146 test (Microsoft.Testing.Platform). |
 | `packaging/` | Sparse MSIX manifesti ve logolar. Logolar `source/logo.webp` dosyasından, exe/DLL simgesi `source/app-icon.webp` dosyasından üretilir. |
 
 ## Özellikler
@@ -46,6 +46,12 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
 - **Toplu Yeniden Adlandırma:** `{name}`, `{n:3}`, `{date:yyyyMMdd}`, `{created}`, `{now}`, `{parent}`, `{ext}` belirteçleri; bul/değiştir (düzenli ifade), harf dönüşümü, canlı önizleme, çakışma denetimi ve geri alma.
 - **Dosya Tarihleri:** Oluşturulma, değiştirilme ve erişim tarihlerini toplu (isteğe bağlı özyinelemeli) değiştirir; eski tarihler geri alınabilir.
 - **İçeriği Panoya Kopyala:** Metin dosyasının içeriğini (UTF-8, UTF-16, Türkçe ANSI) ya da resmi dosyayı açmadan panoya kopyalar.
+- **Kopyala / Taşı:** Seçili öğeleri kaydedilmiş sık kullanılan klasörlere tek tıkla kopyalar ya da taşır. Ad çakışmasında "ikisini de tut", "üzerine yaz" ya da "atla". Aynı sürücüde taşıma anında yapılır; farklı sürücüde önce kopyalanır, sonra kaynak silinir.
+- **Arşiv:** Seçimden ZIP oluşturma (sıkıştırma düzeyi, isteğe bağlı tarih damgası) ve ZIP / TAR / TAR.GZ açma. Var olan dosyaların üzerine yazılmaz; hedef klasörün dışına çıkan girdiler reddedilir.
+- **Toplu Dönüştürme:** Resimleri PNG, JPEG (kalite ayarlı), BMP, TIFF ya da GIF'e çevirir ve oranı koruyarak küçültür. Kaynak olarak WIC'in okuyabildiği her biçim kullanılabilir (WebP ve HEIC, codec kuruluysa). Metin dosyalarının kodlamasını (UTF-8, UTF-8 BOM, UTF-16 LE, Windows-1254) ve satır sonunu (CRLF/LF) değiştirir; özgünler yedeklenir ve geri alınabilir.
+- **Dosya Böl / Birleştir:** Büyük dosyayı `ad.001`, `ad.002` … parçalarına ayırır ve `ad.sha256` özet dosyası yazar. Birleştirmede özet varsa sonuç doğrulanır; uyuşmazsa çıktı silinir.
+- **Klasör Rengi ve Açıklaması:** 11 hazır renkte klasör simgesi (uygulama içinde çizilir, `%LOCALAPPDATA%\Keldoryx\ShellMenu\folder-colors` altına yazılır) ve Explorer ipucunda görünen açıklama (`desktop.ini` InfoTip). Geri alınabilir.
+- **Komut paleti:** Ctrl+K ile özellik arama; Türkçe karakterler ve büyük/küçük harf yok sayılır.
 - **Sağ tık menüsünü özelleştirme:** Ayarlar > Sağ tık menüsü bölümünde komutlar alt menüde gösterilebilir; hangilerinin görüneceği ve sırası seçilir. Ayar `HKCU\Software\Keldoryx\ShellMenu\Menu` altında tutulur ve menü her açılışta okur.
 - **Dil:** Türkçe ve İngilizce arayüz (Ayarlar > Dil). "Otomatik" Windows dilini izler.
 - **Klasör Simgesi:** ICO/DLL/EXE seçici ve simge ızgarası. `desktop.ini` UTF-16 olarak, gizli+sistem öznitelikle yazılır ve diğer ayarlar korunur. Explorer'a bildirim gönderilir, isteğe bağlı `ie4uinit -show` çalıştırılır. Önceki durum yedeklenir ve geri alınabilir.
@@ -55,7 +61,7 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
 - **Bağlantılar:** Symlink (göreli seçeneğiyle), Junction (`FSCTL_SET_REPARSE_POINT`) ve Hard link. Bağlantı inceleme, hard link'in diğer adlarını listeleme, kırık bağlantı taraması ve kaldırma.
 - **Öznitelikler:** Üç durumlu Hidden/System/ReadOnly, özyinelemeli uygulama ve geri alma.
 - **Terminal / Araçlar:** Windows Terminal, PowerShell 7, Windows PowerShell, cmd ve VS Code; yönetici olarak açma seçeneği. Araç listesi `settings.json` içinden düzenlenir.
-- **Güncellemeler:** GitHub Releases üzerinden. Açılışta günde bir kez otomatik denetim ve Ayarlar > Güncellemeler bölümünde "Güncellemeleri denetle" düğmesi. İndirilen paketin SHA-256 özeti doğrulanmadan kurulmaz.
+- **Güncellemeler:** GitHub Releases üzerinden. Açılışta günde bir kez otomatik denetim ve Ayarlar > Güncellemeler bölümünde "Güncellemeleri denetle" düğmesi. İndirilen paketin SHA-256 özeti doğrulanmadan kurulmaz. Yeni pakette olmayan eski sürüm dosyaları (önceki dosya listesi `app-files.txt` ya da kurulum kaydından okunur) güncellemede silinir; kurulum programının dosyalarına ve listede olmayan dosyalara dokunulmaz.
 - **Hakkında:** Tüm özelliklerin ayrıntılı açıklaması, sürüm ve kurulum bilgileri.
 - **Günlük ve Geri Al:** Tüm işlemler `%LOCALAPPDATA%\Keldoryx\ShellMenu\logs\operations.jsonl` dosyasına yazılır. Simge, ACL, öznitelik ve bağlantı işlemleri tek tıkla geri alınır.
 
@@ -145,3 +151,7 @@ pwsh scripts/build-setup.ps1 -Upload    # Setup.exe'yi mevcut v<sürüm> release
 ## winget
 
 Yayımlanan her sürüm için `pwsh scripts/winget-manifest.ps1 [-Version x.y.z]` winget manifestlerini `packaging/winget/manifests/s/SeroTeknoloji/KeldoryxShellMenu/<sürüm>/` klasörüne yazar (Setup.exe'nin SHA-256 özetiyle). Klasör, microsoft/winget-pkgs deposundaki yolla aynıdır. Yerelde denemek için: `winget install --manifest <klasör>`. Kurulum kullanıcıya özeldir (`/silent`); .NET 10 Desktop Runtime bağımlılık olarak tanımlıdır.
+
+## Lisans
+
+MIT. Ayrıntılar için [LICENSE](LICENSE) dosyasına bakın.

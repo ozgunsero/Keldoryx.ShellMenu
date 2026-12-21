@@ -71,12 +71,14 @@ public static class Ops
     public const string RenameBatch = "rename.batch";
     public const string SecureDelete = "delete.secure";
     public const string DatesSet = "dates.set";
+    public const string TextConvert = "text.convert";
+    public const string FolderComment = "folder.comment";
     public const string Undo = "undo";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>
     {
         Delete, IconSet, IconClear, AclTakeOwnership, AclGrant, AclRemove, AclInheritance, AclReset, AclRestore,
-        AttributesSet, LinkSymbolic, LinkJunction, LinkHard, LinkRemove, RenameBatch, SecureDelete, DatesSet, Undo,
+        AttributesSet, LinkSymbolic, LinkJunction, LinkHard, LinkRemove, RenameBatch, SecureDelete, DatesSet, TextConvert, FolderComment, Undo,
     };
 
     public static string Display(string op) => op switch
@@ -98,6 +100,8 @@ public static class Ops
         RenameBatch => "Toplu yeniden adlandır",
         SecureDelete => "Güvenli sil",
         DatesSet => "Dosya tarihlerini değiştir",
+        TextConvert => "Metin kodlamasını dönüştür",
+        FolderComment => "Klasör açıklaması",
         Undo => "Geri al",
         _ => op,
     };

@@ -44,4 +44,5 @@ public static class UndoKinds
     public const string LinkRemove = "link.remove";
     public const string RenameRestore = "rename.restore";
     public const string DatesRestore = "dates.restore";
+    public const string FileRestore = "file.restore";
 }

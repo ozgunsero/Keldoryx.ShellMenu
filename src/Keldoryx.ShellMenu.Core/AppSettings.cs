@@ -23,6 +23,10 @@ public sealed class AppSettings
     public bool MenuSubmenu { get; set; } = true;
     public List<Menu.MenuItemSetting> MenuItems { get; set; } = Menu.MenuCatalog.Defaults();
 
+    // Sık kullanılan klasörler (kopyala / taşı hedefleri)
+    public List<string> FavoriteFolders { get; set; } = [];
+    public Services.ConflictMode TransferConflict { get; set; } = Services.ConflictMode.KeepBoth;
+
     // Güvenli silme
     public int SecureDeletePasses { get; set; } = 1;
 

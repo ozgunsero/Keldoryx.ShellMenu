@@ -21,6 +21,7 @@ public sealed class OperationRunner
     private readonly BulkRenameService _rename = new();
     private readonly SecureDeleteService _secure = new();
     private readonly FileDateService _dates = new();
+    private readonly TextConvertService _text = new();
 
     public OperationResult Execute(OperationRequest req)
     {
@@ -42,6 +43,8 @@ public sealed class OperationRunner
                 Ops.RenameBatch => Rename(req),
                 Ops.SecureDelete => SecureDelete(req),
                 Ops.DatesSet => Dates(req),
+                Ops.TextConvert => TextConvert(req, paths),
+                Ops.FolderComment => FolderComment(req, paths),
                 Ops.Undo => Undo(req, paths),
                 _ => OperationResult.Fail("Desteklenmiyor."),
             };
@@ -280,6 +283,40 @@ public sealed class OperationRunner
             $"{undo.Count} öğenin tarihleri değiştirildi.");
     }
 
+    // ---------------- Metin dönüştürme ----------------
+
+    /// <summary>Args: encoding (TextEncodingChoice), lineEnding (LineEndingChoice).</summary>
+    private OperationResult TextConvert(OperationRequest req, AppPaths paths)
+    {
+        var enc = Enum.TryParse<TextEncodingChoice>(req.Arg("encoding"), out var e) ? e : TextEncodingChoice.Keep;
+        var le = Enum.TryParse<LineEndingChoice>(req.Arg("lineEnding"), out var l) ? l : LineEndingChoice.Keep;
+        if (enc == TextEncodingChoice.Keep && le == LineEndingChoice.Keep) return OperationResult.Fail("Dönüştürme seçilmedi.");
+        var errors = new List<string>();
+        var undo = _text.Apply(req.Paths, enc, le, paths.TextBackupDir, errors, out int unchanged);
+        return Finish(req, undo.Count > 0 ? TextConvertService.ToUndo(undo) : null, errors,
+            errors.Any(x => x.Contains("denied", StringComparison.OrdinalIgnoreCase) || x.Contains("reddedildi", StringComparison.OrdinalIgnoreCase)),
+            $"{undo.Count} dosya dönüştürüldü, {unchanged} dosya zaten uygundu.");
+    }
+
+    // ---------------- Klasör açıklaması (InfoTip) ----------------
+
+    private OperationResult FolderComment(OperationRequest req, AppPaths paths)
+    {
+        var undo = new UndoAction { Kind = UndoKinds.IconRestore };
+        var errors = new List<string>();
+        bool access = false;
+        foreach (string folder in req.Paths)
+        {
+            try { undo.Items.Add(_icon.SetInfoTip(folder, req.Arg("comment"), paths.IconBackupDir)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                errors.Add($"{folder}: {ex.Message}");
+                access |= ErrorClassifier.IsAccessProblem(ex);
+            }
+        }
+        return Finish(req, undo.Items.Count > 0 ? undo : null, errors, access, $"{undo.Items.Count} klasörün açıklaması değiştirildi.");
+    }
+
     // ---------------- Geri alma ----------------
 
     private OperationResult Undo(OperationRequest req, AppPaths paths)
@@ -308,6 +345,9 @@ public sealed class OperationRunner
                 break;
             case UndoKinds.DatesRestore:
                 _dates.Restore(record.Undo.Items, errors);
+                break;
+            case UndoKinds.FileRestore:
+                _text.Restore(record.Undo.Items, errors);
                 break;
             case UndoKinds.LinkRemove:
                 foreach (var item in record.Undo.Items)

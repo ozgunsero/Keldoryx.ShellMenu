@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using Keldoryx.ShellMenu.App.Infrastructure;
@@ -36,6 +37,11 @@ public partial class MainWindow : Window
             new("rename", "Toplu Ad Değiştir", "\uE8AC", () => new RenamePage()),
             new("dates", "Dosya Tarihleri", "\uE787", () => new DatesPage()),
             new("size", "Klasör Boyutu", "\uEB05", () => new SizePage()),
+            new("favorites", "Kopyala / Taşı", "\uE8C8", () => new FavoritesPage()),
+            new("archive", "Arşiv", "\uF012", () => new ArchivePage()),
+            new("convert", "Dönüştür", "\uE8AB", () => new ConvertPage()),
+            new("split", "Böl / Birleştir", "\uE8C6", () => new SplitPage()),
+            new("colors", "Klasör Rengi", "\uE790", () => new ColorsPage()),
             new("links", "Bağlantılar", "", () => new LinksPage()),
             new("attrs", "Öznitelikler", "", () => new AttributesPage()),
             new("tools", "Terminal / Araçlar", "", () => new ToolsPage()),
@@ -132,6 +138,100 @@ public partial class MainWindow : Window
         PageHost.Content = page;
         page.OnShown();
     }
+
+    // ---- komut paleti (Ctrl+K) ----
+
+    private sealed record PaletteItem(string Title, string Glyph, Action Run, string Search);
+
+    private List<PaletteItem> PaletteItems()
+    {
+        var list = Nav.Items.Cast<NavItem>()
+            .Select(n => new PaletteItem(n.Title, n.Glyph, () => Navigate(n.Key), Fold(n.Title + " " + Loc.T(n.Title) + " " + n.Key)))
+            .ToList();
+        list.Add(new(Loc.T("Seçime dosya ekle"), "\uE8E5", () => OnAddFiles(this, new RoutedEventArgs()), Fold(Loc.T("Seçime dosya ekle") + " file")));
+        list.Add(new(Loc.T("Seçime klasör ekle"), "\uE8F4", () => OnAddFolder(this, new RoutedEventArgs()), Fold(Loc.T("Seçime klasör ekle") + " folder")));
+        list.Add(new(Loc.T("Seçimi temizle"), "\uE894", () => OnClearSelection(this, new RoutedEventArgs()), Fold(Loc.T("Seçimi temizle") + " clear")));
+        return list;
+    }
+
+    /// <summary>Türkçe harfleri ve büyük/küçük harfi yok sayan arama anahtarı.</summary>
+    private static string Fold(string s)
+    {
+        var sb = new System.Text.StringBuilder(s.Length);
+        foreach (char ch in s.ToLower(new System.Globalization.CultureInfo("tr-TR")))
+            sb.Append(ch switch { 'ı' => 'i', 'ğ' => 'g', 'ü' => 'u', 'ş' => 's', 'ö' => 'o', 'ç' => 'c', _ => ch });
+        return sb.ToString();
+    }
+
+    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            if (Palette.Visibility == Visibility.Visible) ClosePalette(); else OpenPalette();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape && Palette.Visibility == Visibility.Visible)
+        {
+            ClosePalette();
+            e.Handled = true;
+        }
+    }
+
+    public void OpenPalette()
+    {
+        Palette.Visibility = Visibility.Visible;
+        PaletteQuery.Text = "";
+        FilterPalette();
+        PaletteQuery.Focus();
+        Keyboard.Focus(PaletteQuery);
+    }
+
+    private void ClosePalette() => Palette.Visibility = Visibility.Collapsed;
+
+    private void FilterPalette()
+    {
+        var words = Fold(PaletteQuery.Text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var items = PaletteItems().Where(i => words.All(w => i.Search.Contains(w))).ToList();
+        PaletteList.ItemsSource = items;
+        if (items.Count > 0) PaletteList.SelectedIndex = 0;
+    }
+
+    private void OnPaletteQuery(object sender, System.Windows.Controls.TextChangedEventArgs e) => FilterPalette();
+
+    private void OnPaletteKey(object sender, KeyEventArgs e)
+    {
+        int n = PaletteList.Items.Count;
+        switch (e.Key)
+        {
+            case Key.Down when n > 0:
+                PaletteList.SelectedIndex = (PaletteList.SelectedIndex + 1) % n;
+                PaletteList.ScrollIntoView(PaletteList.SelectedItem);
+                e.Handled = true;
+                break;
+            case Key.Up when n > 0:
+                PaletteList.SelectedIndex = (PaletteList.SelectedIndex - 1 + n) % n;
+                PaletteList.ScrollIntoView(PaletteList.SelectedItem);
+                e.Handled = true;
+                break;
+            case Key.Enter:
+                RunPaletteSelection();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void RunPaletteSelection()
+    {
+        if (PaletteList.SelectedItem is not PaletteItem item) return;
+        ClosePalette();
+        item.Run();
+    }
+
+    private void OnPaletteClick(object sender, MouseButtonEventArgs e) => RunPaletteSelection();
+
+    private void OnPaletteBackdrop(object sender, MouseButtonEventArgs e) => ClosePalette();
+
+    private void OnPaletteBox(object sender, MouseButtonEventArgs e) => e.Handled = true;
 
     // ---- seçim düzenleme ----
 

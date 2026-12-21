@@ -15,6 +15,8 @@ public sealed class AppPaths
     public string LogFile => Path.Combine(Root, "logs", "operations.jsonl");
     public string AclBackupDir => Path.Combine(Root, "backups", "acl");
     public string IconBackupDir => Path.Combine(Root, "backups", "icon");
+    public string TextBackupDir => Path.Combine(Root, "backups", "text");
+    public string FolderColorDir => Path.Combine(Root, "folder-colors");
     public string SettingsFile => Path.Combine(Root, "settings.json");
     public string TempDir => Path.Combine(Path.GetTempPath(), "Keldoryx", "ShellMenu");
     public string UpdatesDir => Path.Combine(TempDir, "updates");

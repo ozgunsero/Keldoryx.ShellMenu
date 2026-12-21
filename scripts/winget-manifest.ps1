@@ -97,11 +97,13 @@ Publisher: Sero Teknoloji
 PublisherUrl: https://github.com/ozgunsero
 PackageName: Keldoryx Shell Menu
 PackageUrl: https://github.com/$Repo
-License: Proprietary
+License: MIT
+LicenseUrl: https://github.com/$Repo/blob/master/LICENSE
+Copyright: Copyright (c) 2026 Sero Teknoloji / Keldoryx
 ShortDescription: Adds a "Special Features" entry with file and folder power tools to the Windows 11 right-click menu.
 Description: |-
   Keldoryx Shell Menu adds a single entry to the Windows 11 right-click menu (optionally with a submenu) that opens a toolbox for the selected files and folders:
-  force delete, secure delete, who is locking a file, folder icons, permissions (ACL) with backup, path copy, SHA-256 and BLAKE3 hashing, bulk rename, file dates, folder size analysis, copying file contents to the clipboard, links, attributes, terminal launchers, and an operation log with undo.
+  force delete, secure delete, who is locking a file, folder icons and colors, permissions (ACL) with backup, path copy, SHA-256 and BLAKE3 hashing, bulk rename, file dates, folder size analysis, copying file contents to the clipboard, copy/move to favorite folders, ZIP archives, image and text conversion, file split/join, links, attributes, terminal launchers, a command palette and an operation log with undo.
 Tags:
 - context-menu
 - explorer
@@ -121,7 +123,7 @@ PackageVersion: $Version
 PackageLocale: tr-TR
 Publisher: Şero Teknoloji
 PackageName: Keldoryx Shell Menu
-License: Tescilli
+License: MIT
 ShortDescription: Windows 11 sağ tık menüsüne dosya ve klasörler için güçlü araçlar içeren "Özel Özellikler" girdisi ekler.
 ManifestType: locale
 ManifestVersion: $schema
