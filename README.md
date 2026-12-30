@@ -51,7 +51,8 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
 - **Toplu Dönüştürme:** Resimleri PNG, JPEG (kalite ayarlı), BMP, TIFF ya da GIF'e çevirir ve oranı koruyarak küçültür. Kaynak olarak WIC'in okuyabildiği her biçim kullanılabilir (WebP ve HEIC, codec kuruluysa). Metin dosyalarının kodlamasını (UTF-8, UTF-8 BOM, UTF-16 LE, Windows-1254) ve satır sonunu (CRLF/LF) değiştirir; özgünler yedeklenir ve geri alınabilir.
 - **Dosya Böl / Birleştir:** Büyük dosyayı `ad.001`, `ad.002` … parçalarına ayırır ve `ad.sha256` özet dosyası yazar. Birleştirmede özet varsa sonuç doğrulanır; uyuşmazsa çıktı silinir.
 - **Klasör Rengi ve Açıklaması:** 11 hazır renkte klasör simgesi (uygulama içinde çizilir, `%LOCALAPPDATA%\Keldoryx\ShellMenu\folder-colors` altına yazılır) ve Explorer ipucunda görünen açıklama (`desktop.ini` InfoTip). Geri alınabilir.
-- **Komut paleti:** Ctrl+K ile özellik arama; Türkçe karakterler ve büyük/küçük harf yok sayılır.
+- **Ana sayfa:** Tüm özellikler gruplar halinde küçük ikonlu butonlarla tek ekranda.
+- **Hızlı arama:** Kenar çubuğundaki arama kutusu (Ctrl+K); Türkçe karakterler ve büyük/küçük harf yok sayılır.
 - **Sağ tık menüsünü özelleştirme:** Ayarlar > Sağ tık menüsü bölümünde komutlar alt menüde gösterilebilir; hangilerinin görüneceği ve sırası seçilir. Ayar `HKCU\Software\Keldoryx\ShellMenu\Menu` altında tutulur ve menü her açılışta okur.
 - **Dil:** Türkçe ve İngilizce arayüz (Ayarlar > Dil). "Otomatik" Windows dilini izler.
 - **Klasör Simgesi:** ICO/DLL/EXE seçici ve simge ızgarası. `desktop.ini` UTF-16 olarak, gizli+sistem öznitelikle yazılır ve diğer ayarlar korunur. Explorer'a bildirim gönderilir, isteğe bağlı `ie4uinit -show` çalıştırılır. Önceki durum yedeklenir ve geri alınabilir.
@@ -102,7 +103,7 @@ Keldoryx.ShellMenu.App.exe "C:\yol\bir" "D:\yol\iki"            # doğrudan yoll
 Keldoryx.ShellMenu.App.exe --selection-file sel.json --page hash   # shell eklentisinin kullandığı biçim
 ```
 
-`--page` değerleri: `delete`, `icon`, `acl`, `path`, `hash`, `links`, `attrs`, `tools`, `log`, `settings`. Pencere açıkken yapılan ikinci başlatma, seçimi çalışan pencereye iletir.
+`--page` değerleri: `home`, `delete`, `icon`, `acl`, `path`, `hash`, `links`, `attrs`, `tools`, `log`, `settings`. Pencere açıkken yapılan ikinci başlatma, seçimi çalışan pencereye iletir.
 
 ## Güncellemeler ve sürüm yayımlama
 

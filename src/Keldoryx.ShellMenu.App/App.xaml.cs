@@ -38,7 +38,7 @@ public partial class App : Application
         w.BringToFront();
     }
 
-    /// <summary>--page &lt;delete|securedelete|locks|icon|acl|path|clipboard|hash|rename|dates|size|links|attrs|tools|log|settings|about&gt;</summary>
+    /// <summary>--page &lt;home|delete|securedelete|locks|icon|acl|path|clipboard|hash|rename|dates|size|links|attrs|tools|log|settings|about&gt;</summary>
     private static string? PageArg(string[] args)
     {
         int i = Array.FindIndex(args, a => a.Equals("--page", StringComparison.OrdinalIgnoreCase));

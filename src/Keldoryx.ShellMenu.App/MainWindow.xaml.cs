@@ -24,6 +24,9 @@ public sealed record NavItem(string Key, string Title, string Glyph, string Grou
     /// <summary>Modül ikonu (Assets/Modules); yoksa şablon <see cref="Glyph"/>'e düşer.</summary>
     public System.Windows.Media.ImageSource? Icon => ModuleIcons.For(Key);
 
+    /// <summary>Ana sayfa kutucukları için 64 px ikon.</summary>
+    public System.Windows.Media.ImageSource? LargeIcon => ModuleIcons.For(Key, large: true);
+
     /// <summary>Ekran okuyucular öğe adı olarak bunu okur.</summary>
     public override string ToString() => Title;
 }
@@ -36,8 +39,10 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        List<NavItem> all = [];
         var items = new List<NavItem>
         {
+            new(HomePage.PageKey, "Ana Sayfa", "\uE80F", "", () => new HomePage(all), NeedsSelection: false),
             // Silme ve kilitler
             new("delete", "Silmeye Zorla", "", "Silme ve kilitler", () => new DeletePage(), Danger: true),
             new("securedelete", "Güvenli Silme", "\uE72E", "Silme ve kilitler", () => new SecureDeletePage(), Danger: true),
@@ -67,7 +72,8 @@ public partial class MainWindow : Window
             new("settings", "Ayarlar", "", "Uygulama", () => new SettingsPage(), NeedsSelection: false),
             new("about", "Hakkında", "\uE946", "Uygulama", () => new AboutPage(), NeedsSelection: false),
         };
-        var view = new ListCollectionView(items.Select(i => i with { Title = Loc.T(i.Title), Group = Loc.T(i.Group) }).ToList());
+        all.AddRange(items.Select(i => i with { Title = Loc.T(i.Title), Group = i.Group.Length == 0 ? "" : Loc.T(i.Group) }));
+        var view = new ListCollectionView(all);
         view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(NavItem.Group)));
         Nav.ItemsSource = _navView = view;
         UiLocalizer.Apply(this);
@@ -174,6 +180,8 @@ public partial class MainWindow : Window
 
     public void Navigate(string key)
     {
+        // Arama süzgeci hedef sayfayı gizliyorsa önce aramayı temizle.
+        if (SearchBox.Text.Length > 0 && !Nav.Items.Cast<NavItem>().Any(i => i.Key == key)) SearchBox.Text = "";
         var item = Nav.Items.Cast<NavItem>().FirstOrDefault(i => i.Key == key);
         if (item is not null) Nav.SelectedItem = item;
     }

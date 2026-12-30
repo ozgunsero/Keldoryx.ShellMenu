@@ -61,8 +61,14 @@
           <GroupStyle>
             <GroupStyle.HeaderTemplate>
               <DataTemplate>
-                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Margin="12,14,0,4"
+                <TextBlock x:Name="GroupName" Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Margin="12,14,0,4"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                <!-- Ana Sayfa grupsuzdur: boş başlık yer kaplamasın. -->
+                <DataTemplate.Triggers>
+                  <DataTrigger Binding="{Binding Name}" Value="">
+                    <Setter TargetName="GroupName" Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </DataTemplate.Triggers>
               </DataTemplate>
             </GroupStyle.HeaderTemplate>
           </GroupStyle>
