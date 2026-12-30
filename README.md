@@ -62,7 +62,7 @@ Keldoryx.ShellMenu.Elevated.exe    requireAdministrator; istek JSON + SHA-256 ö
 - **Bağlantılar:** Symlink (göreli seçeneğiyle), Junction (`FSCTL_SET_REPARSE_POINT`) ve Hard link. Bağlantı inceleme, hard link'in diğer adlarını listeleme, kırık bağlantı taraması ve kaldırma.
 - **Öznitelikler:** Üç durumlu Hidden/System/ReadOnly, özyinelemeli uygulama ve geri alma.
 - **Terminal / Araçlar:** Windows Terminal, PowerShell 7, Windows PowerShell, cmd ve VS Code; yönetici olarak açma seçeneği. Araç listesi `settings.json` içinden düzenlenir.
-- **Güncellemeler:** GitHub Releases üzerinden. Açılışta günde bir kez otomatik denetim ve Ayarlar > Güncellemeler bölümünde "Güncellemeleri denetle" düğmesi. İndirilen paketin SHA-256 özeti doğrulanmadan kurulmaz. Yeni pakette olmayan eski sürüm dosyaları (önceki dosya listesi `app-files.txt` ya da kurulum kaydından okunur) güncellemede silinir; kurulum programının dosyalarına ve listede olmayan dosyalara dokunulmaz.
+- **Güncellemeler:** GitHub Releases üzerinden. Açılışta günde bir kez otomatik denetim ve Hakkında sayfasında "Güncellemeleri denetle" düğmesi. İndirilen paketin SHA-256 özeti doğrulanmadan kurulmaz. Yeni pakette olmayan eski sürüm dosyaları (önceki dosya listesi `app-files.txt` ya da kurulum kaydından okunur) güncellemede silinir; kurulum programının dosyalarına ve listede olmayan dosyalara dokunulmaz.
 - **Hakkında:** Tüm özelliklerin ayrıntılı açıklaması, sürüm ve kurulum bilgileri.
 - **Günlük ve Geri Al:** Tüm işlemler `%LOCALAPPDATA%\Keldoryx\ShellMenu\logs\operations.jsonl` dosyasına yazılır. Simge, ACL, öznitelik ve bağlantı işlemleri tek tıkla geri alınır.
 

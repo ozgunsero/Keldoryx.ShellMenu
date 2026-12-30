@@ -213,7 +213,7 @@ public partial class AboutPage : PageBase
         new("", "Güncellemeler",
             "Yeni sürümler GitHub Releases üzerinden denetlenir ve kurulur.",
             [
-                "Açılışta günde bir kez otomatik denetim; Ayarlar'dan elle denetleme düğmesi.",
+                "Açılışta günde bir kez otomatik denetim; Hakkında sayfasında elle denetleme düğmesi.",
                 "İndirilen paketin SHA-256 özeti doğrulanmadan hiçbir şey kurulmaz.",
                 "Explorer'ın kullandığı menü eklentisi güvenle değiştirilir; yeni sürüm Explorer yeniden başlayınca devreye girer.",
             ]),
@@ -221,7 +221,7 @@ public partial class AboutPage : PageBase
             "Windows 11 Fluent tasarımıyla uyumlu, kompakt tek pencere.",
             [
                 "Sistem modu Windows'un Gündüz/Gece ayarını otomatik izler; Açık ya da Koyu da seçilebilir.",
-                "Turuncu, Mavi, Yeşil, Mor-Siyan ya da Windows vurgu rengi.",
+                "Turuncu, Mavi, Yeşil, Mor ya da Windows vurgu rengi.",
                 "Tek pencere: Explorer'dan art arda açılan seçimler aynı pencereye gelir; sürükle-bırak desteklenir.",
             ]),
     ];
@@ -232,6 +232,7 @@ public partial class AboutPage : PageBase
         string version = Updater.CurrentVersion.ToString();
         VersionText.Text = Loc.T($"Sürüm {version}  •  .NET {Environment.Version}  •  {RuntimeInformation.OSDescription}");
         RepoText.Text = "github.com/" + Updater.Repository;
+        InitUpdates();
         Resources["KDetailsLabel"] = Loc.T("Ayrıntılar");
         var features = AllFeatures
             .Select((f, index) => (f, index, g: GroupOf(f)))
@@ -257,8 +258,6 @@ public partial class AboutPage : PageBase
 
     private void OnGitHub(object sender, RoutedEventArgs e)
         => Process.Start(new ProcessStartInfo("https://github.com/" + Updater.Repository) { UseShellExecute = true });
-
-    private void OnUpdates(object sender, RoutedEventArgs e) => Main.Navigate("settings");
 
     private void OnDataFolder(object sender, RoutedEventArgs e)
     {

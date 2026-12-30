@@ -29,12 +29,6 @@
           <TextBlock x:Name="RepoText" Margin="8,0,0,0" />
         </StackPanel>
       </Button>
-      <Button Click="OnUpdates" Margin="0,0,8,8">
-        <StackPanel Orientation="Horizontal">
-          <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" />
-          <TextBlock Text="Güncellemeler" Margin="8,0,0,0" />
-        </StackPanel>
-      </Button>
       <Button Click="OnDataFolder" Margin="0,0,8,8">
         <StackPanel Orientation="Horizontal">
           <TextBlock Style="{StaticResource KIcon}" Text="&#xE838;" />
@@ -42,6 +36,42 @@
         </StackPanel>
       </Button>
     </WrapPanel>
+
+    <!-- Güncellemeler: denetleme, kurma ve seçenekler yalnız burada -->
+    <TextBlock Style="{StaticResource KSectionHeader}" Text="Güncellemeler" />
+    <Border Style="{StaticResource KCard}" Margin="0">
+      <StackPanel>
+        <DockPanel>
+          <Button x:Name="CheckButton" DockPanel.Dock="Right" Style="{StaticResource KAccentButton}" Click="OnCheckUpdates"
+                  VerticalAlignment="Center" Margin="16,0,0,0">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" Foreground="{DynamicResource KAccentForegroundBrush}" />
+              <TextBlock Text="Güncellemeleri denetle" Margin="8,0,0,0" Foreground="{DynamicResource KAccentForegroundBrush}" />
+            </StackPanel>
+          </Button>
+          <TextBlock x:Name="UpdateStatus" Style="{StaticResource KRowTitle}" VerticalAlignment="Center" />
+        </DockPanel>
+        <WrapPanel>
+          <Button x:Name="InstallButton" Visibility="Collapsed" Click="OnInstallUpdate" Margin="0,12,8,0">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Style="{StaticResource KIcon}" Text="&#xE896;" />
+              <TextBlock x:Name="InstallButtonText" Text="İndir ve kur" Margin="8,0,0,0" />
+            </StackPanel>
+          </Button>
+          <Button x:Name="NotesButton" Visibility="Collapsed" Content="Sürüm sayfası" Click="OnReleasePage" Margin="0,12,8,0" />
+          <Button x:Name="SkipButton" Visibility="Collapsed" Content="Bu sürümü atla" Click="OnSkipVersion" Margin="0,12,8,0" />
+        </WrapPanel>
+        <ProgressBar x:Name="UpdateProgress" Height="4" Maximum="1" Visibility="Collapsed" Margin="0,12,0,0" />
+        <TextBox x:Name="ReleaseNotes" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="140"
+                 VerticalScrollBarVisibility="Auto" Margin="0,12,0,0" FontSize="12" />
+        <WrapPanel Margin="0,8,0,0">
+          <CheckBox x:Name="AutoCheck" Content="Açılışta günde bir kez otomatik denetle" Margin="0,0,24,0"
+                    ToolTip="Yeni sürüm bulunursa durum çubuğunda haber verilir." Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
+          <CheckBox x:Name="Prerelease" Content="Ön sürümleri (beta) de dahil et"
+                    ToolTip="Henüz kararlı olmayan sürümler de önerilir." Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
 
     <!-- Özellikler: kenar çubuğu gruplarıyla, sade liste -->
     <TextBlock Style="{StaticResource KSectionHeader}" Text="Özellikler" />

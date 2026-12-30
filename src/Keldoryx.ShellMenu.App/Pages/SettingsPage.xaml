@@ -5,8 +5,38 @@
   <StackPanel>
     <TextBlock Style="{StaticResource KSectionTitle}" Text="Ayarlar" />
 
-    <!-- Görünüm -->
-    <TextBlock Style="{StaticResource KSectionHeader}" Margin="0,0,0,8" Text="Görünüm" />
+    <TabControl>
+      <TabControl.Resources>
+        <!-- Seçili sekme aksan alt çizgisiyle belli olur. -->
+        <Style TargetType="TabItem">
+          <Setter Property="Cursor" Value="Hand" />
+          <Setter Property="FocusVisualStyle" Value="{StaticResource KFocusVisual}" />
+          <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="TabItem">
+                <Grid Background="Transparent" Margin="0,0,20,0">
+                  <ContentPresenter x:Name="Head" ContentSource="Header" Margin="2,6,2,9" />
+                  <Border x:Name="Line" Height="3" CornerRadius="1.5" VerticalAlignment="Bottom" Visibility="Hidden"
+                          Background="{DynamicResource KAccentBrush}" />
+                </Grid>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                  </Trigger>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Line" Property="Visibility" Value="Visible" />
+                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                    <Setter TargetName="Head" Property="TextElement.FontWeight" Value="SemiBold" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </TabControl.Resources>
+      <TabItem Header="Genel">
+        <StackPanel Margin="0,12,0,0">
     <Border Style="{StaticResource KSettingRow}">
       <Grid>
         <Grid.ColumnDefinitions>
@@ -88,8 +118,24 @@
       </Grid>
     </Border>
 
-    <!-- Sağ tık menüsü -->
-    <TextBlock Style="{StaticResource KSectionHeader}" Text="Sağ tık menüsü" />
+    <Border Style="{StaticResource KSettingRow}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Style="{StaticResource KRowTitle}" Text="Kalıcı silmeden önce onay iste" />
+          <TextBlock Style="{StaticResource KRowDescription}" Text="Geri Dönüşüm Kutusu kullanılmadığında onay penceresi gösterir." />
+        </StackPanel>
+        <CheckBox x:Name="ConfirmDelete" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
+                  AutomationProperties.Name="Kalıcı silmeden önce onay iste" Checked="OnBehavior" Unchecked="OnBehavior" />
+      </Grid>
+    </Border>
+        </StackPanel>
+      </TabItem>
+      <TabItem Header="Sağ tık menüsü">
+        <StackPanel Margin="0,12,0,0">
     <Border Style="{StaticResource KSettingRow}">
       <Grid>
         <Grid.ColumnDefinitions>
@@ -120,7 +166,8 @@
         </StackPanel>
         <TextBlock DockPanel.Dock="Top" Style="{StaticResource KCaption}" TextWrapping="Wrap" Margin="0,0,0,8"
                    Text="Görünecek komutları işaretleyin; sırayı değiştirmek için bir komut seçip okları kullanın." />
-        <ListBox x:Name="MenuList" MaxHeight="260">
+        <ListBox x:Name="MenuList" MaxHeight="304" BorderThickness="0" Background="Transparent" Padding="0"
+                 ItemContainerStyle="{StaticResource KNavItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
           <ListBox.ItemTemplate>
             <DataTemplate>
               <CheckBox Content="{Binding Title}" IsChecked="{Binding Visible, Mode=TwoWay}" Checked="OnMenuChanged" Unchecked="OnMenuChanged" />
@@ -130,85 +177,8 @@
       </DockPanel>
     </Border>
 
-    <!-- Davranış -->
-    <TextBlock Style="{StaticResource KSectionHeader}" Text="Davranış" />
-    <Border Style="{StaticResource KSettingRow}">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-          <TextBlock Style="{StaticResource KRowTitle}" Text="Kalıcı silmeden önce onay iste" />
-          <TextBlock Style="{StaticResource KRowDescription}" Text="Geri Dönüşüm Kutusu kullanılmadığında onay penceresi gösterir." />
         </StackPanel>
-        <CheckBox x:Name="ConfirmDelete" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
-                  AutomationProperties.Name="Kalıcı silmeden önce onay iste" Checked="OnBehavior" Unchecked="OnBehavior" />
-      </Grid>
-    </Border>
-
-    <!-- Güncellemeler -->
-    <TextBlock Style="{StaticResource KSectionHeader}" Text="Güncellemeler" />
-    <Border Style="{StaticResource KSettingRow}">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-          <TextBlock x:Name="UpdateStatus" Style="{StaticResource KRowTitle}" />
-          <TextBlock x:Name="RepoText" Style="{StaticResource KCaption}" Margin="0,2,0,0" />
-        </StackPanel>
-        <Button x:Name="CheckButton" Grid.Column="1" Style="{StaticResource KAccentButton}" Click="OnCheckUpdates" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Style="{StaticResource KIcon}" Text="&#xE895;" Foreground="{DynamicResource KAccentForegroundBrush}" />
-            <TextBlock Text="Güncellemeleri denetle" Margin="8,0,0,0" Foreground="{DynamicResource KAccentForegroundBrush}" />
-          </StackPanel>
-        </Button>
-      </Grid>
-    </Border>
-    <StackPanel Margin="0,4,0,4">
-      <WrapPanel>
-        <Button x:Name="InstallButton" Visibility="Collapsed" Click="OnInstallUpdate" Margin="0,0,8,8">
-          <StackPanel Orientation="Horizontal">
-            <TextBlock Style="{StaticResource KIcon}" Text="&#xE896;" />
-            <TextBlock x:Name="InstallButtonText" Text="İndir ve kur" Margin="8,0,0,0" />
-          </StackPanel>
-        </Button>
-        <Button x:Name="NotesButton" Visibility="Collapsed" Content="Sürüm sayfası" Click="OnReleasePage" Margin="0,0,8,8" />
-        <Button x:Name="SkipButton" Visibility="Collapsed" Content="Bu sürümü atla" Click="OnSkipVersion" Margin="0,0,8,8" />
-      </WrapPanel>
-      <ProgressBar x:Name="UpdateProgress" Height="4" Maximum="1" Visibility="Collapsed" Margin="0,0,0,8" />
-      <TextBox x:Name="ReleaseNotes" Visibility="Collapsed" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="140"
-               VerticalScrollBarVisibility="Auto" Margin="0,0,0,8" FontSize="12" />
-    </StackPanel>
-    <Border Style="{StaticResource KSettingRow}">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-          <TextBlock Style="{StaticResource KRowTitle}" Text="Açılışta günde bir kez otomatik denetle" />
-          <TextBlock Style="{StaticResource KRowDescription}" Text="Yeni sürüm bulunursa durum çubuğunda haber verilir." />
-        </StackPanel>
-        <CheckBox x:Name="AutoCheck" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
-                  AutomationProperties.Name="Açılışta günde bir kez otomatik denetle" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
-      </Grid>
-    </Border>
-    <Border Style="{StaticResource KSettingRow}">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="Auto" />
-        </Grid.ColumnDefinitions>
-        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
-          <TextBlock Style="{StaticResource KRowTitle}" Text="Ön sürümleri (beta) de dahil et" />
-          <TextBlock Style="{StaticResource KRowDescription}" Text="Henüz kararlı olmayan sürümler de önerilir." />
-        </StackPanel>
-        <CheckBox x:Name="Prerelease" Grid.Column="1" MinWidth="0" VerticalAlignment="Center"
-                  AutomationProperties.Name="Ön sürümleri (beta) de dahil et" Checked="OnUpdateOptions" Unchecked="OnUpdateOptions" />
-      </Grid>
-    </Border>
+      </TabItem>
+    </TabControl>
   </StackPanel>
 </local:PageBase>

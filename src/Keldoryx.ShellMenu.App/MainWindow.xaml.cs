@@ -172,11 +172,11 @@ public partial class MainWindow : Window
         UpdateBadge.Visibility = info is null ? Visibility.Collapsed : Visibility.Visible;
         if (info is null) return;
         UpdateBadgeText.Text = Loc.F("Güncelleme: {0}", info.LatestText);
-        UpdateBadge.ToolTip = Loc.F("Keldoryx {0} yayımlandı — Ayarlar > Güncellemeler", info.LatestText);
-        SetStatus(Loc.F("Yeni sürüm var: {0}. Ayarlar > Güncellemeler bölümünden kurabilirsiniz.", info.LatestText));
+        UpdateBadge.ToolTip = Loc.F("Keldoryx {0} yayımlandı — Hakkında > Güncellemeler", info.LatestText);
+        SetStatus(Loc.F("Yeni sürüm var: {0}. Hakkında sayfasından kurabilirsiniz.", info.LatestText));
     }
 
-    private void OnUpdateBadge(object sender, RoutedEventArgs e) => Navigate("settings");
+    private void OnUpdateBadge(object sender, RoutedEventArgs e) => Navigate("about");
 
     public void Navigate(string key)
     {

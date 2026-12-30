@@ -153,7 +153,9 @@ try {
     # ---- 5) Commit, etiket, gönder ----
     Step "Commit ve $tag etiketi"
     Git add -- $versionFiles
-    Git commit -q -m "Sürüm $Version"
+    # Yayınlanmamış bir sürüm yinelenirken sürüm dosyaları zaten günceldir; boş commit atma.
+    git -C $root diff --cached --quiet
+    if ($LASTEXITCODE -ne 0) { Git commit -q -m "Sürüm $Version" }
     Git tag -a $tag -m "Keldoryx Shell Menu $Version"
     $versionFiles = @()   # artık commit'te; geri alınmaz
     Git push -q origin master
